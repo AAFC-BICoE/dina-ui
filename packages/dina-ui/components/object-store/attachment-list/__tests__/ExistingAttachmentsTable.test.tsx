@@ -155,7 +155,7 @@ describe("ExistingAttachmentsTable component", () => {
     });
   });
 
-  it("Falls back to the metadata id when there is no filename", async () => {
+  it("Falls back to the original filename when there is no filename", async () => {
     const wrapper = mountWithAppContext(
       <DinaForm initialValues={{}}>
         <ExistingAttachmentsTable metadatas={METADATA_FILES} />
@@ -166,7 +166,11 @@ describe("ExistingAttachmentsTable component", () => {
           bulkGet: jest.fn(async (paths) =>
             (await mockBulkGet(paths)).map((resource: any) =>
               resource?.id === "11111111-1111-1111-1111-111111111111"
-                ? { ...resource, filename: undefined }
+                ? {
+                    ...resource,
+                    filename: undefined,
+                    originalFilename: "original-file-2.png"
+                  }
                 : resource
             )
           )
@@ -184,7 +188,52 @@ describe("ExistingAttachmentsTable component", () => {
         wrapper.getByRole("link", { name: /test-file-1.png/i })
       ).toBeInTheDocument();
 
-      // The attachment without a filename shows its id, linking to the object view page:
+      // The attachment without a filename shows its original filename, linking to the object view page:
+      const fallbackLink = wrapper.getByRole("link", {
+        name: /original-file-2.png/i
+      });
+      expect(fallbackLink).toBeInTheDocument();
+      expect(fallbackLink).toHaveAttribute(
+        "href",
+        "/object-store/object/view?id=11111111-1111-1111-1111-111111111111"
+      );
+    });
+  });
+
+  it("Falls back to the metadata id when there is no filename or original filename", async () => {
+    const wrapper = mountWithAppContext(
+      <DinaForm initialValues={{}}>
+        <ExistingAttachmentsTable metadatas={METADATA_FILES} />
+      </DinaForm>,
+      {
+        apiContext: {
+          ...apiContext,
+          bulkGet: jest.fn(async (paths) =>
+            (await mockBulkGet(paths)).map((resource: any) =>
+              resource?.id === "11111111-1111-1111-1111-111111111111"
+                ? {
+                    ...resource,
+                    filename: undefined,
+                    originalFilename: undefined
+                  }
+                : resource
+            )
+          )
+        }
+      }
+    );
+    await waitForLoadingToDisappear();
+
+    await waitFor(() => {
+      const rows = wrapper.container.querySelectorAll(".ReactTable tbody tr");
+      expect(rows).toHaveLength(2);
+
+      // The attachment with a filename still shows its filename:
+      expect(
+        wrapper.getByRole("link", { name: /test-file-1.png/i })
+      ).toBeInTheDocument();
+
+      // The attachment without a filename or original filename shows its id, linking to the object view page:
       const fallbackLink = wrapper.getByRole("link", {
         name: /11111111-1111-1111-1111-111111111111/i
       });
