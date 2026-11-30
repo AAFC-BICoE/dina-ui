@@ -37,6 +37,12 @@ export const SEQDB_MOLECULAR_ANALYSIS_TYPE_ID =
 
 export const AGENT_IDENTIFIERS_ID = "bff566b9-4044-4e0c-a9cd-0ab22c6f0e5b";
 
+export const COLLECTION_TAXONOMIC_RANK_ID =
+  "7758af6b-3c8f-4bf1-9bba-a60dc3d07ced";
+
+/** Taxonomic rank items, sorted so the rank order (kingdom first) is kept. */
+export const TAXONOMIC_RANK_VOCABULARY_PATH = `collection-api/controlled-vocabulary-item?filter[controlledVocabulary.uuid][EQ]=${COLLECTION_TAXONOMIC_RANK_ID}&sort=position`;
+
 export type ControlledVocabularyApi =
   | "collection"
   | "objectstore"

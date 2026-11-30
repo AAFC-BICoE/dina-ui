@@ -1,3 +1,4 @@
+import { TAXONOMIC_RANK_VOCABULARY_PATH } from "@dina-ui/components/controlled-vocabulary/controlledVocabularyItemUtils";
 import { LoadingSpinner } from "common-ui";
 import { useState } from "react";
 import { FaPlus } from "react-icons/fa";
@@ -43,7 +44,7 @@ export function ClassificationField({
     useState<ClassificationItemWithId[]>(initClassifications);
 
   const { loading, vocabOptions: taxonomicRankOptions } = useVocabularyOptions({
-    path: "collection-api/vocabulary2/taxonomicRank"
+    path: TAXONOMIC_RANK_VOCABULARY_PATH
   });
 
   function splitClassificationItems(items: ClassificationItem[]) {

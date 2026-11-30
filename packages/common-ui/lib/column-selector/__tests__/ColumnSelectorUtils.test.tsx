@@ -1,3 +1,4 @@
+import { TAXONOMIC_RANK_VOCABULARY_PATH } from "@dina-ui/components/controlled-vocabulary/controlledVocabularyItemUtils";
 import { render } from "@testing-library/react";
 import {
   buildRelationshipAccessorPath,
@@ -381,7 +382,7 @@ describe("ColumnSelectorUtils", () => {
                 "targetIdentifiableEntitySummary.primaryDetermination.classification",
               component: "MATERIAL_SAMPLE",
               path: "data.attributes.targetIdentifiableEntitySummary.primaryDetermination.classification",
-              apiEndpoint: "collection-api/vocabulary2/taxonomicRank"
+              apiEndpoint: TAXONOMIC_RANK_VOCABULARY_PATH
             },
             value:
               "data.attributes.targetIdentifiableEntitySummary.primaryDetermination.classification",
@@ -410,7 +411,7 @@ describe("ColumnSelectorUtils", () => {
                 "targetIdentifiableEntitySummary.primaryDetermination.classification",
               component: "MATERIAL_SAMPLE",
               path: "included.attributes.targetIdentifiableEntitySummary.primaryDetermination.classification",
-              apiEndpoint: "collection-api/vocabulary2/taxonomicRank"
+              apiEndpoint: TAXONOMIC_RANK_VOCABULARY_PATH
             },
             parentName: "parentMaterialSample",
             parentPath: "included",
@@ -1315,7 +1316,13 @@ describe("ColumnSelectorUtils", () => {
         path: "classification/order",
         apiClient: {
           get: jest.fn().mockResolvedValue({
-            data: [{ id: "order", multilingualTitle: { titles: [] } }]
+            data: [
+              {
+                id: "3f6c2a9e-0b1d-4c5e-8f7a-2d9e4b6c1a0f",
+                key: "order",
+                multilingualTitle: { titles: [] }
+              }
+            ]
           })
         } as any,
         dynamicFieldsMappingConfig: {
@@ -1325,7 +1332,7 @@ describe("ColumnSelectorUtils", () => {
               label:
                 "targetIdentifiableEntitySummary.primaryDetermination.classification",
               path: "data.attributes.targetIdentifiableEntitySummary.primaryDetermination.classification",
-              apiEndpoint: "collection-api/vocabulary2/taxonomicRank"
+              apiEndpoint: TAXONOMIC_RANK_VOCABULARY_PATH
             }
           ],
           relationshipFields: []
