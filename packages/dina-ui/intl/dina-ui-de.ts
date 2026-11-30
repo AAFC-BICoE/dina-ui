@@ -916,7 +916,24 @@ export const DINAUI_MESSAGES_GERMAN: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
   notPubliclyReleasable: "Nicht öffentlich zugänglich",
   publiclyReleasable: "Öffentlich zugänglich",
   notPubliclyReleasableWithReason: "Nicht öffentlich freigebbar: {reason}",
-  numberOfAttachments: "{totalAttachments} Anhänge",
+  numberOfAttachments:
+    "{totalAttachments, plural, one {# Anhang} other {# Anhänge}}",
+  exportSelectedAttachmentsButtonText: "Auswahl exportieren ({count})",
+  molecularAnalysisExportSelectedBanner:
+    "Die ausgewählten Anhänge ({count}) sind unten markiert. Alles andere ist nicht markiert.",
+  selectAllAttachments: "Alle Anhänge auswählen",
+  selectAttachment: "{filename} auswählen",
+  totalAttachmentsAvailable: "von {available} verfügbar",
+  molecularAnalysisExportNoRuns:
+    "Für diese Materialproben wurde kein molekularer Analyselauf gefunden, daher gibt es nichts zu exportieren.",
+  molecularAnalysisExportSelectedCount: "{selected} von {total} ausgewählt",
+  molecularAnalysisExportRunAttachments: "Anhänge des Laufs",
+  molecularAnalysisExportKind_run: "Lauf",
+  molecularAnalysisExportKind_runItem: "Lauf-Element",
+  molecularAnalysisExportKind_control: "Kontrolle",
+  molecularAnalysisExportShowFiles: "Dateien ein- oder ausblenden",
+  molecularAnalysisExportSelectAllFiles:
+    "Alle Dateien in dieser Zeile auswählen",
   objectListTitle: "Gespeicherte Medienobjekte",
   objectStoreDataUnavailable:
     "Die Anhänge können derzeit nicht geladen werden. Bitte versuchen Sie es später erneut.",

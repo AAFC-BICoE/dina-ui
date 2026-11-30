@@ -175,5 +175,6 @@ export const SEQDB_MESSAGES_FRENCH: Partial<typeof SEQDB_MESSAGES_ENGLISH> = {
   workflowDetails: "Détails du flux de travail",
   workflowDetailsTab: "Détails",
   workflowStepTab: "Étape {number} : {name}",
-  workflowViewTitle: "Flux de SNG"
+  workflowViewTitle: "Flux de SNG",
+  resultsStep: "Résultats"
 };

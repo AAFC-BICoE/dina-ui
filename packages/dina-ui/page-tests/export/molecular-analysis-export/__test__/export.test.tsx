@@ -12,6 +12,7 @@ import {
 import ExportMolecularAnalysisPage from "../../../../pages/export/molecular-analysis-export/export";
 import userEvent from "@testing-library/user-event";
 import { MolecularAnalysisRunItemUsageType } from "../../../../types/seqdb-api/resources/molecular-analysis/MolecularAnalysisRunItem";
+import { MOLECULAR_ANALYSIS_EXPORT_ATTACHMENT_IDS_KEY } from "../../../../components/export/useMolecularAnalysisExportAPI";
 
 const mockPush = jest.fn();
 jest.mock("next/router", () => ({
@@ -235,6 +236,9 @@ const sessionStorageMock = (function () {
     setItem: (key, value) => {
       store[key] = value.toString();
     },
+    removeItem: (key) => {
+      delete store[key];
+    },
     clear: () => {
       store = {};
     }
@@ -281,12 +285,12 @@ describe("ExportMolecularAnalysisPage", () => {
 
     // Check Attachment badges
     await waitFor(() => {
-      const badges = wrapper.getAllByText(/1 attachments/i);
-      expect(badges.length).toBeGreaterThanOrEqual(2);
+      const badges = wrapper.getAllByText(/1 of 1 selected/i);
+      expect(badges.length).toBeGreaterThanOrEqual(1);
     });
 
     // Ensure the total is 2.
-    expect(wrapper.getByText(/2/i)).toBeInTheDocument();
+    expect(wrapper.getByText(/^2 of \d+ available$/)).toBeInTheDocument();
 
     // Ensure the elastic search was generated correctly.
     expect(mockPost).toHaveBeenCalledWith(
@@ -328,8 +332,8 @@ describe("ExportMolecularAnalysisPage", () => {
 
     // Check Attachment badges
     await waitFor(() => {
-      const badges = wrapper.getAllByText(/1 attachments/i);
-      expect(badges.length).toBeGreaterThanOrEqual(2);
+      const badges = wrapper.getAllByText(/1 of 1 selected/i);
+      expect(badges.length).toBeGreaterThanOrEqual(1);
     });
 
     // Deselect all button:
@@ -339,13 +343,111 @@ describe("ExportMolecularAnalysisPage", () => {
     await waitForLoadingToDisappear();
 
     // Total attachments should be 0 now
-    expect(wrapper.getByText("0")).toBeInTheDocument();
+    expect(wrapper.getByText(/^0 of \d+ available$/)).toBeInTheDocument();
 
-    // Select one of the runs only.
+    // Selecting the run selects every file under it.
     await userEvent.click(wrapper.getByTestId("runSelected[0]"));
+    await waitFor(() =>
+      expect(wrapper.getByText(/^2 of \d+ available$/)).toBeInTheDocument()
+    );
+
+    // Clear it again and select only the run item.
+    await userEvent.click(wrapper.getByTestId("runSelected[0]"));
+    await waitFor(() =>
+      expect(wrapper.getByText(/^0 of \d+ available$/)).toBeInTheDocument()
+    );
+    await userEvent.click(wrapper.getByTestId("runItemSelected[0]"));
 
     // Total attachments should be 1 now
-    await waitFor(() => expect(wrapper.getByText("1")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(wrapper.getByText(/^1 of \d+ available$/)).toBeInTheDocument()
+    );
+  });
+
+  it("Explains why the page is empty when the samples are in no molecular analysis run", async () => {
+    // The search finds samples, but none of them include a run summary.
+    mockPost.mockResolvedValueOnce({
+      data: { hits: { hits: [{ _source: { included: [] } }] } }
+    });
+    const wrapper = mountWithAppContext(
+      <ExportMolecularAnalysisPage />,
+      testCtx
+    );
+    await waitForLoadingToDisappear();
+
+    expect(
+      await wrapper.findByText(/No molecular analysis runs were found/)
+    ).toBeInTheDocument();
+    expect(wrapper.getByRole("button", { name: /^export$/i })).toBeDisabled();
+  });
+
+  it("Allows selecting individual files", async () => {
+    const wrapper = mountWithAppContext(
+      <ExportMolecularAnalysisPage />,
+      testCtx
+    );
+    await waitForLoadingToDisappear();
+    await waitFor(() =>
+      expect(wrapper.getByText("Test Run 1")).toBeInTheDocument()
+    );
+
+    // Untick the run's own file, only the run item file is left.
+    await userEvent.click(
+      await wrapper.findByTestId(`exportFile[${TEST_METADATA_ID_1}]`)
+    );
+    await waitFor(() =>
+      expect(wrapper.getByText(/^1 of \d+ available$/)).toBeInTheDocument()
+    );
+
+    await userEvent.type(
+      wrapper.getByRole("textbox", { name: /export name/i }),
+      "Single File"
+    );
+    await userEvent.click(wrapper.getByRole("button", { name: /export/i }));
+
+    await waitFor(() => {
+      expect(mockSave).toHaveBeenCalledTimes(1);
+    });
+    expect(mockSave).toHaveBeenCalledWith(
+      [
+        {
+          resource: {
+            exportLayout: { "Test Run 1/results": ["file-identifier-2"] },
+            fileIdentifiers: ["file-identifier-2"],
+            name: "Single File",
+            type: "object-export"
+          },
+          type: "object-export"
+        }
+      ],
+      { apiBaseUrl: "/objectstore-api" }
+    );
+  });
+
+  it("Only checks the attachments picked on the workflow page", async () => {
+    window.sessionStorage.setItem(
+      MOLECULAR_ANALYSIS_EXPORT_ATTACHMENT_IDS_KEY,
+      JSON.stringify([TEST_METADATA_ID_2])
+    );
+    const wrapper = mountWithAppContext(
+      <ExportMolecularAnalysisPage />,
+      testCtx
+    );
+    await waitForLoadingToDisappear();
+    await waitFor(() =>
+      expect(wrapper.getByText("Test Run 1")).toBeInTheDocument()
+    );
+
+    // Everything is loaded but only the picked file is checked.
+    await waitFor(() =>
+      expect(wrapper.getByText(/^1 of \d+ available$/)).toBeInTheDocument()
+    );
+    expect(
+      wrapper.getByTestId(`exportFile[${TEST_METADATA_ID_1}]`)
+    ).not.toBeChecked();
+    expect(
+      wrapper.getByTestId(`exportFile[${TEST_METADATA_ID_2}]`)
+    ).toBeChecked();
   });
 
   it("Performs an export when the form is submitted", async () => {
@@ -364,8 +466,8 @@ describe("ExportMolecularAnalysisPage", () => {
 
     // Check Attachment badges
     await waitFor(() => {
-      const badges = wrapper.getAllByText(/1 attachments/i);
-      expect(badges.length).toBeGreaterThanOrEqual(2);
+      const badges = wrapper.getAllByText(/1 of 1 selected/i);
+      expect(badges.length).toBeGreaterThanOrEqual(1);
     });
 
     // Fill in Export Name
@@ -418,8 +520,8 @@ describe("ExportMolecularAnalysisPage", () => {
 
     // Check Attachment badges
     await waitFor(() => {
-      const badges = wrapper.getAllByText(/1 attachments/i);
-      expect(badges.length).toBeGreaterThanOrEqual(2);
+      const badges = wrapper.getAllByText(/1 of 1 selected/i);
+      expect(badges.length).toBeGreaterThanOrEqual(1);
     });
 
     // Enable Quality Control toggle
@@ -427,8 +529,8 @@ describe("ExportMolecularAnalysisPage", () => {
 
     // Wait for the quality control attachments to be loaded.
     await waitFor(() => {
-      const badges = wrapper.getAllByText(/1 attachments/i);
-      expect(badges.length).toBeGreaterThanOrEqual(3);
+      const badges = wrapper.getAllByText(/1 of 1 selected/i);
+      expect(badges.length).toBeGreaterThanOrEqual(2);
     });
 
     // Click Export Button

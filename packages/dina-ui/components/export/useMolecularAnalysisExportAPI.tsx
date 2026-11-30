@@ -3,7 +3,8 @@ import {
   applySourceFilteringString
 } from "common-ui/lib/list-page/query-builder/query-builder-elastic-search/QueryBuilderElasticSearchExport";
 import { MolecularAnalysisRun } from "../../types/seqdb-api/resources/molecular-analysis/MolecularAnalysisRun";
-import { PersistedResource } from "kitsu";
+import { KitsuResource, PersistedResource } from "kitsu";
+import _ from "lodash";
 import { Metadata, ObjectExport } from "../../types/objectstore-api";
 import { MolecularAnalysisResult } from "../../types/seqdb-api/resources/molecular-analysis/MolecularAnalysisResult";
 import {
@@ -32,7 +33,26 @@ import {
 import { QualityControl } from "../../types/seqdb-api/resources/QualityControl";
 import { ResourceIdentifierObject } from "jsonapi-typescript";
 
+/** Session storage key holding the attachment (metadata) IDs to pre-check, as a JSON array. */
+export const MOLECULAR_ANALYSIS_EXPORT_ATTACHMENT_IDS_KEY =
+  "molecularAnalysisExportAttachmentIds";
+
+/** Ids sent per lookup request, keeps the URL short and the result well under the page limit. */
+const IDS_PER_REQUEST = 100;
+
+/** A single attachment that can be included or left out of the export. */
+export interface ExportFile {
+  /** Metadata UUID. */
+  id: string;
+  fileIdentifier: string;
+  name: string;
+  enabled: boolean;
+}
+
 export interface UseMolecularAnalysisExportAPIReturn {
+  /** Number of attachments pre-selected on the workflow page, 0 when everything is checked. */
+  selectedAttachmentCount: number;
+
   runSummaries: any[];
   setRunSummaries: Dispatch<SetStateAction<any[]>>;
 
@@ -61,6 +81,13 @@ export default function useMolecularAnalysisExportAPI(): UseMolecularAnalysisExp
     DATA_EXPORT_TOTAL_RECORDS_KEY,
     0
   );
+
+  // Attachments to pre-check, everything is still loaded. Empty means check everything.
+  const [selectedAttachmentIds] = useSessionStorage<string[]>(
+    MOLECULAR_ANALYSIS_EXPORT_ATTACHMENT_IDS_KEY,
+    []
+  );
+  const hasSelection = selectedAttachmentIds.length > 0;
 
   // Run summaries loaded in from the elastic search query.
   const [runSummaries, setRunSummaries] = useState<any[]>([]);
@@ -112,6 +139,9 @@ export default function useMolecularAnalysisExportAPI(): UseMolecularAnalysisExp
       return;
     }
 
+    // This is only used once to prevent old attachment IDs from being reused.
+    sessionStorage.removeItem(MOLECULAR_ANALYSIS_EXPORT_ATTACHMENT_IDS_KEY);
+
     if (!queryObject || totalRecords === 0) {
       router.push("/export/data-export/list");
     } else {
@@ -127,6 +157,10 @@ export default function useMolecularAnalysisExportAPI(): UseMolecularAnalysisExp
   useEffect(() => {
     async function waitForLoading() {
       await retrieveRunAndItemAttachments();
+      // Quality controls are loaded too when something is selected, so selected ones can be checked.
+      if (hasSelection) {
+        setLoadQualityControls(true);
+      }
       setNetworkLoading(false);
     }
 
@@ -142,17 +176,9 @@ export default function useMolecularAnalysisExportAPI(): UseMolecularAnalysisExp
    * Use effect responsible for loading in the quality control attachments.
    */
   useEffect(() => {
-    if (loadQualityControls) {
-      if (!qualityControlsLoaded) {
-        setQualityControlsLoaded(true);
-        retrieveQualityControlAttachments();
-      } else {
-        changeQualityControlEnabled(true);
-      }
-    } else {
-      if (qualityControlsLoaded) {
-        changeQualityControlEnabled(false);
-      }
+    if (loadQualityControls && !qualityControlsLoaded) {
+      setQualityControlsLoaded(true);
+      retrieveQualityControlAttachments();
     }
   }, [loadQualityControls, qualityControlsLoaded]);
 
@@ -161,40 +187,24 @@ export default function useMolecularAnalysisExportAPI(): UseMolecularAnalysisExp
    * this useMemo will determine the total number of attachments.
    */
   const totalAttachments = useMemo(() => {
-    let count = 0;
+    const enabledFiles = (files?: ExportFile[]) =>
+      files?.filter((file) => file.enabled).length ?? 0;
 
-    // Count attachments for runs
-    if (runSummaries && runSummaries.length > 0) {
-      runSummaries.forEach((runSummary) => {
-        if (runSummary.enabled) {
-          if (runSummary.attachments && runSummary.attachments.length > 0) {
-            count += runSummary.attachments.length;
-          }
-        }
-      });
-    }
-
-    // Count attachments for run items
-    if (runSummaries && runSummaries.length > 0) {
-      runSummaries.forEach((runSummary) => {
-        if (
-          runSummary.attributes &&
-          runSummary.attributes.items &&
-          runSummary.enabled
-        ) {
-          runSummary.attributes.items.forEach((item) => {
-            if (item.enabled) {
-              if (item.attachments && item.attachments.length > 0) {
-                count += item.attachments.length;
-              }
-            }
-          });
-        }
-      });
-    }
-
-    return count;
-  }, [runSummaries]);
+    return (runSummaries ?? []).reduce(
+      (count, runSummary) =>
+        count +
+        enabledFiles(runSummary.attachments) +
+        (runSummary.attributes?.items ?? []).reduce(
+          (itemCount, item) =>
+            itemCount +
+            (item.isQualityControl && !loadQualityControls
+              ? 0
+              : enabledFiles(item.attachments)),
+          0
+        ),
+      0
+    );
+  }, [runSummaries, loadQualityControls]);
 
   /**
    * Using elasticsearch on the query being performed, retrieve all of the run summaries to be
@@ -243,7 +253,6 @@ export default function useMolecularAnalysisExportAPI(): UseMolecularAnalysisExp
                     .items,
                   ...included.attributes.items.map((item) => ({
                     ...item,
-                    enabled: true,
                     isQualityControl: false,
                     attachments: []
                   }))
@@ -251,14 +260,12 @@ export default function useMolecularAnalysisExportAPI(): UseMolecularAnalysisExp
               } else {
                 const newIncluded = {
                   ...included,
-                  enabled: true,
                   isQualityControl: false,
                   attachments: [],
                   attributes: {
                     ...included.attributes,
                     items: included.attributes.items.map((item) => ({
                       ...item,
-                      enabled: true,
                       isQualityControl: false,
                       attachments: []
                     }))
@@ -295,27 +302,33 @@ export default function useMolecularAnalysisExportAPI(): UseMolecularAnalysisExp
    *
    * @param attachments - Array of attachment objects.
    * @param metadataMap - Map containing metadata for attachments.
-   * @returns Array of file identifiers.
+   * @returns Files that can be included in the export.
    */
-  function getFileIdentifiers(
+  function getExportFiles(
     attachments: ResourceIdentifierObject[],
     metadataMap: Map<string, PersistedResource<Metadata>>
-  ) {
-    const fileIdentifiers: string[] = [];
+  ): ExportFile[] {
+    const files: ExportFile[] = [];
     attachments.forEach((attachment) => {
       const metadata = metadataMap.get(attachment.id);
-      if (metadata?.dcType === "IMAGE") {
-        const fileIdentifier =
-          metadata.derivatives?.find((d) => d.derivativeType === "LARGE_IMAGE")
-            ?.fileIdentifier || metadata.fileIdentifier;
-        if (fileIdentifier) {
-          fileIdentifiers.push(fileIdentifier);
-        }
-      } else if (metadata?.fileIdentifier) {
-        fileIdentifiers.push(metadata.fileIdentifier);
+      const fileIdentifier =
+        metadata?.dcType === "IMAGE"
+          ? metadata.derivatives?.find(
+              (d) => d.derivativeType === "LARGE_IMAGE"
+            )?.fileIdentifier || metadata.fileIdentifier
+          : metadata?.fileIdentifier;
+      if (metadata && fileIdentifier) {
+        files.push({
+          id: attachment.id,
+          fileIdentifier,
+          name: metadata.originalFilename ?? fileIdentifier,
+          // Files picked on the workflow page start checked, everything starts checked otherwise.
+          enabled:
+            !hasSelection || selectedAttachmentIds.includes(attachment.id)
+        });
       }
     });
-    return fileIdentifiers;
+    return files;
   }
 
   /**
@@ -384,8 +397,8 @@ export default function useMolecularAnalysisExportAPI(): UseMolecularAnalysisExp
     setRunSummaries((currentRunSummaries) => {
       return currentRunSummaries.map((currentRunSummary, runSummaryIndex) => {
         const molecularAnalysisRun = molecularAnalysisRuns[runSummaryIndex];
-        const currentRunFileIdentifiers = molecularAnalysisRun?.attachments
-          ? getFileIdentifiers(molecularAnalysisRun.attachments, metadataMap)
+        const currentRunFiles = molecularAnalysisRun?.attachments
+          ? getExportFiles(molecularAnalysisRun.attachments, metadataMap)
           : [];
 
         // Update items within the current run summary
@@ -393,23 +406,22 @@ export default function useMolecularAnalysisExportAPI(): UseMolecularAnalysisExp
           const molecularAnalysisResult = molecularAnalysisResults.find(
             (result) => result?.id === item.result?.uuid
           );
-          const currentItemFileIdentifiers =
-            molecularAnalysisResult?.attachments
-              ? getFileIdentifiers(
-                  molecularAnalysisResult.attachments as ResourceIdentifierObject[],
-                  metadataMap
-                )
-              : [];
+          const currentItemFiles = molecularAnalysisResult?.attachments
+            ? getExportFiles(
+                molecularAnalysisResult.attachments as ResourceIdentifierObject[],
+                metadataMap
+              )
+            : [];
 
           return {
             ...item,
-            attachments: currentItemFileIdentifiers
+            attachments: currentItemFiles
           };
         });
 
         return {
           ...currentRunSummary,
-          attachments: currentRunFileIdentifiers,
+          attachments: currentRunFiles,
           attributes: {
             ...currentRunSummary.attributes,
             items: updatedItems
@@ -417,6 +429,28 @@ export default function useMolecularAnalysisExportAPI(): UseMolecularAnalysisExp
         };
       });
     });
+  }
+
+  /**
+   * Looks up records by a list of ids, 100 ids per request, so a long list can't make the URL too
+   * long or fill the page.
+   */
+  async function getByIds<T extends KitsuResource>(
+    path: string,
+    filterKey: string,
+    ids: string[],
+    params: { filter?: Record<string, any>; include?: string }
+  ): Promise<PersistedResource<T>[]> {
+    const responses = await Promise.all(
+      _.chunk(ids, IDS_PER_REQUEST).map((idChunk) =>
+        apiClient.get<T[]>(path, {
+          ...params,
+          filter: { ...params.filter, [filterKey]: { IN: idChunk.join(",") } },
+          page: { limit: 1000 }
+        })
+      )
+    );
+    return responses.flatMap((response) => response.data);
   }
 
   /**
@@ -439,21 +473,25 @@ export default function useMolecularAnalysisExportAPI(): UseMolecularAnalysisExp
   async function retrieveQualityControlAttachments() {
     setNetworkLoading(true);
 
+    // Whether a quality control file was picked on the workflow page.
+    let hasSelectedControl = false;
+
     if (runSummaries.length > 0) {
       const runIds = runSummaries.map((run) => run.id);
 
       // 1. Using all of the run summary ids, generate a single request to return all of the quality
       // control run items.
-      const { data: newQualityControlItems } = await apiClient.get<
-        MolecularAnalysisRunItem[]
-      >("seqdb-api/molecular-analysis-run-item", {
-        filter: {
-          "run.uuid": { IN: runIds },
-          usageType: { EQ: MolecularAnalysisRunItemUsageType.QUALITY_CONTROL }
-        },
-        include: "result,run",
-        page: { limit: 100 }
-      });
+      const newQualityControlItems = await getByIds<MolecularAnalysisRunItem>(
+        "seqdb-api/molecular-analysis-run-item",
+        "run.uuid",
+        runIds,
+        {
+          filter: {
+            usageType: { EQ: MolecularAnalysisRunItemUsageType.QUALITY_CONTROL }
+          },
+          include: "result,run"
+        }
+      );
 
       // Only continue if run items exist, if none then nothing to load.
       if (newQualityControlItems && newQualityControlItems.length > 0) {
@@ -463,30 +501,35 @@ export default function useMolecularAnalysisExportAPI(): UseMolecularAnalysisExp
           .filter((item) => item?.result?.id)
           .map((item) => item?.result?.id ?? "");
         if (resultIds.length === 0) {
+          setNetworkLoading(false);
+          if (hasSelection) {
+            setLoadQualityControls(false);
+          }
           return;
         }
 
-        const { data: qualityControlResultsResponse } = await apiClient.get<
-          MolecularAnalysisResult[]
-        >("seqdb-api/molecular-analysis-result", {
-          filter: { uuid: { IN: resultIds } },
-          include: "attachments",
-          page: { limit: 100 }
-        });
+        const qualityControlResultsResponse =
+          await getByIds<MolecularAnalysisResult>(
+            "seqdb-api/molecular-analysis-result",
+            "uuid",
+            resultIds,
+            { include: "attachments" }
+          );
+
+        hasSelectedControl = qualityControlResultsResponse.some((result) =>
+          result.attachments?.some((attachment) =>
+            selectedAttachmentIds.includes(attachment.id as string)
+          )
+        );
 
         // 3. Also retrieve the quality controls associated with the quality control items, this
         // contains the name and type for packaging the zip.
-        const { data: qualityControlNamesResponse } = await apiClient.get<
-          QualityControl[]
-        >("seqdb-api/quality-control", {
-          filter: {
-            "molecularAnalysisRunItem.uuid": {
-              IN: newQualityControlItems.map((item) => item?.id ?? "")
-            }
-          },
-          include: "molecularAnalysisRunItem",
-          page: { limit: 100 }
-        });
+        const qualityControlNamesResponse = await getByIds<QualityControl>(
+          "seqdb-api/quality-control",
+          "molecularAnalysisRunItem.uuid",
+          newQualityControlItems.map((item) => item?.id ?? ""),
+          { include: "molecularAnalysisRunItem" }
+        );
 
         // 4. Using the results found, retrieve all of the metadata to get the file identifiers and
         // derivatives.
@@ -522,23 +565,21 @@ export default function useMolecularAnalysisExportAPI(): UseMolecularAnalysisExp
                   qualityControlResultsResponse.find(
                     (result) => result.id === qcItem?.result?.id
                   );
-                const currentItemFileIdentifiers =
-                  molecularAnalysisResult?.attachments
-                    ? getFileIdentifiers(
-                        molecularAnalysisResult.attachments as ResourceIdentifierObject[],
-                        metadataMap
-                      )
-                    : [];
+                const currentItemFiles = molecularAnalysisResult?.attachments
+                  ? getExportFiles(
+                      molecularAnalysisResult.attachments as ResourceIdentifierObject[],
+                      metadataMap
+                    )
+                  : [];
 
                 return {
                   uuid: qcItem.id,
                   name: qualityControlNamesMap.get(qcItem?.id ?? "") || "",
-                  enabled: true,
                   isQualityControl: true,
                   genericMolecularAnalysisItemSummary: {
                     name: qualityControlNamesMap.get(qcItem?.id ?? "") || ""
                   },
-                  attachments: currentItemFileIdentifiers,
+                  attachments: currentItemFiles,
                   result: qcItem.result,
                   molecularAnalysisRunItem: qcItem
                 };
@@ -560,34 +601,11 @@ export default function useMolecularAnalysisExportAPI(): UseMolecularAnalysisExp
       }
     }
 
+    // With a selection, the quality controls toggle only starts on if one of their files was picked.
+    if (hasSelection && !hasSelectedControl) {
+      setLoadQualityControls(false);
+    }
     setNetworkLoading(false);
-  }
-
-  /**
-   * Disables all quality control items in the run summaries items.
-   */
-  async function changeQualityControlEnabled(enabled: boolean) {
-    setRunSummaries((currentRunSummaries) => {
-      return currentRunSummaries.map((currentRunSummary) => {
-        const updatedItems = currentRunSummary.attributes.items.map((item) => {
-          if (item.isQualityControl === true) {
-            return {
-              ...item,
-              enabled: enabled
-            };
-          }
-          return item;
-        });
-
-        return {
-          ...currentRunSummary,
-          attributes: {
-            ...currentRunSummary.attributes,
-            items: updatedItems
-          }
-        };
-      });
-    });
   }
 
   /**
@@ -643,10 +661,10 @@ export default function useMolecularAnalysisExportAPI(): UseMolecularAnalysisExp
     // Retrieve options from the formik form.
     const { name } = formik.values;
 
-    // Generate fileIdentifiers array based on enabled runs and run items.
+    // Generate fileIdentifiers array based on the checked files.
     const fileIdentifiers: string[] = [];
 
-    // Generate the file structure based on the enabled runs and run items.
+    // Generate the file structure based on the checked files.
     const exportLayout = new Map<string, string[]>();
 
     // Folders must be unique or everything will be clumped into one folder.
@@ -662,8 +680,6 @@ export default function useMolecularAnalysisExportAPI(): UseMolecularAnalysisExp
 
     if (runSummaries && runSummaries.length > 0) {
       runSummaries.forEach((runSummary) => {
-        if (!runSummary.enabled) return;
-
         const baseFolder = generateUniqueFolderName(runSummary.attributes.name);
 
         const runAttachments: string[] = [];
@@ -671,29 +687,26 @@ export default function useMolecularAnalysisExportAPI(): UseMolecularAnalysisExp
         const qaAttachments: string[] = [];
 
         // Collect run-level attachments (go into "run1/")
-        if (runSummary.attachments?.length > 0) {
-          runSummary.attachments.forEach((attachmentFileIdentifier) => {
-            fileIdentifiers.push(attachmentFileIdentifier);
-            runAttachments.push(attachmentFileIdentifier);
+        (runSummary.attachments as ExportFile[] | undefined)
+          ?.filter((file) => file.enabled)
+          .forEach((file) => {
+            fileIdentifiers.push(file.fileIdentifier);
+            runAttachments.push(file.fileIdentifier);
           });
-        }
 
-        // Collect enabled item attachments
+        // Collect the checked item attachments
         if (runSummary.attributes?.items) {
           runSummary.attributes.items.forEach((item) => {
-            if (item.enabled && item.attachments?.length > 0) {
-              if (!item.isQualityControl) {
-                item.attachments.forEach((itemFileIdentifier) => {
-                  fileIdentifiers.push(itemFileIdentifier);
-                  itemsAttachments.push(itemFileIdentifier);
-                });
-              } else {
-                item.attachments.forEach((itemFileIdentifier) => {
-                  fileIdentifiers.push(itemFileIdentifier);
-                  qaAttachments.push(itemFileIdentifier);
-                });
-              }
-            }
+            // Quality controls only export when they are included.
+            if (item.isQualityControl && !loadQualityControls) return;
+            (item.attachments as ExportFile[] | undefined)
+              ?.filter((file) => file.enabled)
+              .forEach((file) => {
+                fileIdentifiers.push(file.fileIdentifier);
+                (item.isQualityControl ? qaAttachments : itemsAttachments).push(
+                  file.fileIdentifier
+                );
+              });
           });
         }
 
@@ -751,6 +764,7 @@ export default function useMolecularAnalysisExportAPI(): UseMolecularAnalysisExp
   }
 
   return {
+    selectedAttachmentCount: selectedAttachmentIds.length,
     runSummaries,
     setRunSummaries,
     totalAttachments,
