@@ -14,7 +14,7 @@ const columns: TableColumn<any>[] = [
       }
     }) => (
       <Link href={`/collection/storage-unit/view?id=${id}`} passHref={true}>
-        {data?.attributes?.name}
+        {data?.attributes?.name ?? id}
       </Link>
     ),
     header: () => <FieldHeader name="name" />,
