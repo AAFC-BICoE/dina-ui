@@ -70,7 +70,7 @@ export function StorageSearchSelector({
           original: { id, data }
         }
       }) => (
-        <ExternalLink href={`/collection/storage-unit/view?id=${id}`}>
+        <ExternalLink wrap href={`/collection/storage-unit/view?id=${id}`}>
           {data?.attributes?.name}
         </ExternalLink>
       ),
@@ -93,6 +93,7 @@ export function StorageSearchSelector({
 
         return (
           <ExternalLink
+            wrap
             href={`/collection/storage-unit-type/view?id=${included?.storageUnitType?.id}`}
           >
             {included?.storageUnitType?.attributes?.name}

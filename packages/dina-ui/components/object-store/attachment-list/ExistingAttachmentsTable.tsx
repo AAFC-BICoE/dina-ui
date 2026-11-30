@@ -128,7 +128,7 @@ export function ExistingAttachmentsTable({
         }
 
         return metadata?.filename ? (
-          <ExternalLink href={`/object-store/object/view?id=${id}`}>
+          <ExternalLink wrap href={`/object-store/object/view?id=${id}`}>
             {metadata?.filename}
           </ExternalLink>
         ) : null;
