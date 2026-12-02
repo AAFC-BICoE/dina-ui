@@ -5,12 +5,12 @@ import {
   DateField,
   DinaForm,
   DinaFormOnSubmit,
-  MultilingualDescription,
   SubmitButton,
   TextField,
   useDinaFormContext,
   useQuery,
-  withResponse
+  withResponse,
+  MultilingualTextFields
 } from "common-ui";
 import { InputResource, PersistedResource } from "kitsu";
 import _ from "lodash";
@@ -159,7 +159,11 @@ export function CollectionMethodFormLayout() {
           />
         )}
       </div>
-      <MultilingualDescription />
+      <MultilingualTextFields
+        name="multilingualDescription"
+        labelPrefix="field_description"
+        multiLines={true}
+      />
       {readOnly && (
         <div className="row">
           <DateField name="createdOn" showTime={true} />

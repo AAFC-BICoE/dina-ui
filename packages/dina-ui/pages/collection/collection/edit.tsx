@@ -9,9 +9,9 @@ import {
   useQuery,
   withResponse,
   ResourceSelectField,
-  MultilingualDescription,
   ButtonBar,
-  SimpleSearchFilterBuilder
+  SimpleSearchFilterBuilder,
+  MultilingualTextFields
 } from "common-ui";
 import { PersistedResource } from "kitsu";
 import { NextRouter, useRouter } from "next/router";
@@ -183,7 +183,11 @@ export function CollectionFormFields() {
           />
         )}
       </div>
-      <MultilingualDescription />
+      <MultilingualTextFields
+        name="multilingualDescription"
+        labelPrefix="field_description"
+        multiLines={true}
+      />
       <div className="row">
         <TextField className="col-md-6" name="webpage" />
         <TextField className="col-md-6" name="contact" />

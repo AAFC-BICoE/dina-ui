@@ -120,7 +120,7 @@ export function controlledVocabularyPageUrl(
 
 /**
  * Converts multilingualTitle and multilingualDescription from the stored format to the
- * editable { lang: text } format used by the MultilingualTitle and MultilingualDescription fields.
+ * editable { lang: text } format used by the MultilingualTextFields component.
  */
 export function multilingualFieldsForForm(resource: {
   multilingualTitle?: MultilingualTitle;

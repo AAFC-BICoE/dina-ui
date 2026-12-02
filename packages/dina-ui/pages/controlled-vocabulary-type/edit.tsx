@@ -1,15 +1,14 @@
 import {
   DateField,
   DinaForm,
-  MultilingualDescription,
-  MultilingualTitle,
   RefSubmitButton,
   TextField,
   ToggleField,
   useDinaFormContext,
   useQuery,
   useSubmitHandler,
-  withResponse
+  withResponse,
+  MultilingualTextFields
 } from "common-ui";
 import { FormikProps } from "formik";
 import { InputResource, PersistedResource } from "kitsu";
@@ -145,8 +144,15 @@ export function ControlledVocabularyFormLayout() {
         {/* Set when the vocabulary is created; the API doesn't allow changing it. */}
         {readOnly && <ToggleField className="col-md-6" name="ordered" />}
       </div>
-      <MultilingualTitle />
-      <MultilingualDescription />
+      <MultilingualTextFields
+        name="multilingualTitle"
+        labelPrefix="field_title"
+      />
+      <MultilingualTextFields
+        name="multilingualDescription"
+        labelPrefix="field_description"
+        multiLines={true}
+      />
       {readOnly && (
         <div className="row">
           <DateField

@@ -2,8 +2,6 @@ import {
   DateField,
   DeleteButton,
   DinaForm,
-  MultilingualDescription,
-  MultilingualTitle,
   ResourceSelectField,
   SelectField,
   SimpleSearchFilterBuilder,
@@ -14,7 +12,8 @@ import {
   useDinaFormContext,
   useQuery,
   useSubmitHandler,
-  withResponse
+  withResponse,
+  MultilingualTextFields
 } from "common-ui";
 import { InputResource, PersistedResource } from "kitsu";
 import { WithRouterProps } from "next/dist/client/with-router";
@@ -452,8 +451,15 @@ export function ControlledVocabularyItemFormLayout({
           }}
         />
       </div>
-      <MultilingualTitle />
-      <MultilingualDescription />
+      <MultilingualTextFields
+        name="multilingualTitle"
+        labelPrefix="field_title"
+      />
+      <MultilingualTextFields
+        name="multilingualDescription"
+        labelPrefix="field_description"
+        multiLines={true}
+      />
       <div className="row">
         {readOnly && <ToggleField className="col-md-6" name="systemDefined" />}
         {/* Only items of ordered vocabularies have one. */}

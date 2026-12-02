@@ -12,8 +12,7 @@ import {
   Tooltip,
   generateUUIDTree,
   CustomQueryPageView,
-  MultilingualDescription,
-  MultilingualTitle
+  MultilingualTextFields
 } from "common-ui";
 import { InputResource, PersistedResource } from "kitsu";
 import _ from "lodash";
@@ -209,8 +208,15 @@ export function AssemblageFormLayout() {
           />
         )}
       </div>
-      <MultilingualTitle />
-      <MultilingualDescription />
+      <MultilingualTextFields
+        name="multilingualTitle"
+        labelPrefix="field_title"
+      />
+      <MultilingualTextFields
+        name="multilingualDescription"
+        labelPrefix="field_description"
+        multiLines={true}
+      />
       <ManagedAttributesEditor
         valuesPath="managedAttributes"
         managedAttributeApiPath="collection-api/controlled-vocabulary-item"

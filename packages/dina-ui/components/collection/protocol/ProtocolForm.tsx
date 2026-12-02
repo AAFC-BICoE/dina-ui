@@ -5,10 +5,10 @@ import {
   ButtonBar,
   DinaForm,
   DinaFormOnSubmit,
-  MultilingualDescription,
   SubmitButton,
   TextField,
-  useDinaFormContext
+  useDinaFormContext,
+  MultilingualTextFields
 } from "../../../../common-ui/lib";
 import { DinaMessage, useDinaIntl } from "../../../intl/dina-ui-intl";
 import { Protocol } from "../../../types/collection-api";
@@ -119,7 +119,11 @@ export function ProtocolFormLayout() {
           path="collection-api/vocabulary2/protocolType"
         />
       </div>
-      <MultilingualDescription />
+      <MultilingualTextFields
+        name="multilingualDescription"
+        labelPrefix="field_description"
+        multiLines={true}
+      />
       <AttachmentsField
         name="attachments"
         title={<DinaMessage id="protocolAttachments" />}

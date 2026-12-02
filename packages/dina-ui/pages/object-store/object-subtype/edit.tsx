@@ -4,14 +4,13 @@ import {
   DeleteButton,
   DinaForm,
   DinaFormOnSubmit,
-  MultilingualDescription,
-  MultilingualTitle,
   RefSubmitButton,
   SelectField,
   TextField,
   useDinaFormContext,
   useQuery,
-  withResponse
+  withResponse,
+  MultilingualTextFields
 } from "common-ui";
 import { FormikProps } from "formik";
 import _ from "lodash";
@@ -178,8 +177,15 @@ export function ObjectSubtypeFormLayout() {
           requiredField={true}
         />
       </div>
-      <MultilingualTitle />
-      <MultilingualDescription />
+      <MultilingualTextFields
+        name="multilingualTitle"
+        labelPrefix="field_title"
+      />
+      <MultilingualTextFields
+        name="multilingualDescription"
+        labelPrefix="field_description"
+        multiLines={true}
+      />
       {readOnly && (
         <div className="row">
           <DateField className="col-md-6" showTime={true} name="createdOn" />

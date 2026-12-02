@@ -4,13 +4,13 @@ import {
   DateField,
   DinaForm,
   DinaFormSubmitParams,
-  MultilingualDescription,
   SelectOption,
   SubmitButton,
   TextField,
   useDinaFormContext,
   useQuery,
-  withResponse
+  withResponse,
+  MultilingualTextFields
 } from "common-ui";
 import { InputResource, PersistedResource } from "kitsu";
 import _ from "lodash";
@@ -144,7 +144,11 @@ export function InstitutionFormLayout() {
       <div className="row">
         <TextField className="col-md-6" name="name" requiredField={true} />
       </div>
-      <MultilingualDescription />
+      <MultilingualTextFields
+        name="multilingualDescription"
+        labelPrefix="field_description"
+        multiLines={true}
+      />
       <div className="row">
         <TextField className="col-md-6" name="webpage" />
         <TextField className="col-md-6" name="address" multiLines={true} />

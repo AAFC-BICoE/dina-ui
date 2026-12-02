@@ -5,12 +5,12 @@ import {
   DinaFormOnSubmit,
   SubmitButton,
   TextField,
-  MultilingualDescription,
   ToggleField,
   StringArrayField,
   useQuery,
   withResponse,
-  SelectField
+  SelectField,
+  MultilingualTextFields
 } from "common-ui";
 import { InputResource, PersistedResource } from "kitsu";
 import _ from "lodash";
@@ -205,7 +205,11 @@ export function ReportTemplateFormLayout() {
           readOnly={true}
         />
       </div>
-      <MultilingualDescription />
+      <MultilingualTextFields
+        name="multilingualDescription"
+        labelPrefix="field_description"
+        multiLines={true}
+      />
     </div>
   );
 }

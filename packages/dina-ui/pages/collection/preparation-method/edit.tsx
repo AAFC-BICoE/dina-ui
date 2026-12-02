@@ -9,7 +9,7 @@ import {
   useQuery,
   withResponse,
   useDinaFormContext,
-  MultilingualDescription
+  MultilingualTextFields
 } from "common-ui";
 import { InputResource, PersistedResource } from "kitsu";
 import _ from "lodash";
@@ -163,7 +163,11 @@ export function PreparationMethodFormLayout() {
           />
         )}
       </div>
-      <MultilingualDescription />
+      <MultilingualTextFields
+        name="multilingualDescription"
+        labelPrefix="field_description"
+        multiLines={true}
+      />
     </div>
   );
 }

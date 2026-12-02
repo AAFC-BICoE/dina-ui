@@ -3,12 +3,12 @@ import {
   DateField,
   DinaForm,
   DinaFormOnSubmit,
-  MultilingualDescription,
   SelectField,
   StringArrayField,
   SubmitButton,
   TextField,
-  useDinaFormContext
+  useDinaFormContext,
+  MultilingualTextFields
 } from "common-ui";
 import { PersistedResource } from "kitsu";
 import _ from "lodash";
@@ -185,7 +185,11 @@ export function ManagedAttributeFormLayout({
           </div>
         </div>
       )}
-      <MultilingualDescription />
+      <MultilingualTextFields
+        name="multilingualDescription"
+        labelPrefix="field_description"
+        multiLines={true}
+      />
       {readOnly && (
         <div className="row">
           <DateField
