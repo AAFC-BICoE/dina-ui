@@ -146,6 +146,32 @@ describe("buildHierarchyOption", () => {
     );
   });
 
+  it("Adds an attachment count pill after the storage unit", () => {
+    const { option, hasAttachment } = buildHierarchyOption(
+      baseData({
+        children: {
+          current: [
+            sample("a", { attachmentCount: 4, storageUnit: "Box ".repeat(30) })
+          ]
+        }
+      }),
+      formatMessage
+    );
+    const root = option.series[0].data[0];
+    const child = root.children[0];
+
+    expect(hasAttachment).toEqual(true);
+    expect(root.label.formatter).not.toContain("{pill|}");
+    // A long storage unit is shortened so the pill stays on the card.
+    expect(child.label.formatter).toMatch(/\.\.\.\}\{pill\|\}$/);
+    expect(
+      decodeURIComponent(child.label.rich.pill.backgroundColor.image)
+    ).toContain(">4</text>");
+    expect(option.tooltip.formatter({ data: child })).toContain(
+      "hierarchyAttachmentCount"
+    );
+  });
+
   it("Places a (+) left of the topmost loaded ancestor and right of unloaded children", () => {
     // 12-level lineage: 5 of 7 ancestors loaded, 5 generations of descendants loaded.
     const ancestors = ["p1", "p2", "p3", "p4", "p5"].map((id) => sample(id));
@@ -256,8 +282,10 @@ describe("buildHierarchyOption", () => {
     });
 
     expect(html).toContain("<b>&lt;img src=x onerror=alert(1)&gt;</b>");
-    expect(html).toContain("Preparation Type: Pinned");
-    expect(html).toContain("Storage Unit: —");
+    expect(html).toContain("Preparation Type</div>Pinned</div>");
+    // Fields without data are left out.
+    expect(html).not.toContain("Storage Unit");
+    expect(html).not.toContain("hierarchyAttachmentCount");
   });
 
   it("Survives loading the last ancestors in real ECharts", () => {
@@ -355,6 +383,9 @@ describe("hierarchyNodeFromSource", () => {
             { uuid: "child-id", rank: 1 },
             { uuid: "parent-id", rank: 2 }
           ]
+        },
+        relationships: {
+          attachment: { data: [{ id: "metadata-id", type: "metadata" }] }
         }
       },
       included: [
@@ -370,7 +401,8 @@ describe("hierarchyNodeFromSource", () => {
       materialSampleType: "ORGANISM_PART",
       materialSampleState: "destroyed",
       preparationType: "Pinned",
-      storageUnit: "Box 3"
+      storageUnit: "Box 3",
+      attachmentCount: 1
     });
     expect(parentId).toEqual("parent-id");
   });
