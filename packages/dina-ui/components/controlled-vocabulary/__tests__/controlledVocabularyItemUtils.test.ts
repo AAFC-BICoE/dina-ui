@@ -46,8 +46,7 @@ describe("controlledVocabularyItemUtils", () => {
     expect(transformControlledVocabularyItemForForm(item as any)).toEqual({
       ...item,
       vocabularyElementType: "PICKLIST",
-      multilingualTitle: { en: "Title" },
-      multilingualDescription: {}
+      multilingualTitle: { en: "Title" }
     });
     expect(
       transformControlledVocabularyItemForForm({
