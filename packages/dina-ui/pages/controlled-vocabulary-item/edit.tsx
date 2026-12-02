@@ -35,9 +35,9 @@ import {
   getControlledVocabularyApi,
   getInitialVocabularyElementType,
   getNewItemPosition,
-  multilingualFieldsForSave,
   transformControlledVocabularyItemForForm
 } from "../../components/controlled-vocabulary/controlledVocabularyItemUtils";
+import { multilingualFieldsForSave } from "../../utils/multilingualFieldsUtils";
 import PageLayout from "../../components/page/PageLayout";
 import { DinaMessage, useDinaIntl } from "../../intl/dina-ui-intl";
 import {
@@ -192,7 +192,10 @@ function ControlledVocabularyItemEditPageContent({
           delete submittedValues.unit;
         }
 
-        multilingualFieldsForSave(submittedValues);
+        Object.assign(
+          submittedValues,
+          multilingualFieldsForSave(submittedValues)
+        );
 
         // Uri template should be null if empty string, and should include $1 if not empty.
         if (

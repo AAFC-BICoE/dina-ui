@@ -13,13 +13,18 @@ import {
   MultilingualTextFields
 } from "common-ui";
 import { FormikProps } from "formik";
-import _ from "lodash";
+import { InputResource } from "kitsu";
 import { WithRouterProps } from "next/dist/client/with-router";
 import { NextRouter, withRouter } from "next/router";
 import { RefObject, useRef } from "react";
 import PageLayout from "../../../components/page/PageLayout";
 import { useDinaIntl } from "../../../intl/dina-ui-intl";
 import { ObjectSubtype } from "../../../types/objectstore-api/resources/ObjectSubtype";
+import {
+  multilingualFieldsForForm,
+  multilingualFieldsForSave,
+  MultilingualFormValues
+} from "../../../utils/multilingualFieldsUtils";
 
 interface ObjectSubtypeFormProps {
   objectSubtype?: ObjectSubtype;
@@ -92,20 +97,7 @@ export function objectSubtypeToFormData(objectSubtype?: ObjectSubtype): any {
   if (!objectSubtype) {
     return { type: "object-subtype" };
   }
-  return {
-    ...objectSubtype,
-    multilingualTitle: _.fromPairs(
-      objectSubtype.multilingualTitle?.titles?.map(({ lang, title }) => [
-        lang ?? "",
-        title ?? ""
-      ])
-    ),
-    multilingualDescription: _.fromPairs(
-      objectSubtype.multilingualDescription?.descriptions?.map(
-        ({ lang, desc }) => [lang ?? "", desc ?? ""]
-      )
-    )
-  };
+  return multilingualFieldsForForm(objectSubtype);
 }
 
 function ObjectSubtypeForm({
@@ -113,30 +105,13 @@ function ObjectSubtypeForm({
   router,
   formRef
 }: ObjectSubtypeFormProps) {
-  const onSubmit: DinaFormOnSubmit = async ({
-    submittedValues,
-    api: { save }
-  }) => {
-    // Convert the editable Dictionary format back to the stored format, skipping blank entries:
-    const titles = _.toPairs<string>(submittedValues.multilingualTitle)
-      .filter(([, title]) => title?.trim())
-      .map(([lang, title]) => ({ lang, title }));
-    const descriptions = _.toPairs<string>(
-      submittedValues.multilingualDescription
-    )
-      .filter(([, desc]) => desc?.trim())
-      .map(([lang, desc]) => ({ lang, desc }));
-
+  const onSubmit: DinaFormOnSubmit<
+    MultilingualFormValues<InputResource<ObjectSubtype>>
+  > = async ({ submittedValues, api: { save } }) => {
     const [saved] = await save<ObjectSubtype>(
       [
         {
-          resource: {
-            ...submittedValues,
-            multilingualTitle: titles.length ? { titles } : null,
-            multilingualDescription: descriptions.length
-              ? { descriptions }
-              : null
-          },
+          resource: multilingualFieldsForSave(submittedValues),
           type: "object-subtype"
         }
       ],

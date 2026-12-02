@@ -15,7 +15,6 @@ import {
   MultilingualTextFields
 } from "common-ui";
 import { InputResource, PersistedResource } from "kitsu";
-import _ from "lodash";
 import { useRouter } from "next/router";
 import { Assemblage } from "../../../..//dina-ui/types/collection-api/resources/Assemblage";
 import { useContext } from "react";
@@ -30,6 +29,11 @@ import { DinaMessage, useDinaIntl } from "../../../intl/dina-ui-intl";
 import { ManagedAttributesEditor } from "../../../components/managed-attributes/ManagedAttributesEditor";
 import { useMaterialSampleRelationshipColumns } from "../../../components/collection/material-sample/useMaterialSampleRelationshipColumns";
 import { COLLECTION_MANAGED_ATTRIBUTE_ID } from "@dina-ui/components/controlled-vocabulary/controlledVocabularyItemUtils";
+import {
+  multilingualFieldsForForm,
+  multilingualFieldsForSave,
+  MultilingualFormValues
+} from "../../../utils/multilingualFieldsUtils";
 
 interface AssemblageFormProps {
   fetchedAssemblage?: Assemblage;
@@ -87,7 +91,9 @@ export default function AssemblageEditPage() {
   );
 }
 
-export interface AssemblageFormValues extends InputResource<Assemblage> {}
+export type AssemblageFormValues = MultilingualFormValues<
+  InputResource<Assemblage>
+>;
 
 export function AssemblageForm({
   fetchedAssemblage,
@@ -96,20 +102,7 @@ export function AssemblageForm({
   const { save } = useContext(ApiClientContext);
 
   const initialValues: AssemblageFormValues = fetchedAssemblage
-    ? {
-        ...fetchedAssemblage,
-        // Convert multilingualDescription to editable Dictionary format:
-        multilingualTitle: _.fromPairs<string | undefined>(
-          fetchedAssemblage.multilingualTitle?.titles?.map(
-            ({ title, lang }) => [lang ?? "", title ?? ""]
-          )
-        ),
-        multilingualDescription: _.fromPairs<string | undefined>(
-          fetchedAssemblage.multilingualDescription?.descriptions?.map(
-            ({ desc, lang }) => [lang ?? "", desc ?? ""]
-          )
-        )
-      }
+    ? multilingualFieldsForForm(fetchedAssemblage)
     : { type: "assemblage" };
 
   const onSubmit: DinaFormOnSubmit<AssemblageFormValues> = async ({
@@ -117,20 +110,8 @@ export function AssemblageForm({
   }) => {
     (submittedValues as any).relationships = {};
 
-    const input: InputResource<Assemblage> = {
-      ...submittedValues,
-      // Convert the editable format to the stored format:
-      multilingualTitle: {
-        titles: _.toPairs(submittedValues.multilingualTitle).map(
-          ([lang, title]) => ({ lang, title })
-        )
-      },
-      multilingualDescription: {
-        descriptions: _.toPairs(submittedValues.multilingualDescription).map(
-          ([lang, desc]) => ({ lang, desc })
-        )
-      }
-    };
+    const input: InputResource<Assemblage> =
+      multilingualFieldsForSave(submittedValues);
 
     // Add attachments if they were selected:
     (input as any).relationships.attachment = {

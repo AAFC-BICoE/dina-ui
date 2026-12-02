@@ -1,5 +1,4 @@
 import { InputResource, PersistedResource } from "kitsu";
-import { fromPairs, toPairs } from "lodash";
 import {
   COLLECTION_MODULE_TYPE_LABELS,
   COLLECTION_MODULE_TYPES
@@ -18,7 +17,7 @@ import {
   AGENT_MODULE_TYPES
 } from "../../types/agent-api/resources/AgentModuleType";
 import { ControlledVocabularyItem } from "../../types/collection-api/resources/ControlledVocabularyItem";
-import { MultilingualDescription, MultilingualTitle } from "../../types/common";
+import { multilingualFieldsForForm } from "../../utils/multilingualFieldsUtils";
 
 export const COLLECTION_OTHER_IDENTIFIERS_ID =
   "019c961e-4c0d-7398-b4ae-73687826b3b5";
@@ -119,72 +118,6 @@ export function controlledVocabularyPageUrl(
 }
 
 /**
- * Converts multilingualTitle and multilingualDescription from the stored format to the
- * editable { lang: text } format used by the MultilingualTextFields component.
- */
-export function multilingualFieldsForForm(resource: {
-  multilingualTitle?: MultilingualTitle;
-  multilingualDescription?: MultilingualDescription;
-}) {
-  return {
-    multilingualDescription: fromPairs<string | undefined>(
-      resource.multilingualDescription?.descriptions?.map(({ desc, lang }) => [
-        lang ?? "",
-        desc ?? ""
-      ])
-    ),
-    multilingualTitle: fromPairs<string | undefined>(
-      resource.multilingualTitle?.titles?.map(({ title, lang }) => [
-        lang ?? "",
-        title ?? ""
-      ])
-    )
-  };
-}
-
-/**
- * Converts the editable multilingualTitle and multilingualDescription back to the stored format.
- * Only the non-empty values are kept, and a field is set to null when all of them are empty.
- */
-export function multilingualFieldsForSave<T extends Record<string, any>>(
-  submittedValues: T
-): T {
-  const values: Record<string, any> = submittedValues;
-  if (values.multilingualDescription) {
-    try {
-      const descriptions = toPairs(values.multilingualDescription)
-        .map(([lang, desc]) => ({ lang, desc }))
-        .filter(
-          ({ desc }) =>
-            desc !== null && desc !== undefined && String(desc).trim() !== ""
-        );
-
-      values.multilingualDescription =
-        descriptions.length > 0 ? { descriptions } : null;
-    } catch (_) {
-      // If the value is in an unexpected format, don't save anything.
-      values.multilingualDescription = null;
-    }
-  }
-  if (values.multilingualTitle) {
-    try {
-      const titles = toPairs(values.multilingualTitle)
-        .map(([lang, title]) => ({ lang, title }))
-        .filter(
-          ({ title }) =>
-            title !== null && title !== undefined && String(title).trim() !== ""
-        );
-
-      values.multilingualTitle = titles.length > 0 ? { titles } : null;
-    } catch (_) {
-      // If the value is in an unexpected format, don't save anything.
-      values.multilingualTitle = null;
-    }
-  }
-  return submittedValues;
-}
-
-/**
  * Transforms a ControlledVocabularyItem from the API format to a format suitable for form editing.
  * - Converts multilingualDescription from array format to dictionary format
  * - Converts multilingualTitle from array format to dictionary format
@@ -194,7 +127,6 @@ export function transformControlledVocabularyItemForForm(
   item: PersistedResource<ControlledVocabularyItem>
 ): InputResource<ControlledVocabularyItem> {
   return {
-    ...item,
     ...multilingualFieldsForForm(item),
     // Set vocabularyElementType to PICKLIST if acceptedValues has items
     vocabularyElementType: item.acceptedValues?.length

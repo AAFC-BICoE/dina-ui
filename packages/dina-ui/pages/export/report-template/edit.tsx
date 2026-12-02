@@ -13,7 +13,6 @@ import {
   MultilingualTextFields
 } from "common-ui";
 import { InputResource, PersistedResource } from "kitsu";
-import _ from "lodash";
 import { useRouter } from "next/router";
 import { useContext } from "react";
 import { Footer, Head, Nav } from "../../../components";
@@ -23,6 +22,11 @@ import {
   ReportType
 } from "packages/dina-ui/types/dina-export-api";
 import Link from "next/link";
+import {
+  multilingualFieldsForForm,
+  multilingualFieldsForSave,
+  MultilingualFormValues
+} from "../../../utils/multilingualFieldsUtils";
 
 interface ReportTemplateFormProps {
   fetchedReportTemplate?: ReportTemplate;
@@ -77,8 +81,9 @@ export default function ReportEditPage() {
   );
 }
 
-export interface ReportTemplateFormValues
-  extends InputResource<ReportTemplate> {}
+export type ReportTemplateFormValues = MultilingualFormValues<
+  InputResource<ReportTemplate>
+>;
 
 export function ReportTemplateForm({
   fetchedReportTemplate,
@@ -91,14 +96,7 @@ export function ReportTemplateForm({
   } = router;
 
   const initialValues: ReportTemplateFormValues = fetchedReportTemplate
-    ? {
-        ...fetchedReportTemplate,
-        multilingualDescription: _.fromPairs<string | undefined>(
-          fetchedReportTemplate.multilingualDescription?.descriptions?.map(
-            ({ desc, lang }) => [lang ?? "", desc ?? ""]
-          )
-        )
-      }
+    ? multilingualFieldsForForm(fetchedReportTemplate)
     : {
         type: "report-template",
         templateFilename: `${String(objectUploadId)}.ftlh`,
@@ -110,14 +108,8 @@ export function ReportTemplateForm({
   const onSubmit: DinaFormOnSubmit<ReportTemplateFormValues> = async ({
     submittedValues
   }) => {
-    const input: InputResource<ReportTemplate> = {
-      ...submittedValues,
-      multilingualDescription: {
-        descriptions: _.toPairs(submittedValues.multilingualDescription).map(
-          ([lang, desc]) => ({ lang, desc })
-        )
-      }
-    };
+    const input: InputResource<ReportTemplate> =
+      multilingualFieldsForSave(submittedValues);
 
     const [savedReportTemplate] = await save<ReportTemplate>(
       [

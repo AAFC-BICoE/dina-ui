@@ -9,12 +9,16 @@ import {
   withResponse
 } from "common-ui";
 import { InputResource, PersistedResource } from "kitsu";
-import _ from "lodash";
 import { useRouter } from "next/router";
 import { useContext } from "react";
 import PageLayout from "../../../components/page/PageLayout";
 import { ExpeditionFormLayout } from "../../../components/collection/expedition/ExpeditionFormLayout";
 import { Expedition } from "../../../types/collection-api/resources/Expedition";
+import {
+  multilingualFieldsForForm,
+  multilingualFieldsForSave,
+  MultilingualFormValues
+} from "../../../utils/multilingualFieldsUtils";
 
 interface ExpeditionFormProps {
   fetchedExpedition?: Expedition;
@@ -52,7 +56,9 @@ export default function ExpeditionEditPage() {
   );
 }
 
-export interface ExpeditionFormValues extends InputResource<Expedition> {}
+export type ExpeditionFormValues = MultilingualFormValues<
+  InputResource<Expedition>
+>;
 
 export function ExpeditionForm({
   fetchedExpedition,
@@ -62,30 +68,15 @@ export function ExpeditionForm({
   // Process loaded back-end data into data structure that Forkmiks can use
 
   const initialValues: ExpeditionFormValues = fetchedExpedition
-    ? {
-        ...fetchedExpedition,
-        // Convert multilingualDescription to editable Dictionary format:
-        multilingualDescription: _.fromPairs<string | undefined>(
-          fetchedExpedition.multilingualDescription?.descriptions?.map(
-            ({ desc, lang }) => [lang ?? "", desc ?? ""]
-          )
-        )
-      }
+    ? multilingualFieldsForForm(fetchedExpedition)
     : { type: "expedition" };
 
   const onSubmit: DinaFormOnSubmit<ExpeditionFormValues> = async ({
     submittedValues
   }) => {
     (submittedValues as any).relationships = {};
-    const input: InputResource<Expedition> = {
-      ...submittedValues,
-      // Convert the editable format to the stored format:
-      multilingualDescription: {
-        descriptions: _.toPairs(submittedValues.multilingualDescription).map(
-          ([lang, desc]) => ({ lang, desc })
-        )
-      }
-    };
+    const input: InputResource<Expedition> =
+      multilingualFieldsForSave(submittedValues);
 
     // Add attachments if they were selected:
     (input as any).relationships.participants = {

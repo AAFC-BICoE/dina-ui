@@ -18,9 +18,10 @@ import { AttachmentsField } from "../../object-store/attachment-list/Attachments
 import { ProtocolsField } from "./ProtocolDataField";
 import { useProtocolFormConverter } from "./useProtocolFormConverter";
 import { VocabularySelectField } from "../VocabularySelectField";
+import { MultilingualFormValues } from "../../../utils/multilingualFieldsUtils";
 
-export interface ProtocolFormValue extends InputResource<Protocol> {
-  multilingualDescription?: Record<string, string | undefined>;
+export interface ProtocolFormValue
+  extends MultilingualFormValues<InputResource<Protocol>> {
   protocolFormData?:
     | {
         select?: string;

@@ -19,10 +19,12 @@ import {
   CONTROLLED_VOCABULARY_APIS,
   ControlledVocabularyApi,
   controlledVocabularyPageUrl,
-  getControlledVocabularyApi,
+  getControlledVocabularyApi
+} from "../../components/controlled-vocabulary/controlledVocabularyItemUtils";
+import {
   multilingualFieldsForForm,
   multilingualFieldsForSave
-} from "../../components/controlled-vocabulary/controlledVocabularyItemUtils";
+} from "../../utils/multilingualFieldsUtils";
 import PageLayout from "../../components/page/PageLayout";
 import { DinaMessage, useDinaIntl } from "../../intl/dina-ui-intl";
 import { ControlledVocabulary } from "../../types/collection-api/resources/ControlledVocabulary";
@@ -105,10 +107,9 @@ function ControlledVocabularyForm({
   return (
     <DinaForm<InputResource<ControlledVocabulary>>
       initialValues={
-        {
-          ...fetchedVocabulary,
-          ...multilingualFieldsForForm(fetchedVocabulary)
-        } as InputResource<ControlledVocabulary>
+        multilingualFieldsForForm(
+          fetchedVocabulary
+        ) as InputResource<ControlledVocabulary>
       }
       onSubmit={onSubmit}
       innerRef={formRef}

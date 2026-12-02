@@ -13,12 +13,16 @@ import {
   MultilingualTextFields
 } from "common-ui";
 import { InputResource, PersistedResource } from "kitsu";
-import _ from "lodash";
 import { useRouter } from "next/router";
 import { useContext } from "react";
 import { Footer, GroupSelectField, Head, Nav } from "../../../components";
 import { DinaMessage, useDinaIntl } from "../../../intl/dina-ui-intl";
 import { CollectionMethod } from "../../../types/collection-api/resources/CollectionMethod";
+import {
+  multilingualFieldsForForm,
+  multilingualFieldsForSave,
+  MultilingualFormValues
+} from "../../../utils/multilingualFieldsUtils";
 
 interface CollectionMethodFormProps {
   fetchedCollectionMethod?: CollectionMethod;
@@ -68,8 +72,9 @@ export default function CollectionMethodEditPage() {
   );
 }
 
-export interface CollectionMethodFormValues
-  extends InputResource<CollectionMethod> {}
+export type CollectionMethodFormValues = MultilingualFormValues<
+  InputResource<CollectionMethod>
+>;
 
 export function CollectionMethodForm({
   fetchedCollectionMethod,
@@ -78,29 +83,14 @@ export function CollectionMethodForm({
   const { save } = useContext(ApiClientContext);
 
   const initialValues: CollectionMethodFormValues = fetchedCollectionMethod
-    ? {
-        ...fetchedCollectionMethod,
-        // Convert multilingualDescription to editable Dictionary format:
-        multilingualDescription: _.fromPairs<string | undefined>(
-          fetchedCollectionMethod.multilingualDescription?.descriptions?.map(
-            ({ desc, lang }) => [lang ?? "", desc ?? ""]
-          )
-        )
-      }
+    ? multilingualFieldsForForm(fetchedCollectionMethod)
     : { name: "", type: "collection-method" };
 
   const onSubmit: DinaFormOnSubmit<CollectionMethodFormValues> = async ({
     submittedValues
   }) => {
-    const input: InputResource<CollectionMethod> = {
-      ...submittedValues,
-      // Convert the editable format to the stored format:
-      multilingualDescription: {
-        descriptions: _.toPairs(submittedValues.multilingualDescription).map(
-          ([lang, desc]) => ({ lang, desc })
-        )
-      }
-    };
+    const input: InputResource<CollectionMethod> =
+      multilingualFieldsForSave(submittedValues);
 
     const [saveColMethod] = await save<CollectionMethod>(
       [

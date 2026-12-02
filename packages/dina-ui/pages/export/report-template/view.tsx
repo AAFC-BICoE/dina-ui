@@ -1,10 +1,10 @@
 import { DinaForm } from "common-ui";
-import _ from "lodash";
 import { ViewPageLayout } from "../../../components";
 import { ReportTemplateFormLayout } from "./edit";
 import { ReportTemplate } from "../../../types/dina-export-api";
 import { DinaMessage } from "packages/dina-ui/intl/dina-ui-intl";
 import Link from "next/link";
+import { multilingualFieldsForForm } from "../../../utils/multilingualFieldsUtils";
 
 export default function ReportTemplateDetailsPage() {
   const backButton = (
@@ -20,15 +20,7 @@ export default function ReportTemplateDetailsPage() {
       form={(props) => (
         <DinaForm<ReportTemplate>
           {...props}
-          initialValues={{
-            ...props.initialValues,
-            // Convert multilingualDescription to editable Dictionary format:
-            multilingualDescription: _.fromPairs<string | undefined>(
-              props.initialValues.multilingualDescription?.descriptions?.map(
-                ({ desc, lang }) => [lang ?? "", desc ?? ""]
-              )
-            )
-          }}
+          initialValues={multilingualFieldsForForm(props.initialValues)}
         >
           <ReportTemplateFormLayout />
         </DinaForm>
