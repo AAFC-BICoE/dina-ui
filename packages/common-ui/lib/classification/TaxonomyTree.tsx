@@ -1,3 +1,4 @@
+import { TAXONOMIC_RANK_VOCABULARY_PATH } from "@dina-ui/components/controlled-vocabulary/controlledVocabularyItemUtils";
 import React, { useEffect, useMemo, useState, useRef } from "react";
 import * as echarts from "echarts";
 import { IntlShape, useIntl } from "react-intl";
@@ -266,7 +267,7 @@ export default function TaxonomyTree({ inputQuery }: TaxonomyTreeProps) {
 
   // Retrieve the classification options
   const { loading, vocabOptions: taxonomicRankOptions } = useVocabularyOptions({
-    path: "collection-api/vocabulary2/taxonomicRank"
+    path: TAXONOMIC_RANK_VOCABULARY_PATH
   });
 
   useEffect(() => {

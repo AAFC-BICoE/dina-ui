@@ -3,7 +3,10 @@ import userEvent from "@testing-library/user-event";
 import { mountWithAppContext } from "common-ui";
 import { useEffect } from "react";
 import "@testing-library/jest-dom";
-import { COLLECTION_OTHER_IDENTIFIERS_ID } from "../../../controlled-vocabulary/controlledVocabularyItemUtils";
+import {
+  COLLECTION_OTHER_IDENTIFIERS_ID,
+  TAXONOMIC_RANK_VOCABULARY_PATH
+} from "../../../controlled-vocabulary/controlledVocabularyItemUtils";
 import db from "../../WorkbookDB";
 import {
   useWorkbookContext,
@@ -120,8 +123,8 @@ const mockGet = jest.fn(async (path: string, params?: any) => {
     );
     return { data: isIdentifierQuery ? IDENTIFIERS : MANAGED_ATTRIBUTES };
   }
-  if (path === "collection-api/vocabulary2/taxonomicRank") {
-    return { data: { vocabularyElements: TAXONOMIC_RANKS } };
+  if (path === TAXONOMIC_RANK_VOCABULARY_PATH) {
+    return { data: TAXONOMIC_RANKS };
   }
   if (path === "collection-api/material-sample") {
     return {

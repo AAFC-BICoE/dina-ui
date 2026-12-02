@@ -1059,9 +1059,9 @@ async function getVocabularyColumn<TData extends KitsuResource>(
   apiClient: Kitsu,
   dynamicFieldsMappingConfig: DynamicFieldsMappingConfig
 ): Promise<TableColumn<TData> | undefined> {
-  // API request params:
+  // API request params: the vocabulary items are a list, so load them all to find the key.
   const params = {
-    page: { limit: 1 }
+    page: { limit: 1000 }
   };
 
   // Figure out API endpoint using the dynamicFieldsMappingConfig.
@@ -1120,7 +1120,7 @@ async function getVocabularyColumn<TData extends KitsuResource>(
         ? vocabularyElements
         : (vocabularyElements as any)?.vocabularyElements;
       const vocabularyElement = elementsArray.find(
-        (vocab) => (vocab?.id || vocab.key) === vocabularyKey
+        (vocab) => (vocab?.key || vocab?.id) === vocabularyKey
       );
 
       if (vocabularyElement) {
@@ -1147,7 +1147,7 @@ async function getVocabularyColumn<TData extends KitsuResource>(
         ? vocabularyElements
         : (vocabularyElements as any)?.vocabularyElements;
       const vocabularyElement = elementsArray.find(
-        (vocab) => (vocab?.id || vocab.key) === vocabularyKey
+        (vocab) => (vocab?.key || vocab?.id) === vocabularyKey
       );
 
       if (vocabularyElement) {
