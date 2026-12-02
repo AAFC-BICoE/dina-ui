@@ -183,7 +183,10 @@ export function AttachmentsEditor({
         }
 
         return (
-          <ExternalLink href={`/object-store/object/view?id=${metadata.id}`}>
+          <ExternalLink
+            wrap
+            href={`/object-store/object/view?id=${metadata.id}`}
+          >
             {(metadata as any)?.filename ?? metadata.id}
           </ExternalLink>
         );

@@ -25,7 +25,9 @@ export function BreadcrumbBanner({ items }: BreadcrumbBannerProps) {
         {items.map((item, index) => (
           <li className="breadcrumb-item" key={index}>
             {item.href ? (
-              <ExternalLink href={item.href}>{item.label}</ExternalLink>
+              <ExternalLink wrap href={item.href}>
+                {item.label}
+              </ExternalLink>
             ) : (
               <span>{item.label}</span>
             )}
