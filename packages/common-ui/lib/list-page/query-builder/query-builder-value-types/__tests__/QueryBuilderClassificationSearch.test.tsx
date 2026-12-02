@@ -1,3 +1,4 @@
+import { TAXONOMIC_RANK_VOCABULARY_PATH } from "@dina-ui/components/controlled-vocabulary/controlledVocabularyItemUtils";
 import { mountWithAppContext } from "common-ui/lib/test-util/mock-app-context";
 import { DinaForm } from "common-ui/lib/formik-connected/DinaForm";
 import { QueryBuilderContextProvider } from "../../QueryBuilder";
@@ -34,8 +35,8 @@ const TEST_CLASSIFICATIONS: Vocabulary = {
 
 const mockGet = jest.fn<any, any>(async (path) => {
   switch (path) {
-    case "collection-api/vocabulary2/taxonomicRank":
-      return { data: TEST_CLASSIFICATIONS };
+    case TAXONOMIC_RANK_VOCABULARY_PATH:
+      return { data: TEST_CLASSIFICATIONS.vocabularyElements };
   }
 });
 

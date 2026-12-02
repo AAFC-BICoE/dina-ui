@@ -6,32 +6,17 @@ import { Card, CardHeader } from "react-bootstrap";
 import { DinaMessage } from "../../../../intl/dina-ui-intl";
 import { useMessage } from "../../context/MessageContext";
 import { findAgg } from "../findAgg";
-import { prunePlaceholders, TAXONOMY_AGGS } from "./TaxonomicTreeNode";
+import { upperFirst } from "lodash";
+import {
+  buildTaxonomyAggs,
+  prunePlaceholders,
+  useTaxonomicRanks
+} from "./TaxonomicTreeNode";
 
 interface TaxonNode {
   name: any;
   children: TaxonNode[];
 }
-
-const TAXON_LEVELS = [
-  "by_kingdom",
-  "by_phylum",
-  "by_class",
-  "by_order",
-  "by_family",
-  "by_genus",
-  "by_species"
-];
-
-const TAXON_LABELS = [
-  "Kingdom",
-  "Phylum",
-  "Class",
-  "Order",
-  "Family",
-  "Genus",
-  "Species"
-];
 
 function convertBucketsToSunburst(
   buckets: any[],
@@ -97,6 +82,10 @@ export default function TaxonomySunburstChart({ query }) {
   const [selectedSource, setSelectedSource] = useState<SourceFilter>(null);
   const [chartData, setChartData] = useState<TaxonNode | null>();
   const [chartReady, setChartReady] = useState(false);
+  const { loading: ranksLoading, rankOptions } = useTaxonomicRanks();
+  const rankKeys = rankOptions.map((option) => option.value);
+  // Tooltip label per depth, from the vocabulary title in the current language.
+  const rankLabels = rankOptions.map((option) => upperFirst(option.label));
 
   async function fetchData(selectedSource) {
     try {
@@ -117,17 +106,23 @@ export default function TaxonomySunburstChart({ query }) {
               ...(sourceFilter ? { filter: sourceFilter } : {})
             }
           },
-          aggs: TAXONOMY_AGGS
+          aggs: buildTaxonomyAggs(rankKeys)
         },
         { params: { indexName: "dina_material_sample_index" } }
       );
 
-      const kingdomAgg = findAgg(response.data?.aggregations, "by_kingdom");
-      if (!kingdomAgg) return null;
+      const topRankAgg = findAgg(
+        response.data?.aggregations,
+        `by_${rankKeys[0]}`
+      );
+      if (!topRankAgg) return null;
 
-      const buckets = kingdomAgg.buckets ?? [];
+      const buckets = topRankAgg.buckets ?? [];
 
-      const rawTrees = convertBucketsToSunburst(buckets, TAXON_LEVELS);
+      const rawTrees = convertBucketsToSunburst(
+        buckets,
+        rankKeys.map((rank) => `by_${rank}`)
+      );
 
       const mergedTree = transformTreeForEcharts({
         id: "root",
@@ -236,7 +231,7 @@ export default function TaxonomySunburstChart({ query }) {
           border-radius:4px;
           font-family:Arial;">
             <strong style="color:#333; font-size:14px;">
-              ${TAXON_LABELS[labelIndex]} : ${format.encodeHTML(info.name)}
+              ${rankLabels[labelIndex] ?? ""} : ${format.encodeHTML(info.name)}
             </strong><br/>
             <span style="color:#333; font-size:12px;">
               Value: ${info.value}
@@ -276,7 +271,7 @@ export default function TaxonomySunburstChart({ query }) {
           if (depth === 0) return "";
 
           const labelIndex = depth - 1;
-          const label = TAXON_LABELS[labelIndex] || "";
+          const label = rankLabels[labelIndex] || "";
 
           return `
             <div style="background:#fff;
@@ -322,7 +317,7 @@ export default function TaxonomySunburstChart({ query }) {
       sunburst: sunburstOption,
       treemap: treemapOption
     };
-  }, [chartData]);
+  }, [chartData, rankLabels.join("|")]);
 
   const dataReady = graphOptions?.[chartType]?.series?.[0]?.data?.length > 0;
 
@@ -409,8 +404,13 @@ export default function TaxonomySunburstChart({ query }) {
   };
 
   useEffect(() => {
+    if (ranksLoading) return;
+    if (!rankKeys.length) {
+      setChartData(null);
+      return;
+    }
     fetchData(selectedSource);
-  }, [query, selectedSource]);
+  }, [query, selectedSource, ranksLoading, rankKeys.join("|")]);
 
   return (
     <div>

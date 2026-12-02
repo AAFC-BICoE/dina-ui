@@ -98,83 +98,95 @@ export function GeoReferenceAssertionField({
             )
           }
         >
-          {({ elements, addElement, removeElement, readOnly }) => (
-            <>
-              {isTemplate && (
-                <Field name="includeAllGeoReference">
-                  {() => (
-                    <CheckBoxWithoutWrapper
-                      name="includeAllGeoReference"
-                      parentContainerId="geoReferencingLegend"
-                      onClickIncludeAll={onClickIncludeAll}
-                      includeAllLabel={formatMessage("includeAll")}
-                      customLayout={["col-sm-1", "col-sm-4"]}
-                    />
-                  )}
-                </Field>
-              )}
-              <div className={styles.layout}>
-                <div className={styles.assertionList}>
-                  {elements.map((assertion, index) => (
-                    <button
-                      key={index}
-                      type="button"
-                      aria-pressed={index === activeIndex}
-                      className={`${styles.assertionCard} ${
-                        index === activeIndex ? styles.active : ""
-                      }`}
-                      onClick={() => setActiveIndex(index)}
-                    >
-                      <span className="d-flex align-items-center gap-2">
-                        <strong>
-                          {formatMessage("assertionNumber", {
-                            number: index + 1
-                          })}
-                        </strong>
-                        {assertion.isPrimary && (
-                          <span
-                            className={`badge rounded-pill ${styles.primaryBadge}`}
-                          >
-                            {formatMessage("primary")}
+          {({ elements, addElement, removeElement, readOnly }) => {
+            // Only show the assertion list sidebar when there is more than one assertion to switch between:
+            const showAssertionList = elements.length > 1;
+            const addButton =
+              !readOnly && !isTemplate ? (
+                <FormikButton
+                  className="btn btn-outline-secondary btn-gray-text"
+                  onClick={addElement}
+                >
+                  <FaPlus className="me-2" />
+                  <DinaMessage id="addAssertion" />
+                </FormikButton>
+              ) : null;
+
+            return (
+              <>
+                {isTemplate && (
+                  <Field name="includeAllGeoReference">
+                    {() => (
+                      <CheckBoxWithoutWrapper
+                        name="includeAllGeoReference"
+                        parentContainerId="geoReferencingLegend"
+                        onClickIncludeAll={onClickIncludeAll}
+                        includeAllLabel={formatMessage("includeAll")}
+                        customLayout={["col-sm-1", "col-sm-4"]}
+                      />
+                    )}
+                  </Field>
+                )}
+                <div className={styles.layout}>
+                  {showAssertionList && (
+                    <div className={styles.assertionList}>
+                      {elements.map((assertion, index) => (
+                        <button
+                          key={index}
+                          type="button"
+                          aria-pressed={index === activeIndex}
+                          className={`${styles.assertionCard} ${
+                            index === activeIndex ? styles.active : ""
+                          }`}
+                          onClick={() => setActiveIndex(index)}
+                        >
+                          <span className="d-flex align-items-center gap-2">
+                            <strong>
+                              {formatMessage("assertionNumber", {
+                                number: index + 1
+                              })}
+                            </strong>
+                            {assertion.isPrimary && (
+                              <span
+                                className={`badge rounded-pill ${styles.primaryBadge}`}
+                              >
+                                {formatMessage("primary")}
+                              </span>
+                            )}
                           </span>
-                        )}
-                      </span>
-                      <span className="d-block small text-muted">
-                        {summary(assertion)}
-                      </span>
-                      {!_.isEmpty(
-                        _.get(errors, `geoReferenceAssertions[${index}]`)
-                      ) && (
-                        <span className="d-block small text-danger is-invalid">
-                          <DinaMessage id="hasError" />
-                        </span>
-                      )}
-                    </button>
-                  ))}
-                  {!readOnly && !isTemplate && (
-                    <FormikButton
-                      className="btn btn-outline-secondary btn-gray-text"
-                      onClick={addElement}
-                    >
-                      <FaPlus className="me-2" />
-                      <DinaMessage id="addAssertion" />
-                    </FormikButton>
+                          <span className="d-block small text-muted">
+                            {summary(assertion)}
+                          </span>
+                          {!_.isEmpty(
+                            _.get(errors, `geoReferenceAssertions[${index}]`)
+                          ) && (
+                            <span className="d-block small text-danger is-invalid">
+                              <DinaMessage id="hasError" />
+                            </span>
+                          )}
+                        </button>
+                      ))}
+                      {addButton}
+                    </div>
                   )}
+                  <div className="flex-grow-1">
+                    {!showAssertionList && addButton && (
+                      <div className="mb-3">{addButton}</div>
+                    )}
+                    {elements[activeIndex] && (
+                      <GeoReferenceAssertionRow
+                        // Remount on switch/removal so inputs don't show stale values:
+                        key={`${activeIndex}-${elements.length}`}
+                        index={activeIndex}
+                        assertion={elements[activeIndex]}
+                        onRemove={() => removeElement(activeIndex)}
+                      />
+                    )}
+                  </div>
                 </div>
-                <div className="flex-grow-1">
-                  {elements[activeIndex] && (
-                    <GeoReferenceAssertionRow
-                      // Remount on switch/removal so inputs don't show stale values:
-                      key={`${activeIndex}-${elements.length}`}
-                      index={activeIndex}
-                      assertion={elements[activeIndex]}
-                      onRemove={() => removeElement(activeIndex)}
-                    />
-                  )}
-                </div>
-              </div>
-            </>
-          )}
+              </>
+            );
+          }}
         </ArrayFieldContainer>
       </FieldSet>
     </div>
