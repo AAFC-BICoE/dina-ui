@@ -79,6 +79,22 @@ describe("multilingualFieldsUtils", () => {
     });
   });
 
+  it("Trims the saved text, keeping the line breaks inside it.", () => {
+    expect(
+      multilingualFieldsForSave({
+        multilingualTitle: { en: "  Title " },
+        multilingualDescription: { de: "\n Line one\n\nLine two \t" },
+        names: { en: " Org  " }
+      })
+    ).toEqual({
+      multilingualTitle: { titles: [{ lang: "en", title: "Title" }] },
+      multilingualDescription: {
+        descriptions: [{ lang: "de", desc: "Line one\n\nLine two" }]
+      },
+      names: [{ languageCode: "EN", name: "Org" }]
+    });
+  });
+
   it("Leaves missing multilingual fields alone.", () => {
     expect(multilingualFieldsForSave({ name: "name" })).toEqual({
       name: "name"

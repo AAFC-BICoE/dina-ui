@@ -83,7 +83,7 @@ export function multilingualFieldsForForm<T extends object>(
 
 /**
  * Converts each multilingual field the form values have back to the stored format.
- * Languages without text are dropped, and a field without any text is set to null.
+ * Text is trimmed, languages without text are dropped, and a field without any text is set to null.
  */
 export function multilingualFieldsForSave<T extends object>(
   values: T
@@ -96,7 +96,7 @@ export function multilingualFieldsForSave<T extends object>(
         .filter(([, text]) => typeof text === "string" && text.trim())
         .map(([lang, text]) => ({
           [langKey]: upperCaseLang ? lang.toUpperCase() : lang,
-          [textKey]: text
+          [textKey]: (text as string).trim()
         }));
       resource[field] = !pairs.length
         ? null

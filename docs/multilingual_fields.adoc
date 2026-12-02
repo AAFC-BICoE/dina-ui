@@ -86,7 +86,7 @@ transforms: [multilingualFieldsForSave]
 
 === Empty values
 
-When saving, languages without text are dropped, and a field without any text is saved as `null`.
+When saving, text is trimmed, languages without text are dropped, and a field without any text is saved as `null`.
 This works with every API:
 
 * The controlled vocabulary item validator rejects an empty list, but accepts `null`.
