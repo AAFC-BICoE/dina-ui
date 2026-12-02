@@ -1,0 +1,155 @@
+= Multilingual fields
+
+Some resources store text in several languages, such as the title and description of an assemblage, or
+the names of an organization. The APIs store these as a list of language and text pairs, while forms edit
+them as one text field per language.
+
+[cols="1,2,2"]
+|===
+|Field |Stored by the API |Edited by the form
+
+|`multilingualTitle`
+|`{ titles: [{ lang: "en", title: "..." }] }`
+.3+|`{ en: "...", de: "..." }`
+
+|`multilingualDescription`
+|`{ descriptions: [{ lang: "en", desc: "..." }] }`
+
+|`names` (organizations)
+|`[{ languageCode: "EN", name: "..." }]`
+|===
+
+== Showing the fields
+
+Use the `MultilingualTextFields` component from `common-ui`. It shows one text field per language
+supported by the instance (`SUPPORTED_LANGUAGES_ISO`, e.g. `en,fr` or `en,de`), plus one for any other
+language the record already has a value for, so that value stays visible and editable.
+
+[source,tsx]
+----
+<MultilingualTextFields name="multilingualTitle" labelPrefix="field_title" />
+<MultilingualTextFields
+  name="multilingualDescription"
+  labelPrefix="field_description"
+  multiLines={true}
+/>
+----
+
+[cols="1,3"]
+|===
+|Prop |Description
+
+|`name`
+|The form field holding the `{ lang: text }` map.
+
+|`labelPrefix`
+|Each field's label is the message `+${labelPrefix}.${iso}+`, e.g. `field_title.en`. Add the key for every
+supported language to the English, French and German message files.
+
+|`multiLines`
+|Shows a multi-line text area, e.g. for descriptions.
+
+|`className`
+|Column class applied to each field. Defaults to `col-md-6`.
+|===
+
+== Converting between the stored and form formats
+
+Use the helpers in `packages/dina-ui/utils/multilingualFieldsUtils.ts` instead of converting by hand:
+
+* `multilingualFieldsForForm(resource)` converts every multilingual field the resource has to the
+  `{ lang: text }` format. Other values are copied as they are.
+* `multilingualFieldsForSave(values)` converts every multilingual field the form values have back to the
+  stored format. Other values are copied as they are.
+
+Only the fields the object has are converted, so a resource without a title never gets
+`multilingualTitle` added to its save.
+
+[source,tsx]
+----
+// Edit page
+const initialValues = fetchedAssemblage
+  ? multilingualFieldsForForm(fetchedAssemblage)
+  : { type: "assemblage" };
+
+const onSubmit: DinaFormOnSubmit<AssemblageFormValues> = async ({ submittedValues }) => {
+  const input: InputResource<Assemblage> = multilingualFieldsForSave(submittedValues);
+  // ...
+};
+
+// View page
+<DinaForm<Assemblage> {...props} initialValues={multilingualFieldsForForm(props.initialValues)}>
+
+// With useSubmitHandler
+transforms: [multilingualFieldsForSave]
+----
+
+=== Empty values
+
+When saving, languages without text are dropped, and a field without any text is saved as `null`.
+This works with every API:
+
+* The controlled vocabulary item validator rejects an empty list, but accepts `null`.
+* The APIs require each text to be at least 2 characters, so an empty string would fail validation.
+
+== Types
+
+The shared types are in `packages/dina-ui/types/common/resources/MultilingualField.ts`:
+
+[cols="1,3"]
+|===
+|Type |Description
+
+|`MultilingualPair<TextKey, LangKey>`
+|One language and its text, e.g. `MultilingualPair<"name", "languageCode">`.
+
+|`MultilingualList<ListKey, TextKey>`
+|A stored list of pairs, e.g. `MultilingualList<"titles", "title">`.
+
+|`MultilingualFormValue`
+|The editable `{ lang: text }` format.
+|===
+
+`MultilingualTitle`, `MultilingualDescription` and `MultiligualName` are built from these types.
+`MultilingualTitle` and `MultilingualDescription` include `null`, since the APIs can return it.
+
+Type form values with `MultilingualFormValues<T>` from the utils file. It replaces each multilingual field
+of the resource with the `{ lang: text }` format:
+
+[source,tsx]
+----
+export type AssemblageFormValues = MultilingualFormValues<InputResource<Assemblage>>;
+----
+
+== Adding a multilingual field
+
+Add the field to `MULTILINGUAL_FIELDS` in `multilingualFieldsUtils.ts`, with how the API stores it:
+
+[source,ts]
+----
+const MULTILINGUAL_FIELDS = {
+  multilingualTitle: { listKey: "titles", textKey: "title" },
+  multilingualDescription: { listKey: "descriptions", textKey: "desc" },
+  names: { langKey: "languageCode", textKey: "name", upperCaseLang: true }
+} satisfies Record<string, MultilingualFieldConfig>;
+----
+
+[cols="1,3"]
+|===
+|Option |Description
+
+|`listKey`
+|Key holding the list in the stored object. Leave it out when the field is the list itself.
+
+|`langKey`
+|Key holding the language in each pair. Defaults to `lang`.
+
+|`textKey`
+|Key holding the text in each pair.
+
+|`upperCaseLang`
+|The API stores upper-case language codes (e.g. `EN`). The helpers convert them to lower case for the
+form, to match the instance's supported languages, and back to upper case when saving.
+|===
+
+Then add its stored type to `StoredMultilingualFields` in the same file.
