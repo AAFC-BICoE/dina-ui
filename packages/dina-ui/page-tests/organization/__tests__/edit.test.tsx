@@ -86,6 +86,42 @@ describe("organization edit page", () => {
     expect(mockPush).lastCalledWith("/organization/view?id=1");
   });
 
+  it("Creates an organization with only a German name.", async () => {
+    const wrapper = mountWithAppContext(<OrganizationEditPage />, {
+      apiContext
+    });
+
+    await userEvent.type(
+      wrapper.getByRole("textbox", { name: /german name/i }),
+      "Testorganisation Deutschland"
+    );
+
+    fireEvent.submit(wrapper.container.querySelector("form")!);
+
+    await waitFor(() => {
+      expect(mockPost).lastCalledWith(
+        "/agent-api/organization",
+        {
+          data: {
+            type: "organization",
+            id: "00000000-0000-0000-0000-000000000000",
+            attributes: {
+              names: [
+                {
+                  languageCode: "DE",
+                  name: "Testorganisation Deutschland"
+                }
+              ]
+            }
+          }
+        },
+        expect.anything()
+      );
+    });
+
+    expect(mockPush).lastCalledWith("/organization/view?id=1");
+  });
+
   it("Provides a form to edit an organization.", async () => {
     mockQuery = { id: "1" }; // Edit mode
 
@@ -118,6 +154,55 @@ describe("organization edit page", () => {
             attributes: {
               // Only changed fields are sent
               aliases: ["DEW"]
+            }
+          }
+        },
+        expect.anything()
+      );
+    });
+
+    expect(mockPush).lastCalledWith("/organization/view?id=1");
+  });
+
+  it("Updates the German name while preserving other names.", async () => {
+    mockQuery = { id: "1" };
+
+    const wrapper = mountWithAppContext(<OrganizationEditPage />, {
+      apiContext
+    });
+
+    await waitFor(() => {
+      expect(
+        wrapper.getByRole("textbox", { name: /german name/i })
+      ).toHaveDisplayValue("Deutsche Organisation");
+    });
+
+    await clearAndType(
+      wrapper.getByRole("textbox", { name: /german name/i }),
+      "Neue Deutsche Organisation"
+    );
+
+    fireEvent.submit(wrapper.container.querySelector("form")!);
+
+    await waitFor(() => {
+      expect(mockPatch).lastCalledWith(
+        "/agent-api/organization/1",
+        {
+          data: {
+            id: "1",
+            type: "organization",
+            attributes: {
+              names: [
+                { languageCode: "EN", name: "Org1" },
+                {
+                  languageCode: "FR",
+                  name: "Organisation française"
+                },
+                {
+                  languageCode: "DE",
+                  name: "Neue Deutsche Organisation"
+                }
+              ]
             }
           }
         },
@@ -214,6 +299,14 @@ const TEST_ORGANIZATION: Organization = {
     {
       languageCode: "EN",
       name: "Org1"
+    },
+    {
+      languageCode: "FR",
+      name: "Organisation française"
+    },
+    {
+      languageCode: "DE",
+      name: "Deutsche Organisation"
     }
   ],
   uuid: "617a27e2-8145-4077-a4a5-65af3de416d7",

@@ -16,10 +16,9 @@ export default function OrganizationDetailsPage() {
 
         if (organization) {
           organization.name = new Map();
-          organization.name[organization.names[0].languageCode] =
-            organization.names[0].name;
-          organization.name[organization.names[1]?.languageCode] =
-            organization.names[1]?.name;
+          organization.names?.forEach(({ languageCode, name }) => {
+            organization.name![languageCode] = name;
+          });
         }
 
         return (
@@ -32,7 +31,7 @@ export default function OrganizationDetailsPage() {
       entityLink="/organization"
       type="organization"
       apiBaseUrl="/agent-api"
-      nameField={["names[0].name", "names[1].name"]}
+      nameField={["names[0].name", "names[1].name", "names[2].name"]}
       showRevisionsLink={true}
     />
   );
