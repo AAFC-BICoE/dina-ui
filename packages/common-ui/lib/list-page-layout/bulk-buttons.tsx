@@ -13,6 +13,7 @@ import {
   useApiClient,
   useModal
 } from "..";
+import { useCascadeDelete } from "../button-bar/useCascadeDelete";
 import { uuidQuery } from "../list-page/query-builder/query-builder-elastic-search/QueryBuilderElasticSearchExport";
 import { DynamicFieldsMappingConfig, TableColumn } from "../list-page/types";
 import { KitsuResource } from "kitsu";
@@ -336,6 +337,8 @@ export interface BulkDeleteButtonProps {
   apiBaseUrl: string;
   /** Attribute the API's permission-check reads the group from ("group" unless the API says otherwise). */
   groupAttribute?: string;
+  /** Relationships whose records are deleted along with each resource. */
+  cascadeDelete?: string[];
   beforeDelete?: (resourceIds: string[]) => Promise<any>;
   afterDelete?: (
     resourceIds: string[],
@@ -348,6 +351,7 @@ export function BulkDeleteButton({
   disabled,
   apiBaseUrl,
   typeName,
+  cascadeDelete,
   beforeDelete,
   afterDelete
 }: BulkDeleteButtonProps) {
@@ -367,6 +371,7 @@ export function BulkDeleteButton({
             resourceIds={resourceIds}
             apiBaseUrl={apiBaseUrl}
             typeName={typeName}
+            cascadeDelete={cascadeDelete}
             beforeDelete={beforeDelete}
             afterDelete={afterDelete}
           />
@@ -382,12 +387,14 @@ function BulkDeletePopup({
   resourceIds,
   apiBaseUrl,
   typeName,
+  cascadeDelete: relationships,
   beforeDelete,
   afterDelete
 }: { resourceIds: string[] } & BulkDeleteButtonProps) {
   const router = useRouter();
   const { closeModal } = useModal();
   const { apiClient } = useApiClient();
+  const cascadeDelete = useCascadeDelete();
 
   const [permissionError, setPermissionError] = useState(false);
   const [generalError, setGeneralError] = useState(false);
@@ -416,7 +423,11 @@ function BulkDeletePopup({
       setCurrentIndex(i);
 
       try {
-        await apiClient.axios.delete(`${apiBaseUrl}/${typeName}/${resourceId}`);
+        await cascadeDelete(
+          { apiBaseUrl, type: typeName, id: resourceId, relationships },
+          () =>
+            apiClient.axios.delete(`${apiBaseUrl}/${typeName}/${resourceId}`)
+        );
       } catch (e: any) {
         setIsDeleting(false);
         const status = e?.cause?.status ?? e?.response?.status;

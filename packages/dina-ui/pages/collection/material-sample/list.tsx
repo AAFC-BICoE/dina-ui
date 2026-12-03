@@ -11,7 +11,6 @@ import {
   QueryPage,
   SimpleSearchFilterBuilder,
   stringArrayCell,
-  useApiClient,
   ListViewTab,
   TaxonomyTreeTab,
   QueryPageTabConfig,
@@ -30,7 +29,10 @@ import {
 import { useState, CSSProperties } from "react";
 import { Footer, GroupSelectField, Head, Nav } from "../../../components";
 import { DinaMessage, useDinaIntl } from "../../../intl/dina-ui-intl";
-import { MaterialSample } from "../../../types/collection-api";
+import {
+  MaterialSample,
+  MATERIAL_SAMPLE_CASCADE_DELETE
+} from "../../../types/collection-api";
 import { MdOutlineLibraryAdd } from "react-icons/md";
 export const MATERIAL_SAMPLE_NON_EXPORTABLE_COLUMNS: string[] = [
   "selectColumn",
@@ -180,6 +182,7 @@ export function SampleListLayout({
                   type="material-sample"
                   id={sample.id}
                   options={{ apiBaseUrl: "/collection-api" }}
+                  cascadeDelete={MATERIAL_SAMPLE_CASCADE_DELETE}
                   onDeleted={() => setQueryKey(String(Math.random()))}
                 />
               </div>
@@ -224,7 +227,8 @@ export function SampleListLayout({
         showBulkActions
           ? {
               typeName: "material-sample",
-              apiBaseUrl: "/collection-api"
+              apiBaseUrl: "/collection-api",
+              cascadeDelete: MATERIAL_SAMPLE_CASCADE_DELETE
             }
           : undefined
       }
@@ -479,38 +483,6 @@ export const dynamicFieldMappingForMaterialSample: DynamicFieldsMappingConfig =
 
 export default function MaterialSampleListPage() {
   const { formatMessage } = useDinaIntl();
-  const { bulkGet, bulkDeleteResources } = useApiClient();
-
-  const handleBeforeMaterialSampleDelete = async (resourceIds: string[]) => {
-    // Fetch the resources with their relationships BEFORE deletion
-    const materialSamples = await bulkGet<MaterialSample>(
-      resourceIds.map(
-        (id) => `/material-sample/${id}?include=storageUnitUsage`
-      ),
-      { apiBaseUrl: "/collection-api" }
-    );
-
-    return materialSamples;
-  };
-
-  const handleAfterMaterialSampleDelete = async (
-    _resourceIds: string[],
-    materialSamples: PersistedResource<MaterialSample>[]
-  ) => {
-    // Delete resources linked to the deleted material samples
-    if (materialSamples && materialSamples.length > 0) {
-      const storageUnitUsageIds = materialSamples
-        .filter((materialSample) => !!materialSample?.storageUnitUsage?.id)
-        .map((materialSample) => materialSample.storageUnitUsage!.id as string);
-
-      if (storageUnitUsageIds.length > 0) {
-        await bulkDeleteResources(storageUnitUsageIds, {
-          apiBaseUrl: "/collection-api",
-          resourceType: "storage-unit-usage"
-        });
-      }
-    }
-  };
 
   // Columns for the elastic search list page.
   const columns: TableColumn<any>[] = [
@@ -675,8 +647,7 @@ export default function MaterialSampleListPage() {
           bulkDeleteButtonProps={{
             typeName: "material-sample",
             apiBaseUrl: "/collection-api",
-            beforeDelete: handleBeforeMaterialSampleDelete,
-            afterDelete: handleAfterMaterialSampleDelete
+            cascadeDelete: MATERIAL_SAMPLE_CASCADE_DELETE
           }}
           bulkEditPath="/collection/material-sample/bulk-edit"
           dataExportProps={{
