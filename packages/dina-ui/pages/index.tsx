@@ -175,11 +175,8 @@ export function Home() {
                 <Link href="/seqdb/metagenomics-workflow/list">
                   <SeqdbMessage id="metagenomicsWorkflowTitle" />
                 </Link>
-                <Link href="/seqdb/molecular-analysis-run/list">
-                  <SeqdbMessage id="molecularAnalysisRunListTitle" />
-                </Link>
-                <Link href="/seqdb/molecular-analysis-workflow/list">
-                  <SeqdbMessage id="molecularAnalysisWorkflowTitle" />
+                <Link href="/seqdb/molecular-analysis/list">
+                  <SeqdbMessage id="molecularAnalysis" />
                 </Link>
                 <Link href="/seqdb/ngs-workflow/list" passHref={true}>
                   <SeqdbMessage id="ngsWorkflowWholeGenomeSeqTitle" />

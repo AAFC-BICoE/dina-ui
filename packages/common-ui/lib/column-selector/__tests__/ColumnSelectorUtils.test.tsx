@@ -1,3 +1,4 @@
+import { mountWithAppContext } from "common-ui";
 import { TAXONOMIC_RANK_VOCABULARY_PATH } from "@dina-ui/components/controlled-vocabulary/controlledVocabularyItemUtils";
 import { render } from "@testing-library/react";
 import {
@@ -1343,5 +1344,53 @@ describe("ColumnSelectorUtils", () => {
         "targetIdentifiableEntitySummary.primaryDetermination.classification.order"
       ]);
     });
+  });
+});
+
+describe("generateColumnDefinition with relationship fields", () => {
+  const mapping: any = {
+    value: "run.createdOn",
+    label: "createdOn",
+    type: "date",
+    path: "attributes",
+    parentName: "run",
+    parentPath: "included",
+    parentType: "molecular-analysis-run"
+  };
+
+  it("Uses the default column of a field searched with a dropdown", async () => {
+    const defaultColumn: any = { id: "run.qcType", accessorKey: "test" };
+    const column = await generateColumnDefinition({
+      indexMappings: [
+        {
+          ...mapping,
+          value: "run.qcType",
+          type: "text",
+          dynamicField: { type: "vocabulary", label: "qcType", path: "test" }
+        }
+      ],
+      path: "run.qcType",
+      defaultColumns: [defaultColumn],
+      apiClient: {} as any
+    });
+    expect((column as any)?.accessorKey).toEqual("test");
+  });
+
+  it("Displays the date of a relationship named differently than its type", async () => {
+    const column: any = await generateColumnDefinition({
+      indexMappings: [mapping],
+      path: "run.createdOn",
+      apiClient: {} as any
+    });
+    const wrapper = mountWithAppContext(
+      column.cell({
+        row: {
+          original: {
+            included: { run: { attributes: { createdOn: "2020-05-17" } } }
+          }
+        }
+      })
+    );
+    expect(wrapper.container.textContent).toContain("2020-05-17");
   });
 });
