@@ -80,6 +80,7 @@ export const DINAUI_MESSAGES_ENGLISH = {
   datasetAgentRole_metadataProvider: "Metadata Provider",
   datasetAgentRole_publisher: "Publisher",
   datasetAgentRoles: "Agent Roles",
+  datasetExportReady: "Darwin Core Archive Ready",
   datasetExportButtonText: "Export",
   datasetExportVersionPrompt:
     "Keep the current dataset version, or enter a new one to update the dataset before exporting.",
