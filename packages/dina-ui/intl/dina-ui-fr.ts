@@ -210,8 +210,7 @@ export const DINAUI_MESSAGES_FRENCH: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
   createNewLabel: "Créer nouveau",
   createNewMaterialSamples: "Créer de nouveaux échantillons de matériel",
   createNewView: "Créer une nouvelle vue",
-  createSampleWithFormTemplate:
-    "Créer un échantillon de matériel à l'aide d'un modèle de formulaire",
+  createSampleWithFormTemplate: "Créer un échantillon de matériel",
   createSavedSearch: "Créer une recherche enregistrée",
   createSplitWorkflow: "Créer un fractionnement",
   field_isBaseForSplitByType: "Noms du fractionnement à partir de",
