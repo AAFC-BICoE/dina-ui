@@ -15,6 +15,13 @@
   float: left;
 }
 
+/* Longer (French) labels widen the button instead of wrapping, even with a fixed width. */
+.button-bar .btn,
+.btn.add-attachments {
+  white-space: nowrap;
+  min-width: max-content;
+}
+
 /* Button Bar Lines */
 .button-bar > .line {
   display: block;

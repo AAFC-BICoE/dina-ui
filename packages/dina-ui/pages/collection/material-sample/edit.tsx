@@ -97,10 +97,10 @@ export default function MaterialSampleEditPage() {
 
   const buttonBar = (
     <ButtonBar>
-      <div className="col-md-3 col-sm-12 mt-2">
+      <div className="col-md-auto col-sm-12 mt-2">
         <BackButton entityId={id} entityLink="/collection/material-sample" />
       </div>
-      <div className="col-md-4 flex-grow-1 d-flex">
+      <div className="col-md d-flex">
         <div className="mx-auto">
           <MaterialSampleFormTemplateSelect
             value={sampleFormTemplate}
@@ -108,7 +108,7 @@ export default function MaterialSampleEditPage() {
           />
         </div>
       </div>
-      <div className="col-md-3 flex-grow-1 d-flex gap-2">
+      <div className="col-md-auto d-flex gap-2">
         <div className="ms-auto" />
         {isSubmitting ? (
           <LoadingSpinner loading={true} />

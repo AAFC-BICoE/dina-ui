@@ -19,10 +19,10 @@ export function MaterialSampleFormTemplateSelect({
 
   return (
     <label className="d-flex align-items-center gap-2 form-template-select">
-      <div className="fw-bold" style={{ whiteSpace: "pre" }}>
+      <div className="fw-bold">
         <DinaMessage id="formTemplateSelection" />
       </div>
-      <div style={{ width: "20rem" }}>
+      <div style={{ width: "20rem", minWidth: "15rem" }}>
         <ResourceSelect<FormTemplate>
           filter={(input) =>
             SimpleSearchFilterBuilder.create<FormTemplate>()
