@@ -17,6 +17,9 @@ import { HasDinaMetaInfo } from "../../DinaJsonMetaInfo";
 import { GenericMolecularAnalysis } from "../../seqdb-api/resources/GenericMolecularAnalysis";
 import { Association } from "./Association";
 
+/** Records owned by a material sample, deleted along with it. */
+export const MATERIAL_SAMPLE_CASCADE_DELETE = ["organism", "storageUnitUsage"];
+
 export interface MaterialSampleAttributes {
   type: "material-sample";
 
