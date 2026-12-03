@@ -42,7 +42,7 @@ export default function MaterialSampleFormTemplateListPage() {
           original: { id, createdBy }
         }
       }) => (
-        <div className="list-inline">
+        <div className="list-inline text-nowrap">
           {createdBy === username ? (
             <Link
               href={`/collection/form-template/edit?id=${id}`}

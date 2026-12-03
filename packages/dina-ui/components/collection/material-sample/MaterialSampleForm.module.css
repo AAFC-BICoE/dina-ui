@@ -109,6 +109,15 @@
   border-bottom: 1px solid #d5dbe3;
 }
 
+/* A title longer than the section wraps instead of spilling out of it. */
+.viewSections
+  fieldset:not(.viewSections fieldset fieldset)
+  > :global(.legend-wrapper)
+  > :global(.row)
+  :global(.fieldset-h2-adjustment) {
+  white-space: normal;
+}
+
 /* Headers with controls beside the title (e.g. the children query dropdown): centre them vertically. */
 .viewSections
   fieldset:not(.viewSections fieldset fieldset)

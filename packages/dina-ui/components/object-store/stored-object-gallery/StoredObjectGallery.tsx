@@ -114,17 +114,15 @@ function GalleryItem({
       >
         {linkText}
       </Link>
-      <div className="row">
-        <div className="col-9">
-          <button
-            className="btn btn-info w-100 preview-button"
-            onClick={() => onSelectPreviewMetadata(metadata)}
-            type="button"
-          >
-            <DinaMessage id="viewPreviewButtonText" />
-          </button>
-        </div>
-        <div className="col-3">
+      <div className="d-flex align-items-center gap-3">
+        <button
+          className="btn btn-info flex-grow-1 text-nowrap preview-button"
+          onClick={() => onSelectPreviewMetadata(metadata)}
+          type="button"
+        >
+          <DinaMessage id="viewPreviewButtonText" />
+        </button>
+        <div>
           <CheckBoxField resource={metadata} />
         </div>
       </div>
