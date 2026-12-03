@@ -9,15 +9,19 @@ import {
   useQuery,
   withResponse,
   useDinaFormContext,
-  MultilingualDescription
+  MultilingualTextFields
 } from "common-ui";
 import { InputResource, PersistedResource } from "kitsu";
-import _ from "lodash";
 import { useRouter } from "next/router";
 import { useContext } from "react";
 import { Footer, GroupSelectField, Head, Nav } from "../../../components";
 import { DinaMessage, useDinaIntl } from "../../../intl/dina-ui-intl";
 import { PreparationType } from "../../../types/collection-api/resources/PreparationType";
+import {
+  multilingualFieldsForForm,
+  multilingualFieldsForSave,
+  MultilingualFormValues
+} from "../../../utils/multilingualFieldsUtils";
 
 interface PreparationTypeFormProps {
   fetchedPrepType?: PreparationType;
@@ -67,10 +71,9 @@ export default function PreparationTypeEditPage() {
   );
 }
 
-export interface PreparationTypeFormValues
-  extends InputResource<PreparationType> {
-  multilingualDescription?: Record<string, string | undefined>;
-}
+export type PreparationTypeFormValues = MultilingualFormValues<
+  InputResource<PreparationType>
+>;
 
 export function PreparationTypeForm({
   fetchedPrepType,
@@ -79,29 +82,14 @@ export function PreparationTypeForm({
   const { save } = useContext(ApiClientContext);
 
   const initialValues: PreparationTypeFormValues = fetchedPrepType
-    ? {
-        ...fetchedPrepType,
-        // Convert multilingualDescription to editable Dictionary format:
-        multilingualDescription: _.fromPairs<string | undefined>(
-          fetchedPrepType.multilingualDescription?.descriptions?.map(
-            ({ desc, lang }) => [lang ?? "", desc ?? ""]
-          )
-        )
-      }
+    ? multilingualFieldsForForm(fetchedPrepType)
     : { name: "", type: "preparation-type" };
 
   const onSubmit: DinaFormOnSubmit<PreparationTypeFormValues> = async ({
     submittedValues
   }) => {
-    const input: InputResource<PreparationType> = {
-      ...submittedValues,
-      // Convert the editable format to the stored format:
-      multilingualDescription: {
-        descriptions: _.toPairs(submittedValues.multilingualDescription).map(
-          ([lang, desc]) => ({ lang, desc })
-        )
-      }
-    };
+    const input: InputResource<PreparationType> =
+      multilingualFieldsForSave(submittedValues);
 
     const [savedPrepType] = await save<PreparationType>(
       [
@@ -159,7 +147,11 @@ export function PreparationTypeFormLayout() {
           />
         )}
       </div>
-      <MultilingualDescription />
+      <MultilingualTextFields
+        name="multilingualDescription"
+        labelPrefix="field_description"
+        multiLines={true}
+      />
     </div>
   );
 }

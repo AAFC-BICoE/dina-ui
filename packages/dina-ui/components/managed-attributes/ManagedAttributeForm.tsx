@@ -3,15 +3,14 @@ import {
   DateField,
   DinaForm,
   DinaFormOnSubmit,
-  MultilingualDescription,
   SelectField,
   StringArrayField,
   SubmitButton,
   TextField,
-  useDinaFormContext
+  useDinaFormContext,
+  MultilingualTextFields
 } from "common-ui";
 import { PersistedResource } from "kitsu";
-import _ from "lodash";
 import { NextRouter, useRouter } from "next/router";
 import { useState } from "react";
 import { GroupSelectField } from "..";
@@ -21,6 +20,10 @@ import {
   VOCABULARY_ELEMENT_TYPE_OPTIONS,
   VocabularyElementType
 } from "../../types/collection-api";
+import {
+  multilingualFieldsForForm,
+  multilingualFieldsForSave
+} from "../../utils/multilingualFieldsUtils";
 
 export interface ManagedAttributeFormProps {
   fetchedManagedAttribute?: PersistedResource<ManagedAttribute>;
@@ -43,15 +46,7 @@ export function ManagedAttributeForm({
   withGroup = true
 }: ManagedAttributeFormProps) {
   const initialValues: Partial<ManagedAttribute> = fetchedManagedAttribute
-    ? {
-        ...fetchedManagedAttribute,
-        // Convert multilingualDescription to editable Dictionary format:
-        multilingualDescription: _.fromPairs<string | undefined>(
-          fetchedManagedAttribute.multilingualDescription?.descriptions?.map(
-            ({ desc, lang }) => [lang ?? "", desc ?? ""]
-          )
-        )
-      }
+    ? multilingualFieldsForForm(fetchedManagedAttribute)
     : { type: "managed-attribute" };
 
   if ((initialValues && initialValues?.acceptedValues?.length) || 0 > 0) {
@@ -83,18 +78,13 @@ export function ManagedAttributeForm({
     ) {
       delete submittedValues.unit;
     }
-
-    // Convert the editable format to the stored format:
-    submittedValues.multilingualDescription = {
-      descriptions: _.toPairs(submittedValues.multilingualDescription).map(
-        ([lang, desc]) => ({ lang, desc })
-      )
-    };
-
     const [savedAttribute] = await save(
       [
         {
-          resource: { type: "managed-attribute", ...submittedValues },
+          resource: {
+            type: "managed-attribute",
+            ...multilingualFieldsForSave(submittedValues)
+          },
           type: "managed-attribute"
         }
       ],
@@ -185,7 +175,11 @@ export function ManagedAttributeFormLayout({
           </div>
         </div>
       )}
-      <MultilingualDescription />
+      <MultilingualTextFields
+        name="multilingualDescription"
+        labelPrefix="field_description"
+        multiLines={true}
+      />
       {readOnly && (
         <div className="row">
           <DateField
