@@ -253,6 +253,7 @@ export const DINAUI_MESSAGES_FRENCH: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
   customPlaceName: "Nom de lieu personnalisé",
   dataComponents: "Sections",
   dataEntryLabel: "Saisie de données",
+  datasetExportReady: "Archive Darwin Core prête",
   dataType: "Type",
   dataValue: "Valeur",
   addExtension: "Ajouter une extension",
