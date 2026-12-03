@@ -64,7 +64,10 @@ describe("ExportReadyNotification", () => {
         expect(wrapper.getByText("My export")).toBeInTheDocument();
       });
 
-      expect(wrapper.getByText(expectedTitle)).toBeInTheDocument();
+      // The dataset title is set by an effect, one render after the export loads.
+      await waitFor(() => {
+        expect(wrapper.getByText(expectedTitle)).toBeInTheDocument();
+      });
       expect(wrapper.container.querySelector(expectedIcon)).toBeInTheDocument();
       expect(
         wrapper.getByRole("button", { name: /^download$/i })
