@@ -225,13 +225,12 @@ export function MaterialSampleViewPage({ router }: WithRouterProps) {
                 byPassView={true}
               />
             </div>
-            <div className="col-lg col-md-12">
+            <div className="col-lg col-md-12 d-flex flex-wrap gap-1 justify-content-end align-items-center">
               <MaterialSampleFormTemplateSelect
+                className="me-3"
                 value={sampleFormTemplate}
                 onChange={setSampleFormTemplateUUID}
               />
-            </div>
-            <div className="col-lg-auto col-md-12 ms-auto d-flex flex-wrap gap-1 justify-content-end align-items-center">
               {canEdit && (
                 <EditButton
                   entityId={id}

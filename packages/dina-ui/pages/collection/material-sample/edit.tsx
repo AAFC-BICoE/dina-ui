@@ -100,16 +100,12 @@ export default function MaterialSampleEditPage() {
       <div className="col-md-auto col-sm-12 mt-2">
         <BackButton entityId={id} entityLink="/collection/material-sample" />
       </div>
-      <div className="col-md d-flex">
-        <div className="mx-auto">
-          <MaterialSampleFormTemplateSelect
-            value={sampleFormTemplate}
-            onChange={setSampleFormTemplateUUID}
-          />
-        </div>
-      </div>
-      <div className="col-md-auto d-flex gap-2">
-        <div className="ms-auto" />
+      <div className="col-md d-flex flex-wrap gap-2 justify-content-end align-items-center">
+        <MaterialSampleFormTemplateSelect
+          className="me-3"
+          value={sampleFormTemplate}
+          onChange={setSampleFormTemplateUUID}
+        />
         {isSubmitting ? (
           <LoadingSpinner loading={true} />
         ) : (

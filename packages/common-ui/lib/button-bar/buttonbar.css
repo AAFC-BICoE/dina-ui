@@ -22,6 +22,50 @@
   min-width: max-content;
 }
 
+/* Short names don't shrink the button and long ones are cut off (the tooltip shows them). */
+.button-bar .btn.form-template-toggle {
+  min-width: 200px;
+  max-width: 280px;
+}
+
+/* Two lines (label over template name) within the normal 38px button height. */
+/* White with a grey outline, so it doesn't read as another action button. */
+.btn.form-template-toggle {
+  background: #fff;
+  border-color: #adb5bd;
+  color: #333;
+}
+
+.btn.form-template-toggle:hover,
+.btn.form-template-toggle.show {
+  background: #e9ecef;
+  border-color: #adb5bd;
+  color: #333;
+}
+
+.form-template-toggle {
+  height: 38px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.form-template-text {
+  display: flex;
+  flex: 1; /* Keeps the caret at the right edge when the name is short. */
+  flex-direction: column;
+  min-width: 0;
+  text-align: left;
+  line-height: 1.2;
+}
+
+.form-template-text > small {
+  font-size: 0.7rem;
+}
+
+.form-template-text > .text-truncate {
+  font-size: 0.9rem;
+}
+
 /* Button Bar Lines */
 .button-bar > .line {
   display: block;
