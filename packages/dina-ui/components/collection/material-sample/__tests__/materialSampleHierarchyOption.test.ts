@@ -265,7 +265,8 @@ describe("buildHierarchyOption", () => {
       }),
       formatMessage
     );
-    expect(wide.height).toEqual(40 * 66);
+    // A full row per leaf inside the 30px top and bottom margins.
+    expect(wide.height).toEqual(40 * 66 + 60);
   });
 
   it("Escapes HTML in the tooltip", () => {
@@ -340,6 +341,36 @@ describe("buildHierarchyOption", () => {
     const rowHeight = y("s1") - y("s0");
     expect(y("g0") - lastSiblingY).toBeCloseTo(rowHeight);
     expect(y("last")).toBeCloseTo((y("g0") + y("g16")) / 2);
+    chart.dispose();
+  });
+
+  it("Leaves a gap between cards and forks the lines between columns", () => {
+    // 4 leaves: just over the 240px minimum height, where rows used to be squeezed.
+    const { option, height, width } = buildHierarchyOption(
+      baseData({
+        children: {
+          current: [sample("a"), sample("b"), sample("c")],
+          a: [sample("a1"), sample("a2")]
+        }
+      }),
+      formatMessage
+    );
+    const chart = echarts.init(null as any, null as any, {
+      renderer: "svg",
+      ssr: true,
+      width,
+      height
+    });
+    chart.setOption(option as any);
+    const tree = (chart as any).getModel().getSeriesByIndex(0).getData().tree;
+    const layout = (id: string) => tree.getNodeById(id).getLayout();
+    // A card is 222px wide and 56px tall, hanging to the right of its node.
+    expect(layout("c").y - layout("b").y).toBeGreaterThan(56);
+    const fork =
+      (parseFloat(option.series[0].edgeForkPosition) / 100) *
+      (layout("a").x - layout("current").x);
+    expect(fork).toBeGreaterThan(222);
+    expect(fork).toBeLessThan(layout("a").x - layout("current").x);
     chart.dispose();
   });
 

@@ -81,8 +81,10 @@ export const HIERARCHY_FONT =
 
 const CARD_ROW_HEIGHT = 66;
 const CARD_TEXT_WIDTH = 196;
+const CARD_WIDTH = CARD_TEXT_WIDTH + 26;
+const MARGIN_Y = 30;
 const COLUMN_WIDTH = 290;
-// Cards hang to the right of their node, so the right margin must fit a whole card (196 + padding + border).
+// Cards hang to the right of their node, so the right margin must fit a whole card.
 const MARGIN_RIGHT = 230;
 // Room for the "{n} more" label left of the topmost (+), with French headroom.
 const MARGIN_LEFT = 90;
@@ -348,8 +350,8 @@ export function buildHierarchyOption(
         orient: "LR",
         left: MARGIN_LEFT,
         right: MARGIN_RIGHT,
-        top: 30,
-        bottom: 30,
+        top: MARGIN_Y,
+        bottom: MARGIN_Y,
         roam: false,
         animation: false,
         expandAndCollapse: false,
@@ -357,7 +359,9 @@ export function buildHierarchyOption(
         symbol: "circle",
         symbolSize: 1,
         edgeShape: "polyline",
-        edgeForkPosition: "50%",
+        edgeForkPosition: `${
+          ((CARD_WIDTH + COLUMN_WIDTH) / 2 / COLUMN_WIDTH) * 100
+        }%`,
         lineStyle: { color: "#ced4da", width: 1.5 },
         itemStyle: { color: "#ced4da", borderWidth: 0 },
         emphasis: {
@@ -371,7 +375,7 @@ export function buildHierarchyOption(
 
   return {
     option,
-    height: Math.max(240, leafCount * CARD_ROW_HEIGHT),
+    height: Math.max(240, leafCount * CARD_ROW_HEIGHT + 2 * MARGIN_Y),
     width: depth * COLUMN_WIDTH + MARGIN_LEFT + MARGIN_RIGHT,
     typesPresent: [...typesPresent],
     hasDestroyed,
