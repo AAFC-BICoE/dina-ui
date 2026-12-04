@@ -792,6 +792,7 @@ export const DINAUI_MESSAGES_FRENCH: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
   metadataUploadDetailsLabel: "Télécharger les détails",
   metersField_tooltip:
     "Utilisez les unités suivantes pour la conversion automatique : pi, po, pi po, vg, mm, cm, km",
+  molecularAnalysisExport: "Exportation d’analyse moléculaire",
   moveAllContent: "Déplacer tout le contenu",
   moveAllContent_tooltip:
     "Transférez tous les articles de rangement pour enfants et les échantillons de matériel dans le nouvel espace de rangement",
@@ -979,6 +980,24 @@ export const DINAUI_MESSAGES_FRENCH: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
   searchResults: "Résultats de la recherche ({resultSize})",
   searchStorage: "Recherche dans le stockage",
   selectAll: "Sélectionner Tout",
+  numberOfAttachments:
+    "{totalAttachments, plural, one {# pièce jointe} other {# pièces jointes}}",
+  exportSelectedAttachmentsButtonText: "Exporter la sélection ({count})",
+  molecularAnalysisExportSelectedBanner:
+    "Les pièces jointes sélectionnées ({count}) sont cochées ci-dessous. Tout le reste est décoché.",
+  selectAllAttachments: "Sélectionner toutes les pièces jointes",
+  selectAttachment: "Sélectionner {filename}",
+  totalAttachmentsAvailable: "sur {available} disponibles",
+  molecularAnalysisExportNoRuns:
+    "Aucune analyse moléculaire n’a été trouvée pour ces échantillons de matériel, il n’y a donc rien à exporter.",
+  molecularAnalysisExportSelectedCount: "{selected} sur {total} sélectionnées",
+  molecularAnalysisExportRunAttachments: "Pièces jointes de l’analyse",
+  molecularAnalysisExportKind_run: "Analyse",
+  molecularAnalysisExportKind_runItem: "Élément d’analyse",
+  molecularAnalysisExportKind_control: "Contrôle",
+  molecularAnalysisExportShowFiles: "Afficher ou masquer les fichiers",
+  molecularAnalysisExportSelectAllFiles:
+    "Sélectionner tous les fichiers de cette ligne",
   selectAnExtenstion: "Sélectionner une extension",
   selectCollectorGroupLabel:
     "Sélectionnez un groupe de collecteurs pour prépeupler le champ «Collecteurs»",

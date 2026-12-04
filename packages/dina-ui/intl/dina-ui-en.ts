@@ -1585,7 +1585,23 @@ export const DINAUI_MESSAGES_ENGLISH = {
   preparationType: "Preparation Type",
   viewExportHistoryButton: "View Export History",
   molecularAnalysisExport: "Molecular Analysis Export",
-  numberOfAttachments: "{totalAttachments} attachments",
+  numberOfAttachments:
+    "{totalAttachments, plural, one {# attachment} other {# attachments}}",
+  exportSelectedAttachmentsButtonText: "Export Selected ({count})",
+  molecularAnalysisExportSelectedBanner:
+    "Selected attachments ({count}) are checked below. Everything else is unchecked.",
+  selectAllAttachments: "Select all attachments",
+  selectAttachment: "Select {filename}",
+  totalAttachmentsAvailable: "of {available} available",
+  molecularAnalysisExportNoRuns:
+    "No molecular analysis runs were found for these material samples, so there is nothing to export.",
+  molecularAnalysisExportSelectedCount: "{selected} of {total} selected",
+  molecularAnalysisExportRunAttachments: "Run attachments",
+  molecularAnalysisExportKind_run: "Run",
+  molecularAnalysisExportKind_runItem: "Run item",
+  molecularAnalysisExportKind_control: "Control",
+  molecularAnalysisExportShowFiles: "Show or hide files",
+  molecularAnalysisExportSelectAllFiles: "Select all files in this row",
   molecularAnalysisExportMaxMaterialSampleError:
     "A maximum of {limit} material samples allowed per export for Molecular Analysis exporting. Please reduce your selection on the list page.",
   molecularAnalysisExportMaxObjectError:
