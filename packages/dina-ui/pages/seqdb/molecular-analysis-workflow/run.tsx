@@ -28,7 +28,11 @@ import { FaTimes } from "react-icons/fa";
 import { FaFloppyDisk } from "react-icons/fa6";
 import { MdEdit } from "react-icons/md";
 import { FiDownload } from "react-icons/fi";
-import { AttachmentSelectionContext } from "packages/dina-ui/components/molecular-analysis/AttachmentSelection";
+import {
+  AttachmentSelectionContext,
+  createAttachmentSelection,
+  ExportButtonText
+} from "packages/dina-ui/components/molecular-analysis/AttachmentSelection";
 import { MOLECULAR_ANALYSIS_EXPORT_ATTACHMENT_IDS_KEY } from "packages/dina-ui/components/export/useMolecularAnalysisExportAPI";
 
 export default function MolecularAnalysisWorkflowRunPage() {
@@ -47,11 +51,8 @@ export default function MolecularAnalysisWorkflowRunPage() {
   );
 
   // Attachments ticked on the Results tab, used by "Export Selected".
-  const [selectedAttachmentIds, setSelectedAttachmentIds] = useState<string[]>(
-    []
-  );
-  const exportSelectedCount =
-    currentStep === 4 ? selectedAttachmentIds.length : 0;
+  const [attachmentSelection] = useState(createAttachmentSelection);
+  const exportSelection = currentStep === 4 ? attachmentSelection : undefined;
 
   // Request saving to be performed.
   const [performSave, setPerformSave] = useState<boolean>(false);
@@ -139,7 +140,7 @@ export default function MolecularAnalysisWorkflowRunPage() {
         // The export page loads everything and only pre-checks these attachments (none = all).
         sessionStorage.setItem(
           MOLECULAR_ANALYSIS_EXPORT_ATTACHMENT_IDS_KEY,
-          JSON.stringify(exportSelectedCount > 0 ? selectedAttachmentIds : [])
+          JSON.stringify(exportSelection?.getSelectedIds() ?? [])
         );
 
         // Redirect to the molecular analysis export page.
@@ -175,14 +176,7 @@ export default function MolecularAnalysisWorkflowRunPage() {
           }}
         >
           <FiDownload className="me-2" />
-          {exportSelectedCount > 0 ? (
-            <DinaMessage
-              id="exportSelectedAttachmentsButtonText"
-              values={{ count: exportSelectedCount }}
-            />
-          ) : (
-            <SeqdbMessage id="exportButtonText" />
-          )}
+          <ExportButtonText selection={exportSelection} />
         </Button>
       )}
       {editMode ? (
@@ -332,12 +326,7 @@ export default function MolecularAnalysisWorkflowRunPage() {
         </TabPanel>
         <TabPanel>
           {molecularAnalysisId && molecularAnalysis.response?.data && (
-            <AttachmentSelectionContext.Provider
-              value={{
-                selectedIds: selectedAttachmentIds,
-                setSelectedIds: setSelectedAttachmentIds
-              }}
-            >
+            <AttachmentSelectionContext.Provider value={attachmentSelection}>
               <MolecularAnalysisResultsStep
                 molecularAnalysisId={molecularAnalysisId}
                 molecularAnalysis={molecularAnalysis.response.data}
