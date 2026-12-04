@@ -127,11 +127,11 @@ export function ExistingAttachmentsTable({
           );
         }
 
-        return metadata?.filename ? (
-          <ExternalLink href={`/object-store/object/view?id=${id}`}>
-            {metadata?.filename}
+        return (
+          <ExternalLink wrap href={`/object-store/object/view?id=${id}`}>
+            {metadata?.filename ?? metadata?.originalFilename ?? id}
           </ExternalLink>
-        ) : null;
+        );
       },
       accessorKey: "filename",
       header: () => <FieldHeader name="filename" />

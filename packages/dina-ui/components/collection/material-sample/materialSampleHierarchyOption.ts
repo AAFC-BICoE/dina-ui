@@ -1,4 +1,41 @@
+import { PRIORITY, format, registerLayout } from "echarts";
 import _ from "lodash";
+
+/**
+ * ECharts' tidy tree lets a subtree spread up beside childless siblings, so its edges
+ * run past their cards. Tree series with `rowPerLeaf` are re-placed after the built-in
+ * layout: each leaf gets its own row and each parent is centred on its children
+ * (on the middle child when there is an odd number of them).
+ *
+ * AI assisted in generating this layout adjustment for ECharts' tidy tree.
+ */
+registerLayout(PRIORITY.VISUAL.LAYOUT + 1, (ecModel) => {
+  ecModel.eachSeriesByType("tree", (series: any) => {
+    const root =
+      series.get("rowPerLeaf") && series.getData().tree.root.children[0];
+    if (!root) return;
+    const rowOf = new Map<any, number>();
+    let leaves = 0;
+    const assignRow = (node: any): number => {
+      const childRows = node.children.map(assignRow);
+      const count = childRows.length;
+      // Odd: level with the middle child; uneven subtrees would pull the first/last midpoint off it.
+      const row = !count
+        ? leaves++
+        : count % 2
+        ? childRows[(count - 1) / 2]
+        : (childRows[0] + childRows[count - 1]) / 2;
+      rowOf.set(node, row);
+      return row;
+    };
+    assignRow(root);
+    // x (the column) stays as ECharts set it; only y changes.
+    const rowHeight = series.layoutInfo.height / leaves;
+    rowOf.forEach((row, node) =>
+      node.setLayout({ y: (row + 0.5) * rowHeight }, true)
+    );
+  });
+});
 
 /** How many levels are shown on load, and added by each (+) click. */
 export const HIERARCHY_LEVELS = 5;
@@ -10,6 +47,7 @@ export interface HierarchyNode {
   materialSampleState?: string;
   preparationType?: string;
   storageUnit?: string;
+  attachmentCount?: number;
 }
 
 export interface HierarchyData {
@@ -41,9 +79,12 @@ export const TYPE_COLOR: Record<string, string> = {
 export const HIERARCHY_FONT =
   '"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif';
 
-const CARD_ROW_HEIGHT = 76;
+const CARD_ROW_HEIGHT = 66;
+const CARD_TEXT_WIDTH = 196;
+const CARD_WIDTH = CARD_TEXT_WIDTH + 26;
+const MARGIN_Y = 30;
 const COLUMN_WIDTH = 290;
-// Cards hang to the right of their node, so the right margin must fit a whole card (196 + padding + border).
+// Cards hang to the right of their node, so the right margin must fit a whole card.
 const MARGIN_RIGHT = 230;
 // Room for the "{n} more" label left of the topmost (+), with French headroom.
 const MARGIN_LEFT = 90;
@@ -53,6 +94,26 @@ export const dotKey = (type?: string) =>
 
 export const isDestroyed = (state?: string) =>
   state?.toLowerCase() === "destroyed";
+
+// Feather "paperclip", for the canvas pill and the popup.
+const PAPERCLIP = `fill="none" stroke="${NAVY}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"`;
+
+/** Attachment count pill: one image, as rich text can't put an icon and text on a shared background. */
+function attachmentPill(count: number) {
+  const width = 27 + String(count).length * 7;
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="18"><rect width="${width}" height="18" rx="9" fill="#e8eef6"/>` +
+    `<path transform="translate(7 3.5) scale(.46)" ${PAPERCLIP}/>` +
+    `<text x="20" y="13" font-family='${HIERARCHY_FONT}' font-size="11" font-weight="600" fill="${NAVY}">${count}</text></svg>`;
+  return {
+    width,
+    height: 18,
+    align: "right",
+    backgroundColor: {
+      image: "data:image/svg+xml;utf8," + encodeURIComponent(svg)
+    }
+  };
+}
 
 const RICH = {
   id: {
@@ -110,6 +171,7 @@ export function buildHierarchyOption(
 ) {
   const typesPresent = new Set<string>();
   let hasDestroyed = false;
+  let hasAttachment = false;
 
   const card = (node: HierarchyNode) => {
     const isCurrent = node.id === data.current.id;
@@ -117,10 +179,23 @@ export function buildHierarchyOption(
     const type = dotKey(node.materialSampleType);
     typesPresent.add(type);
     hasDestroyed = hasDestroyed || destroyed;
+    hasAttachment = hasAttachment || !!node.attachmentCount;
 
     const sub =
       (node.storageUnit ?? formatMessage("noStorageUnit")) +
       (destroyed ? ` · ${formatMessage("destroyedLabel")}` : "");
+
+    const pill = node.attachmentCount
+      ? attachmentPill(node.attachmentCount)
+      : undefined;
+    // ECharts truncates left to right, which would drop the pill: shorten the text to leave it room.
+    const subText = pill
+      ? format.truncateText(
+          sub,
+          CARD_TEXT_WIDTH - pill.width - 22,
+          `12px ${HIERARCHY_FONT}`
+        )
+      : sub;
 
     return {
       id: node.id,
@@ -132,16 +207,17 @@ export function buildHierarchyOption(
         backgroundColor: "#fff",
         borderRadius: 6,
         padding: [8, 12],
-        width: 196,
+        width: CARD_TEXT_WIDTH,
         align: "left",
         overflow: "truncate",
-        rich: RICH,
+        rich: pill ? { ...RICH, pill } : RICH,
         borderColor: isCurrent ? NAVY : destroyed ? DESTROYED_BORDER : BORDER,
         borderWidth: isCurrent ? 2 : 1,
         borderType: destroyed ? "dashed" : "solid",
         formatter:
           `{${destroyed ? "idMuted" : "id"}|${richSafe(node.name)}}\n` +
-          `{d_${type}|}{t|  ${richSafe(sub)}}`
+          `{d_${type}|}{t|  ${richSafe(subText)}}` +
+          (pill ? "{pill|}" : "")
       }
     };
   };
@@ -203,8 +279,40 @@ export function buildHierarchyOption(
       : [1, depth];
   const [leafCount, depth] = measure(root, 0);
 
-  const tooltipRow = (labelKey: string, value?: string) =>
-    `${_.escape(formatMessage(labelKey))}: ${_.escape(value || "—")}`;
+  /** Popup body: the name, then only the fields that have data. */
+  const tooltip = (node: HierarchyNode) => {
+    const rule = `border-top:1px solid ${BORDER};margin-top:8px;padding-top:8px;`;
+    const fields = [
+      ["field_materialSampleType", node.materialSampleType],
+      ["field_preparationType", node.preparationType],
+      ["field_materialSampleState", node.materialSampleState],
+      ["field_storageUnit", node.storageUnit]
+    ]
+      .filter(([, value]) => value)
+      .map(
+        ([labelKey, value]) =>
+          `<div style="margin-top:8px"><div style="color:${MUTED};font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase">${_.escape(
+            formatMessage(labelKey as string)
+          )}</div>${_.escape(value)}</div>`
+      )
+      .join("");
+    const attachments = node.attachmentCount
+      ? `<div style="display:flex;align-items:center;gap:6px;color:${NAVY};font-weight:600;${
+          fields ? rule : ""
+        }"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24"><path ${PAPERCLIP}/></svg>${_.escape(
+          formatMessage("hierarchyAttachmentCount", {
+            count: node.attachmentCount
+          })
+        )}</div>`
+      : "";
+    const body = fields + attachments;
+    return (
+      `<b>${_.escape(node.name)}</b>` +
+      (body ? `<div style="${rule}"></div>` : "") +
+      // The first block sits right under the title's line.
+      (body && `<div style="margin-top:-8px">${body}</div>`)
+    );
+  };
 
   const option = {
     animation: false,
@@ -213,9 +321,13 @@ export function buildHierarchyOption(
       backgroundColor: "#fff",
       borderColor: BORDER,
       borderWidth: 1,
-      padding: [6, 10],
+      padding: [10, 14],
       textStyle: { color: "#333", fontSize: 13, fontFamily: HIERARCHY_FONT },
+      // Outside the chart's scroll box, which would clip it.
+      appendToBody: true,
+      // ECharts defaults to nowrap; long unbroken names must wrap anywhere.
       extraCssText:
+        "max-width:min(360px,90vw);white-space:normal;overflow-wrap:anywhere;" +
         "box-shadow:0 .5rem 1rem rgba(0,0,0,.15);border-radius:.375rem;",
       formatter: (params: any) => {
         const item = params.data;
@@ -226,27 +338,20 @@ export function buildHierarchyOption(
             })
           );
         }
-        const node: HierarchyNode | undefined = item?.raw;
-        if (!node) return "";
-        return [
-          `<b>${_.escape(node.name)}</b>`,
-          tooltipRow("field_materialSampleType", node.materialSampleType),
-          tooltipRow("field_preparationType", node.preparationType),
-          tooltipRow("field_materialSampleState", node.materialSampleState),
-          tooltipRow("field_storageUnit", node.storageUnit)
-        ].join("<br/>");
+        return item?.raw ? tooltip(item.raw) : "";
       }
     },
     series: [
       {
         type: "tree",
+        rowPerLeaf: true,
         // A new root gets a new view: ECharts' tree diff crashes removing the root (+) when animation is off.
         id: root.id ?? "up",
         orient: "LR",
         left: MARGIN_LEFT,
         right: MARGIN_RIGHT,
-        top: 30,
-        bottom: 30,
+        top: MARGIN_Y,
+        bottom: MARGIN_Y,
         roam: false,
         animation: false,
         expandAndCollapse: false,
@@ -254,7 +359,9 @@ export function buildHierarchyOption(
         symbol: "circle",
         symbolSize: 1,
         edgeShape: "polyline",
-        edgeForkPosition: "50%",
+        edgeForkPosition: `${
+          ((CARD_WIDTH + COLUMN_WIDTH) / 2 / COLUMN_WIDTH) * 100
+        }%`,
         lineStyle: { color: "#ced4da", width: 1.5 },
         itemStyle: { color: "#ced4da", borderWidth: 0 },
         emphasis: {
@@ -268,10 +375,11 @@ export function buildHierarchyOption(
 
   return {
     option,
-    height: Math.max(240, leafCount * CARD_ROW_HEIGHT),
+    height: Math.max(240, leafCount * CARD_ROW_HEIGHT + 2 * MARGIN_Y),
     width: depth * COLUMN_WIDTH + MARGIN_LEFT + MARGIN_RIGHT,
     typesPresent: [...typesPresent],
-    hasDestroyed
+    hasDestroyed,
+    hasAttachment
   };
 }
 
@@ -290,7 +398,8 @@ export function hierarchyNodeFromSource(source: any): {
       materialSampleType: attributes.materialSampleType ?? undefined,
       materialSampleState: attributes.materialSampleState ?? undefined,
       preparationType: included("preparation-type")?.name,
-      storageUnit: included("storage-unit-usage")?.storageUnitName
+      storageUnit: included("storage-unit-usage")?.storageUnitName,
+      attachmentCount: source.data.relationships?.attachment?.data?.length
     },
     parentId: attributes.hierarchy?.find((item) => item.rank === 2)?.uuid
   };

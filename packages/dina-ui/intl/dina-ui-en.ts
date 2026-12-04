@@ -869,6 +869,9 @@ export const DINAUI_MESSAGES_ENGLISH = {
     "{count, plural, one {Hide # empty section} other {Hide # empty sections}}",
   showEmptySections:
     "{count, plural, one {Show # empty section} other {Show # empty sections}}",
+  hierarchyAttachmentCount:
+    "{count, plural, one {# attachment} other {# attachments}}",
+  hierarchyHasAttachments: "Has attachments",
   hierarchyMoreLevels: "{count} more",
   hierarchyOtherType: "Other / no type",
   hierarchyShowMoreLevels: "Show {count} more levels",

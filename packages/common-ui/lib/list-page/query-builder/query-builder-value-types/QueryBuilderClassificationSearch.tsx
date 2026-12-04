@@ -1,3 +1,4 @@
+import { TAXONOMIC_RANK_VOCABULARY_PATH } from "@dina-ui/components/controlled-vocabulary/controlledVocabularyItemUtils";
 import React, { useMemo, useState } from "react";
 import { useIntl } from "react-intl";
 import Select from "react-select";
@@ -88,7 +89,7 @@ export default function QueryRowClassificationSearch({
 
   // Retrieve the classification options
   const { loading, vocabOptions: taxonomicRankOptions } = useVocabularyOptions({
-    path: "collection-api/vocabulary2/taxonomicRank"
+    path: TAXONOMIC_RANK_VOCABULARY_PATH
   });
 
   // Capitalize each label for the taxonomic rank options.

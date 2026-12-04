@@ -1,3 +1,4 @@
+import { TAXONOMIC_RANK_VOCABULARY_PATH } from "@dina-ui/components/controlled-vocabulary/controlledVocabularyItemUtils";
 import { waitFor } from "@testing-library/react";
 import {
   WorkbookTemplateGenerator,
@@ -27,8 +28,8 @@ const mockGet = jest.fn<any, any>(async (path, options) => {
         case "COLLECTING_EVENT":
           return { data: [TEST_CONTROLLED_VOCABULARY_ITEM_COLLECTING_EVENT] };
       }
-    case "collection-api/vocabulary2/taxonomicRank":
-      return { data: TEST_CLASSIFICATIONS };
+    case TAXONOMIC_RANK_VOCABULARY_PATH:
+      return { data: TEST_CLASSIFICATIONS.vocabularyElements };
     case "objectstore-api/metadata":
       return { data: [] };
   }

@@ -1,3 +1,4 @@
+import { TAXONOMIC_RANK_VOCABULARY_PATH } from "@dina-ui/components/controlled-vocabulary/controlledVocabularyItemUtils";
 import { Row } from "@tanstack/react-table";
 import {
   ButtonBar,
@@ -309,7 +310,7 @@ export const dynamicFieldMappingForMaterialSample: DynamicFieldsMappingConfig =
           "targetIdentifiableEntitySummary.primaryDetermination.classification",
         component: "MATERIAL_SAMPLE",
         path: "data.attributes.targetIdentifiableEntitySummary.primaryDetermination.classification",
-        apiEndpoint: "collection-api/vocabulary2/taxonomicRank"
+        apiEndpoint: TAXONOMIC_RANK_VOCABULARY_PATH
       }
     ],
     relationshipFields: [
@@ -444,7 +445,7 @@ export const dynamicFieldMappingForMaterialSample: DynamicFieldsMappingConfig =
         path: "included.attributes.targetIdentifiableEntitySummary.primaryDetermination.classification",
         referencedBy: "parentMaterialSample",
         referencedType: "material-sample",
-        apiEndpoint: "collection-api/vocabulary2/taxonomicRank"
+        apiEndpoint: TAXONOMIC_RANK_VOCABULARY_PATH
       },
 
       // Collecting Event - Collectors (Relationship Autocomplete)

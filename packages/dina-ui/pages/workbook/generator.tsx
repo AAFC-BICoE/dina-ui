@@ -1,3 +1,4 @@
+import { TAXONOMIC_RANK_VOCABULARY_PATH } from "@dina-ui/components/controlled-vocabulary/controlledVocabularyItemUtils";
 import { withRouter } from "next/router";
 import PageLayout from "../../components/page/PageLayout";
 import {
@@ -66,7 +67,7 @@ const MATERIAL_SAMPLE_RELATIONSHIP_FIELD_OVERRIDES: RelationshipDynamicField[] =
       path: "included.attributes.determination.scientificNameDetails",
       referencedBy: "organism.determination",
       referencedType: "organism",
-      apiEndpoint: "collection-api/vocabulary2/taxonomicRank"
+      apiEndpoint: TAXONOMIC_RANK_VOCABULARY_PATH
     },
 
     // Organism Managed Attributes

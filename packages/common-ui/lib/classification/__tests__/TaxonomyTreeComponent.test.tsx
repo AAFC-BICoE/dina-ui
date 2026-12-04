@@ -23,15 +23,13 @@ jest.mock("echarts", () => {
 const RANKS = ["kingdom", "phylum", "class"];
 
 const mockGet = jest.fn(async () => ({
-  data: {
-    id: "taxonomicRank",
-    type: "vocabulary",
-    vocabularyElements: RANKS.map((rank) => ({
-      key: rank,
-      name: rank,
-      multilingualTitle: { titles: [{ lang: "en", title: rank }] }
-    }))
-  }
+  data: RANKS.map((rank, index) => ({
+    id: `rank-${index}`,
+    type: "controlled-vocabulary-item",
+    key: rank,
+    name: rank,
+    multilingualTitle: { titles: [{ lang: "en", title: rank }] }
+  }))
 }));
 
 const BUCKETS = {
