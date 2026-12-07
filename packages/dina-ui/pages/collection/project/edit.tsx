@@ -11,12 +11,16 @@ import {
   withResponse
 } from "common-ui";
 import { InputResource, PersistedResource } from "kitsu";
-import _ from "lodash";
 import { useRouter } from "next/router";
 import { useContext } from "react";
 import PageLayout from "../../../components/page/PageLayout";
 import { ProjectFormLayout } from "../../../components/project/ProjectFormLayout";
 import { Project } from "../../../types/collection-api/resources/Project";
+import {
+  multilingualFieldsForForm,
+  multilingualFieldsForSave,
+  MultilingualFormValues
+} from "../../../utils/multilingualFieldsUtils";
 
 interface ProjectFormProps {
   fetchedProject?: Project;
@@ -71,7 +75,10 @@ export default function ProjectEditPage() {
 }
 
 export interface ProjectFormValues
-  extends Omit<InputResource<Project>, "parentProject"> {
+  extends Omit<
+    MultilingualFormValues<InputResource<Project>>,
+    "parentProject"
+  > {
   parentProject?: Project;
 }
 
@@ -85,15 +92,7 @@ export function ProjectForm({ fetchedProject, onSaved }: ProjectFormProps) {
   }
 
   const initialValues: ProjectFormValues = fetchedProject
-    ? {
-        ...fetchedProject,
-        // Convert multilingualDescription to editable Dictionary format:
-        multilingualDescription: _.fromPairs<string | undefined>(
-          fetchedProject.multilingualDescription?.descriptions?.map(
-            ({ desc, lang }) => [lang ?? "", desc ?? ""]
-          )
-        )
-      }
+    ? multilingualFieldsForForm(fetchedProject)
     : { type: "project" };
 
   const onSubmit: DinaFormOnSubmit<ProjectFormValues> = async ({
@@ -108,13 +107,7 @@ export function ProjectForm({ fetchedProject, onSaved }: ProjectFormProps) {
     const input: Omit<InputResource<Project>, "parentProject"> & {
       parentProject?: Project;
     } = {
-      ...submittedValues,
-      // Convert the editable format to the stored format:
-      multilingualDescription: {
-        descriptions: _.toPairs(submittedValues.multilingualDescription).map(
-          ([lang, desc]) => ({ lang, desc })
-        )
-      },
+      ...multilingualFieldsForSave(submittedValues),
       // Convert the contributors to UUIDs for submission to the back-end:
       contributors: submittedValues.contributors?.map((agentRole) => ({
         ...agentRole,

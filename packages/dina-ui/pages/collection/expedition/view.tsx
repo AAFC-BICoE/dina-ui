@@ -4,7 +4,6 @@ import {
   QueryTable,
   SimpleSearchFilterBuilder
 } from "common-ui";
-import _ from "lodash";
 import { ViewPageLayout } from "../../../components";
 import { DinaMessage } from "../../../intl/dina-ui-intl";
 import { apiColumns } from "../collecting-event/list";
@@ -13,6 +12,7 @@ import {
   Expedition,
   CollectingEvent
 } from "packages/dina-ui/types/collection-api";
+import { multilingualFieldsForForm } from "../../../utils/multilingualFieldsUtils";
 
 export default function ExpeditionDetailsPage() {
   return (
@@ -20,15 +20,7 @@ export default function ExpeditionDetailsPage() {
       form={(props) => (
         <DinaForm<Expedition>
           {...props}
-          initialValues={{
-            ...props.initialValues,
-            // Convert multilingualDescription to editable Dictionary format:
-            multilingualDescription: _.fromPairs<string | undefined>(
-              props.initialValues.multilingualDescription?.descriptions?.map(
-                ({ desc, lang }) => [lang ?? "", desc ?? ""]
-              )
-            )
-          }}
+          initialValues={multilingualFieldsForForm(props.initialValues)}
         >
           <ExpeditionFormLayout />
           <FieldSet legend={<DinaMessage id="collectingEvents" />}>

@@ -10,7 +10,7 @@ export type SiteAttributes = {
   group?: string;
   code?: string | null;
   siteGeom?: GeoPolygon;
-  multilingualDescription?: MultilingualDescription | null;
+  multilingualDescription?: MultilingualDescription;
   readonly createdOn?: string;
   readonly createdBy?: string;
 };
