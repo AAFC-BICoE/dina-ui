@@ -676,6 +676,9 @@ export const DINAUI_MESSAGES_FRENCH: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
     "{count, plural, one {Masquer # section vide} other {Masquer # sections vides}}",
   showEmptySections:
     "{count, plural, one {Afficher # section vide} other {Afficher # sections vides}}",
+  hierarchyAttachmentCount:
+    "{count, plural, one {# pièce jointe} other {# pièces jointes}}",
+  hierarchyHasAttachments: "Contient des pièces jointes",
   hierarchyMoreLevels: "{count} de plus",
   hierarchyOtherType: "Autre / aucun type",
   hierarchyShowMoreLevels: "Afficher {count} niveaux de plus",

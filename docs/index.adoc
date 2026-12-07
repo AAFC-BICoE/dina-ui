@@ -39,6 +39,8 @@ include::react_component_types.adoc[]
 
 include::audit_revisions_ui.adoc[]
 
+include::multilingual_fields.adoc[]
+
 :leveloffset: 1
 
 = API Client

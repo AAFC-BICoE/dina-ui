@@ -1,8 +1,6 @@
 import {
   DateField,
   FieldSet,
-  MultilingualDescription,
-  MultilingualTitle,
   NumberField,
   prefixedFieldProps,
   QueryBuilderField,
@@ -10,7 +8,8 @@ import {
   SelectField,
   StringArrayField,
   TextField,
-  useDinaFormContext
+  useDinaFormContext,
+  MultilingualTextFields
 } from "common-ui";
 import { GroupSelectField, PersonSelectField } from "../..";
 import { DinaMessage, useDinaIntl } from "../../../intl/dina-ui-intl";
@@ -109,8 +108,15 @@ export function DatasetFormLayout() {
         <DateField className="col-md-6" name="publicationDate" />
       </div>
 
-      <MultilingualTitle />
-      <MultilingualDescription />
+      <MultilingualTextFields
+        name="multilingualTitle"
+        labelPrefix="field_title"
+      />
+      <MultilingualTextFields
+        name="multilingualDescription"
+        labelPrefix="field_description"
+        multiLines={true}
+      />
 
       <InlineArrayField<AgentRole>
         name="agentRoles"

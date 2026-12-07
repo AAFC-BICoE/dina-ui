@@ -8,7 +8,7 @@ import ReactECharts from "echarts-for-react";
 import _ from "lodash";
 import { useRouter } from "next/router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FaDownload } from "react-icons/fa";
+import { FaDownload, FaPaperclip } from "react-icons/fa";
 import { DinaMessage, useDinaIntl } from "../../../intl/dina-ui-intl";
 import {
   MATERIAL_SAMPLE_HIERARCHY_COMPONENT_NAME,
@@ -37,6 +37,7 @@ const SOURCE_FIELDS = [
   "data.attributes.materialSampleType",
   "data.attributes.materialSampleState",
   "data.attributes.hierarchy",
+  "data.relationships.attachment",
   "included.type",
   "included.attributes.name",
   "included.attributes.storageUnitName"
@@ -206,7 +207,8 @@ function MaterialSampleHierarchyChart({
       materialSampleType: materialSample.materialSampleType ?? undefined,
       materialSampleState: materialSample.materialSampleState ?? undefined,
       preparationType: materialSample.preparationType?.name,
-      storageUnit: materialSample.storageUnit?.name
+      storageUnit: materialSample.storageUnit?.name,
+      attachmentCount: materialSample.attachment?.length
     };
     setData(undefined);
     setError(undefined);
@@ -360,6 +362,12 @@ function MaterialSampleHierarchyChart({
               }}
             />
             <DinaMessage id="destroyedLabel" />
+          </span>
+        )}
+        {view.hasAttachment && (
+          <span className="d-flex align-items-center gap-1 small">
+            <FaPaperclip aria-hidden={true} color={TYPE_COLOR.WHOLE_ORGANISM} />
+            <DinaMessage id="hierarchyHasAttachments" />
           </span>
         )}
         <button
