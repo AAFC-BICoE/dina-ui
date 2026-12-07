@@ -10,6 +10,14 @@ const TEST_ORGANIZATION: Organization = {
     {
       languageCode: "EN",
       name: "organization a"
+    },
+    {
+      languageCode: "FR",
+      name: "organisation française"
+    },
+    {
+      languageCode: "DE",
+      name: "Deutsche Organisation"
     }
   ],
   aliases: ["org1", "org2"],
@@ -59,6 +67,16 @@ describe("Organization details page", () => {
 
       // The organization's email should be rendered in a FieldView.
       expect(wrapper.getByText("org1, org2")).toBeInTheDocument();
+
+      expect(wrapper.getByText("German Name")).toBeInTheDocument();
+      expect(
+        wrapper.getAllByText("Deutsche Organisation").length
+      ).toBeGreaterThan(0);
+
+      expect(wrapper.getByText("French Name")).toBeInTheDocument();
+      expect(
+        wrapper.getAllByText("organisation française").length
+      ).toBeGreaterThan(0);
     });
   });
 });

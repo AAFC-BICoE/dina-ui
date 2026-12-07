@@ -63,19 +63,14 @@ export function OrganizationForm({
         }
 
         // Handle Multilingual Names Logic
-        const multilingualNames: MultiligualName[] = [];
-        if ((transformed as any).name?.EN) {
-          multilingualNames.push({
-            languageCode: "EN",
-            name: (transformed as any).name.EN
-          });
-        }
-        if ((transformed as any).name?.FR) {
-          multilingualNames.push({
-            languageCode: "FR",
-            name: (transformed as any).name.FR
-          });
-        }
+        const multilingualNames: MultiligualName[] = Object.entries(
+          (transformed.name ?? {}) as Record<string, string>
+        )
+          .filter(([, name]) => typeof name === "string" && name.trim().length > 0)
+          .map(([languageCode, name]) => ({
+            languageCode,
+            name
+          }));
 
         // Validation
         if (multilingualNames.length === 0) {
@@ -141,6 +136,13 @@ export function OrganizationFields() {
           className="col-md-4 nameFR"
           name="name.FR"
           label={formatMessage("organizationFrenchNameLabel")}
+        />
+      </div>
+      <div className="row">
+        <TextField
+          className="col-md-4 nameDE"
+          name="name.DE"
+          label={formatMessage("organizationGermanNameLabel")}
         />
       </div>
       <div className="row">
