@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom";
 import { waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { ReactNode } from "react";
 import { DinaForm, mountWithAppContext } from "common-ui";
 import { BulkActionsDropdown, BulkDeleteButtonProps } from "../bulk-buttons";
 
@@ -14,7 +15,11 @@ function mountMenu(
   del: BulkDeleteButtonProps = {
     typeName: "material-sample",
     apiBaseUrl: "/collection-api"
-  }
+  },
+  selectedActions?: {
+    label: ReactNode;
+    onClick: (selectedIds: string[]) => void;
+  }[]
 ) {
   return mountWithAppContext(
     <DinaForm initialValues={{ itemIdsToSelect }}>
@@ -35,6 +40,7 @@ function mountMenu(
             entityLink: "/collection"
           } as any
         }
+        selectedActions={selectedActions}
       />
     </DinaForm>,
     {
@@ -118,6 +124,35 @@ describe("BulkActionsDropdown", () => {
     ]) {
       expect(buttonNamed(w, name)).toBeEnabled();
     }
+  });
+
+  it("Enables custom selected actions only for selected records and passes their ids.", async () => {
+    const onGenerateLabels = jest.fn();
+    const selectedActions = [
+      { label: "Generate Label", onClick: onGenerateLabels }
+    ];
+    const noSelection = mountMenu(
+      {},
+      { isAdmin: false },
+      undefined,
+      selectedActions
+    );
+
+    expect(buttonNamed(noSelection, /generate label/i)).toBeDisabled();
+    noSelection.unmount();
+
+    const withSelection = mountMenu(
+      { sampleA: true, sampleB: false, sampleC: true },
+      { isAdmin: false },
+      undefined,
+      selectedActions
+    );
+    const generateLabelsButton = buttonNamed(withSelection, /generate label/i);
+
+    expect(generateLabelsButton).toBeEnabled();
+    await userEvent.click(generateLabelsButton);
+
+    expect(onGenerateLabels).toHaveBeenCalledWith(["sampleA", "sampleC"]);
   });
 
   beforeEach(jest.clearAllMocks);

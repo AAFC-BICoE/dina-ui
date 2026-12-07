@@ -13,6 +13,7 @@ import {
   SimpleSearchFilterBuilder,
   stringArrayCell,
   useApiClient,
+  useModal,
   ListViewTab,
   TaxonomyTreeTab,
   QueryPageTabConfig,
@@ -33,6 +34,7 @@ import { Footer, GroupSelectField, Head, Nav } from "../../../components";
 import { DinaMessage, useDinaIntl } from "../../../intl/dina-ui-intl";
 import { MaterialSample } from "../../../types/collection-api";
 import { MdOutlineLibraryAdd } from "react-icons/md";
+import { GenerateLabelBulkModal } from "../../../components/collection/material-sample/GenerateLabelBulkModal";
 export const MATERIAL_SAMPLE_NON_EXPORTABLE_COLUMNS: string[] = [
   "selectColumn",
   "assemblages.",
@@ -481,6 +483,7 @@ export const dynamicFieldMappingForMaterialSample: DynamicFieldsMappingConfig =
 export default function MaterialSampleListPage() {
   const { formatMessage } = useDinaIntl();
   const { bulkGet, bulkDeleteResources } = useApiClient();
+  const { openModal } = useModal();
 
   const handleBeforeMaterialSampleDelete = async (resourceIds: string[]) => {
     // Fetch the resources with their relationships BEFORE deletion
@@ -684,6 +687,13 @@ export default function MaterialSampleListPage() {
             dataExportPath: "/export/data-export/export",
             entityLink: "/collection/material-sample"
           }}
+          selectedActions={[
+            {
+              label: <DinaMessage id="generateLabel" />,
+              onClick: (resourceIds) =>
+                openModal(<GenerateLabelBulkModal resourceIds={resourceIds} />)
+            }
+          ]}
           bulkSplitPath="/collection/material-sample/bulk-split"
           tabs={MATERIAL_SAMPLE_TABS}
           defaultTab="list"
