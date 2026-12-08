@@ -28,6 +28,12 @@ import { FaTimes } from "react-icons/fa";
 import { FaFloppyDisk } from "react-icons/fa6";
 import { MdEdit } from "react-icons/md";
 import { FiDownload } from "react-icons/fi";
+import {
+  AttachmentSelectionContext,
+  createAttachmentSelection,
+  ExportButtonText
+} from "packages/dina-ui/components/molecular-analysis/AttachmentSelection";
+import { MOLECULAR_ANALYSIS_EXPORT_ATTACHMENT_IDS_KEY } from "packages/dina-ui/components/export/useMolecularAnalysisExportAPI";
 
 export default function MolecularAnalysisWorkflowRunPage() {
   const { apiClient } = useApiClient();
@@ -43,6 +49,10 @@ export default function MolecularAnalysisWorkflowRunPage() {
   const [editMode, setEditMode] = useState<boolean>(
     router.query.editMode === "true"
   );
+
+  // Attachments ticked on the Results tab, used by "Export Selected".
+  const [attachmentSelection] = useState(createAttachmentSelection);
+  const exportSelection = currentStep === 4 ? attachmentSelection : undefined;
 
   // Request saving to be performed.
   const [performSave, setPerformSave] = useState<boolean>(false);
@@ -127,6 +137,11 @@ export default function MolecularAnalysisWorkflowRunPage() {
           DATA_EXPORT_TOTAL_RECORDS_KEY,
           materialSampleIds.length.toString()
         );
+        // The export page loads everything and only pre-checks these attachments (none = all).
+        sessionStorage.setItem(
+          MOLECULAR_ANALYSIS_EXPORT_ATTACHMENT_IDS_KEY,
+          JSON.stringify(exportSelection?.getSelectedIds() ?? [])
+        );
 
         // Redirect to the molecular analysis export page.
         router.push({
@@ -153,10 +168,15 @@ export default function MolecularAnalysisWorkflowRunPage() {
           variant={"secondary"}
           className="ms-auto"
           onClick={() => onExport()}
-          style={{ width: "10rem", marginRight: "8px" }}
+          style={{
+            width: "auto",
+            minWidth: "10rem",
+            whiteSpace: "nowrap",
+            marginRight: "8px"
+          }}
         >
           <FiDownload className="me-2" />
-          <SeqdbMessage id="exportButtonText" />
+          <ExportButtonText selection={exportSelection} />
         </Button>
       )}
       {editMode ? (
@@ -306,14 +326,16 @@ export default function MolecularAnalysisWorkflowRunPage() {
         </TabPanel>
         <TabPanel>
           {molecularAnalysisId && molecularAnalysis.response?.data && (
-            <MolecularAnalysisResultsStep
-              molecularAnalysisId={molecularAnalysisId}
-              molecularAnalysis={molecularAnalysis.response.data}
-              editMode={editMode}
-              setEditMode={setEditMode}
-              performSave={performSave}
-              setPerformSave={setPerformSave}
-            />
+            <AttachmentSelectionContext.Provider value={attachmentSelection}>
+              <MolecularAnalysisResultsStep
+                molecularAnalysisId={molecularAnalysisId}
+                molecularAnalysis={molecularAnalysis.response.data}
+                editMode={editMode}
+                setEditMode={setEditMode}
+                performSave={performSave}
+                setPerformSave={setPerformSave}
+              />
+            </AttachmentSelectionContext.Provider>
           )}
         </TabPanel>
       </Tabs>
