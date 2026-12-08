@@ -1,15 +1,14 @@
 import {
   DateField,
   DinaForm,
-  MultilingualDescription,
-  MultilingualTitle,
   RefSubmitButton,
   TextField,
   ToggleField,
   useDinaFormContext,
   useQuery,
   useSubmitHandler,
-  withResponse
+  withResponse,
+  MultilingualTextFields
 } from "common-ui";
 import { FormikProps } from "formik";
 import { InputResource, PersistedResource } from "kitsu";
@@ -20,10 +19,12 @@ import {
   CONTROLLED_VOCABULARY_APIS,
   ControlledVocabularyApi,
   controlledVocabularyPageUrl,
-  getControlledVocabularyApi,
+  getControlledVocabularyApi
+} from "../../components/controlled-vocabulary/controlledVocabularyItemUtils";
+import {
   multilingualFieldsForForm,
   multilingualFieldsForSave
-} from "../../components/controlled-vocabulary/controlledVocabularyItemUtils";
+} from "../../utils/multilingualFieldsUtils";
 import PageLayout from "../../components/page/PageLayout";
 import { DinaMessage, useDinaIntl } from "../../intl/dina-ui-intl";
 import { ControlledVocabulary } from "../../types/collection-api/resources/ControlledVocabulary";
@@ -106,10 +107,9 @@ function ControlledVocabularyForm({
   return (
     <DinaForm<InputResource<ControlledVocabulary>>
       initialValues={
-        {
-          ...fetchedVocabulary,
-          ...multilingualFieldsForForm(fetchedVocabulary)
-        } as InputResource<ControlledVocabulary>
+        multilingualFieldsForForm(
+          fetchedVocabulary
+        ) as InputResource<ControlledVocabulary>
       }
       onSubmit={onSubmit}
       innerRef={formRef}
@@ -145,8 +145,15 @@ export function ControlledVocabularyFormLayout() {
         {/* Set when the vocabulary is created; the API doesn't allow changing it. */}
         {readOnly && <ToggleField className="col-md-6" name="ordered" />}
       </div>
-      <MultilingualTitle />
-      <MultilingualDescription />
+      <MultilingualTextFields
+        name="multilingualTitle"
+        labelPrefix="field_title"
+      />
+      <MultilingualTextFields
+        name="multilingualDescription"
+        labelPrefix="field_description"
+        multiLines={true}
+      />
       {readOnly && (
         <div className="row">
           <DateField

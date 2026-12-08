@@ -827,7 +827,12 @@ export const DINAUI_MESSAGES_ENGLISH = {
   formTemplatePrivate_tooltip: "Form template is visible only to you.",
   formTemplatePublic_tooltip:
     "Form template is visible to everyone that is part of the {group} group.",
-  formTemplateSelection: "Form Template",
+  formTemplateButtonLabel: "Form Template:",
+  formTemplateMoreResults:
+    "Only the newest templates are listed. Search to find others.",
+  formTemplateNone: "None (All Fields)",
+  formTemplateNoneOption: "No template (all fields)",
+  formTemplateSearch: "Search form templates",
   formTemplates: "Form Templates",
   fromDinaUserGuide: "From DINA User Guide.",
   fromParent: "(from {parentLink})",
@@ -873,6 +878,9 @@ export const DINAUI_MESSAGES_ENGLISH = {
     "{count, plural, one {Hide # empty section} other {Hide # empty sections}}",
   showEmptySections:
     "{count, plural, one {Show # empty section} other {Show # empty sections}}",
+  hierarchyAttachmentCount:
+    "{count, plural, one {# attachment} other {# attachments}}",
+  hierarchyHasAttachments: "Has attachments",
   hierarchyMoreLevels: "{count} more",
   hierarchyOtherType: "Other / no type",
   hierarchyShowMoreLevels: "Show {count} more levels",
@@ -924,6 +932,7 @@ export const DINAUI_MESSAGES_ENGLISH = {
     "Invalid longitude: {longtitude},   \nValid longitude is between -180 to 180 for degree, and 0 to 60 for minute and second",
   makeFiledAs: "Make Filed As",
   makePrimary: "Set As Primary",
+  manageFormTemplates: "Manage form templates",
   managedAttributeEditTitle: "Edit Managed Attribute",
   managedAttributeTemplateOrderInfo:
     "This Managed Attribute layout will be saved into the Form Template.",
@@ -1591,7 +1600,23 @@ export const DINAUI_MESSAGES_ENGLISH = {
   preparationType: "Preparation Type",
   viewExportHistoryButton: "View Export History",
   molecularAnalysisExport: "Molecular Analysis Export",
-  numberOfAttachments: "{totalAttachments} attachments",
+  numberOfAttachments:
+    "{totalAttachments, plural, one {# attachment} other {# attachments}}",
+  exportSelectedAttachmentsButtonText: "Export Selected ({count})",
+  molecularAnalysisExportSelectedBanner:
+    "Selected attachments ({count}) are checked below. Everything else is unchecked.",
+  selectAllAttachments: "Select all attachments",
+  selectAttachment: "Select {filename}",
+  totalAttachmentsAvailable: "of {available} available",
+  molecularAnalysisExportNoRuns:
+    "No molecular analysis runs were found for these material samples, so there is nothing to export.",
+  molecularAnalysisExportSelectedCount: "{selected} of {total} selected",
+  molecularAnalysisExportRunAttachments: "Run attachments",
+  molecularAnalysisExportKind_run: "Run",
+  molecularAnalysisExportKind_runItem: "Run item",
+  molecularAnalysisExportKind_control: "Control",
+  molecularAnalysisExportShowFiles: "Show or hide files",
+  molecularAnalysisExportSelectAllFiles: "Select all files in this row",
   molecularAnalysisExportMaxMaterialSampleError:
     "A maximum of {limit} material samples allowed per export for Molecular Analysis exporting. Please reduce your selection on the list page.",
   molecularAnalysisExportMaxObjectError:

@@ -706,7 +706,12 @@ export const DINAUI_MESSAGES_GERMAN: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
   formTemplatePrivate_tooltip: "Formularvorlage ist nur für Sie sichtbar.",
   formTemplatePublic_tooltip:
     "Formularvorlage ist für alle Mitglieder der Gruppe {group} sichtbar.",
-  formTemplateSelection: "Benutzerdefinierte Vorlage",
+  formTemplateButtonLabel: "Formularvorlage:",
+  formTemplateMoreResults:
+    "Nur die neuesten Vorlagen werden angezeigt. Suchen Sie, um weitere zu finden.",
+  formTemplateNone: "Keine (alle Felder)",
+  formTemplateNoneOption: "Keine Vorlage (alle Felder)",
+  formTemplateSearch: "Formularvorlagen suchen",
   formTemplates: "Formularvorlage",
   fromDinaUserGuide: "Aus dem DINA Benutzerhandbuch",
   fromParent: "(von {parentLink})",
@@ -778,6 +783,7 @@ export const DINAUI_MESSAGES_GERMAN: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
     "Ungültiger Längengrad: {longtitude}, \n der gültige Längengradbereich liegt zwischen -90 und 90 für Grad und 0 bis 60 für Minute und Sekunde",
   makeFiledAs: "als 'abgelegt als' markieren",
   makePrimary: "Als primär festlegen",
+  manageFormTemplates: "Formularvorlagen verwalten",
   managedAttributeEditTitle: "Zusatzfeld bearbeiten",
   managedAttributeTemplateOrderInfo:
     "Dieses Zusatzfeld Layout wird in der Formularvorlage gespeichert",
@@ -921,7 +927,24 @@ export const DINAUI_MESSAGES_GERMAN: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
   notPubliclyReleasable: "Nicht öffentlich zugänglich",
   publiclyReleasable: "Öffentlich zugänglich",
   notPubliclyReleasableWithReason: "Nicht öffentlich freigebbar: {reason}",
-  numberOfAttachments: "{totalAttachments} Anhänge",
+  numberOfAttachments:
+    "{totalAttachments, plural, one {# Anhang} other {# Anhänge}}",
+  exportSelectedAttachmentsButtonText: "Auswahl exportieren ({count})",
+  molecularAnalysisExportSelectedBanner:
+    "Die ausgewählten Anhänge ({count}) sind unten markiert. Alles andere ist nicht markiert.",
+  selectAllAttachments: "Alle Anhänge auswählen",
+  selectAttachment: "{filename} auswählen",
+  totalAttachmentsAvailable: "von {available} verfügbar",
+  molecularAnalysisExportNoRuns:
+    "Für diese Materialproben wurde kein molekularer Analyselauf gefunden, daher gibt es nichts zu exportieren.",
+  molecularAnalysisExportSelectedCount: "{selected} von {total} ausgewählt",
+  molecularAnalysisExportRunAttachments: "Anhänge des Laufs",
+  molecularAnalysisExportKind_run: "Lauf",
+  molecularAnalysisExportKind_runItem: "Lauf-Element",
+  molecularAnalysisExportKind_control: "Kontrolle",
+  molecularAnalysisExportShowFiles: "Dateien ein- oder ausblenden",
+  molecularAnalysisExportSelectAllFiles:
+    "Alle Dateien in dieser Zeile auswählen",
   objectListTitle: "Gespeicherte Medienobjekte",
   objectStoreDataUnavailable:
     "Die Anhänge können derzeit nicht geladen werden. Bitte versuchen Sie es später erneut.",

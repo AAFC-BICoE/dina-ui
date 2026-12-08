@@ -13,5 +13,6 @@ export const SEQDB_MESSAGES_GERMAN: Partial<typeof SEQDB_MESSAGES_ENGLISH> = {
   "molecularAnalysisRunItemUsageType_metagenomics-batch-item":
     "Element der Metagenomik-Charge",
   "molecularAnalysisRunItemUsageType_quality-control": "Qualitätskontrolle",
-  "molecularAnalysisRunItemUsageType_seq-reaction": "Sequenzierreaktion"
+  "molecularAnalysisRunItemUsageType_seq-reaction": "Sequenzierreaktion",
+  resultsStep: "Ergebnisse"
 };

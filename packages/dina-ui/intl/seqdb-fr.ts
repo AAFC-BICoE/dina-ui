@@ -185,5 +185,6 @@ export const SEQDB_MESSAGES_FRENCH: Partial<typeof SEQDB_MESSAGES_ENGLISH> = {
   "molecularAnalysisRunItemUsageType_metagenomics-batch-item":
     "Élément de lot métagénomique",
   "molecularAnalysisRunItemUsageType_quality-control": "Contrôle de qualité",
-  "molecularAnalysisRunItemUsageType_seq-reaction": "Réaction de séquençage"
+  "molecularAnalysisRunItemUsageType_seq-reaction": "Réaction de séquençage",
+  resultsStep: "Résultats"
 };

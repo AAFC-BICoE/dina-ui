@@ -16,6 +16,7 @@ import Row from "react-bootstrap/Row";
 import { DinaMessage, useDinaIntl } from "../../../intl/dina-ui-intl";
 import { SeqdbMessage } from "../../../intl/seqdb-intl";
 import { UIPreferenceHook } from "../../home2/UIPreferenceHook";
+import { useNavOverflow } from "./useNavOverflow";
 
 export interface NavProps {
   marginBottom?: boolean;
@@ -24,8 +25,9 @@ export interface NavProps {
 
 export function Nav({ marginBottom = true, centered = true }: NavProps) {
   const { isAdmin, rolesPerGroup } = useAccount();
-  const { formatMessage } = useDinaIntl();
+  const { formatMessage, locale } = useDinaIntl();
   const instanceContext = useInstanceContext();
+  const { ref: navbarRef, overflows } = useNavOverflow(locale);
 
   const { useNewLayout } = UIPreferenceHook();
 
@@ -45,19 +47,26 @@ export function Nav({ marginBottom = true, centered = true }: NavProps) {
       <header className={marginBottom ? "mb-4" : undefined}>
         <Container fluid={true} className={centered ? "centered" : ""}>
           <Row
-            xs={1}
-            md={2}
             className={
               "header-container row d-flex " + (!centered ? "px-5" : "")
             }
           >
             {/* Left section of the header */}
-            <Col className={!centered ? "px-1" : ""}>
+            <Col
+              xs={12}
+              md
+              className={!centered ? "px-1" : ""}
+              style={{ minWidth: "min(20rem, 100%)" }}
+            >
               <GovernmentLogo />
             </Col>
 
             {/* Right section of the header */}
-            <Col className={"text-end " + (!centered ? "px-1" : "")}>
+            <Col
+              xs={12}
+              md="auto"
+              className={"text-end " + (!centered ? "px-1" : "")}
+            >
               <ul className="list-inline mt-1 mb-1">
                 <li className="list-inline-item mr-1 my-auto">
                   <FeedbackButton />
@@ -79,12 +88,16 @@ export function Nav({ marginBottom = true, centered = true }: NavProps) {
         </Container>
         <Navbar
           className="app-bar"
-          expand="lg"
+          expand={overflows ? false : "lg"}
           style={{
             backgroundColor: instanceContext?.instanceBannerColor ?? "#38414d"
           }}
         >
-          <Container fluid={true} className={centered ? "centered" : "px-5"}>
+          <Container
+            ref={navbarRef}
+            fluid={true}
+            className={centered ? "centered" : "px-5"}
+          >
             <Navbar.Brand as={Link} href={homeLink} className="app-name">
               {instanceMode === "PROD" || !instanceMode ? (
                 <DinaMessage id="appTitle" />
@@ -108,7 +121,10 @@ export function Nav({ marginBottom = true, centered = true }: NavProps) {
 
               {/* Navigation menu right */}
               {showManagementNavigation && (
-                <NavDinaManagementDropdown formatMessage={formatMessage} />
+                <NavDinaManagementDropdown
+                  formatMessage={formatMessage}
+                  collapsed={overflows}
+                />
               )}
             </Navbar.Collapse>
           </Container>
@@ -602,7 +618,7 @@ function NavControlledVocabularyDropdown({ formatMessage }) {
   );
 }
 
-function NavDinaManagementDropdown({ formatMessage }) {
+function NavDinaManagementDropdown({ formatMessage, collapsed }) {
   const { show, showDropdown, hideDropdown, onKeyDown, onKeyDownLastItem } =
     useMenuDisplayControl();
   const { isAdmin } = useAccount();
@@ -614,6 +630,7 @@ function NavDinaManagementDropdown({ formatMessage }) {
       onMouseLeave={hideDropdown}
       show={show}
       className="float-right management-dropdown"
+      align={collapsed ? "start" : { lg: "end" }}
       role="menuitem"
       menuRole="menu"
       style={{ marginLeft: "auto" }}
