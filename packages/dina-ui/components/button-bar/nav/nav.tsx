@@ -468,10 +468,17 @@ function NavSequenceDropdown({ formatMessage }) {
       </NavDropdown.Item>
       <NavDropdown.Item
         as={Link}
-        href="/seqdb/molecular-analysis/list"
+        href="/seqdb/molecular-analysis-run/list"
         role="menuitem"
       >
-        <SeqdbMessage id="molecularAnalysis" />
+        <SeqdbMessage id="molecularAnalysisRunListTitle" />
+      </NavDropdown.Item>
+      <NavDropdown.Item
+        as={Link}
+        href="/seqdb/molecular-analysis-workflow/list"
+        role="menuitem"
+      >
+        <SeqdbMessage id="molecularAnalysisWorkflowTitle" />
       </NavDropdown.Item>
       <NavDropdown.Item
         as={Link}

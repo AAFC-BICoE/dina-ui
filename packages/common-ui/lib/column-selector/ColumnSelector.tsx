@@ -10,10 +10,7 @@ import {
   TableColumn
 } from "../list-page/types";
 import { ColumnSelectorList } from "./ColumnSelectorList";
-import {
-  generateColumnDefinition,
-  isExactMapping
-} from "./ColumnSelectorUtils";
+import { generateColumnDefinition } from "./ColumnSelectorUtils";
 import { DataExportTemplate } from "@dina-ui/types/dina-export-api";
 import { FaColumns } from "react-icons/fa";
 import { Z_INDEX } from "../z-index/zIndex";
@@ -159,7 +156,10 @@ export function ColumnSelector<TData extends KitsuResource>(
           .map<ESIndexMapping | undefined>((column) => {
             // Check if this exists within the index mapping already, if not we do not need to inject it inside.
             if (
-              indexMapping.find((mapping) => isExactMapping(mapping, column.id))
+              indexMapping.find(
+                (mapping) =>
+                  mapping.label === column.id || mapping.value === column.id
+              )
             ) {
               return undefined;
             }
