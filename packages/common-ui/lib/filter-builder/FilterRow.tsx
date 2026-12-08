@@ -174,7 +174,7 @@ export class FilterRow extends React.Component<FilterRowProps> {
           )}
         </div>
         {attribute.type !== "DATE" && (
-          <div className="list-inline-item" style={{ width: "12rem" }}>
+          <div className="list-inline-item" style={{ width: "16rem" }}>
             <Select
               aria-label="Search Type"
               className="filter-search-type"

@@ -171,16 +171,13 @@ export function MaterialSampleBulkEditor({
             </FormikButton>
           </div>
         )}
-        <div className="col-md-5">
-          <div className="mx-auto">
-            <MaterialSampleFormTemplateSelect
-              value={sampleFormTemplate}
-              onChange={setSampleFormTemplateUUID}
-            />
-          </div>
-        </div>
-        <div className="col-md-3 flex d-flex">
-          <div className="ms-auto">
+        <div className="col d-flex flex-wrap justify-content-end align-items-center">
+          <MaterialSampleFormTemplateSelect
+            className="me-4"
+            value={sampleFormTemplate}
+            onChange={setSampleFormTemplateUUID}
+          />
+          <div>
             <FormikButton
               className="btn btn-primary bulk-save-button"
               onClick={saveAll}

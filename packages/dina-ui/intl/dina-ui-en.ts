@@ -823,7 +823,12 @@ export const DINAUI_MESSAGES_ENGLISH = {
   formTemplatePrivate_tooltip: "Form template is visible only to you.",
   formTemplatePublic_tooltip:
     "Form template is visible to everyone that is part of the {group} group.",
-  formTemplateSelection: "Form Template",
+  formTemplateButtonLabel: "Form Template:",
+  formTemplateMoreResults:
+    "Only the newest templates are listed. Search to find others.",
+  formTemplateNone: "None (All Fields)",
+  formTemplateNoneOption: "No template (all fields)",
+  formTemplateSearch: "Search form templates",
   formTemplates: "Form Templates",
   fromDinaUserGuide: "From DINA User Guide.",
   fromParent: "(from {parentLink})",
@@ -923,6 +928,7 @@ export const DINAUI_MESSAGES_ENGLISH = {
     "Invalid longitude: {longtitude},   \nValid longitude is between -180 to 180 for degree, and 0 to 60 for minute and second",
   makeFiledAs: "Make Filed As",
   makePrimary: "Set As Primary",
+  manageFormTemplates: "Manage form templates",
   managedAttributeEditTitle: "Edit Managed Attribute",
   managedAttributeTemplateOrderInfo:
     "This Managed Attribute layout will be saved into the Form Template.",

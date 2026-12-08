@@ -210,8 +210,7 @@ export const DINAUI_MESSAGES_FRENCH: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
   createNewLabel: "Créer nouveau",
   createNewMaterialSamples: "Créer de nouveaux échantillons de matériel",
   createNewView: "Créer une nouvelle vue",
-  createSampleWithFormTemplate:
-    "Créer un échantillon de matériel à l'aide d'un modèle de formulaire",
+  createSampleWithFormTemplate: "Créer un échantillon de matériel",
   createSavedSearch: "Créer une recherche enregistrée",
   createSplitWorkflow: "Créer un fractionnement",
   field_isBaseForSplitByType: "Noms du fractionnement à partir de",
@@ -634,7 +633,12 @@ export const DINAUI_MESSAGES_FRENCH: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
     "Vous êtes la seule personne à pouvoir visualiser ce modèle de formulaire.",
   formTemplatePublic_tooltip:
     "Tous les membres du groupe {group} peuvent visualiser ce modèle de formulaire.",
-  formTemplateSelection: "Vue du formulaire personnalisé",
+  formTemplateButtonLabel: "Modèle de formulaire :",
+  formTemplateMoreResults:
+    "Seuls les modèles les plus récents sont affichés. Faites une recherche pour trouver les autres.",
+  formTemplateNone: "Aucun (tous les champs)",
+  formTemplateNoneOption: "Aucun modèle (tous les champs)",
+  formTemplateSearch: "Rechercher un modèle de formulaire",
   formTemplates: "Modèles de formulaires",
   fromDinaUserGuide: "Extrait du Guide de l'utilisateur de DINA.",
   fromParent: "(de {parentLink})",
@@ -715,6 +719,7 @@ export const DINAUI_MESSAGES_FRENCH: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
     "Longitude invalide : {longtitude}, \nLa longitude valide est comprise entre -180 et 180 pour les degrés, et entre 0 et 60 pour les minutes et les secondes",
   makeFiledAs: "Indiquer comme Classé en tant que",
   makePrimary: "Définir comme principale",
+  manageFormTemplates: "Gérer les modèles de formulaire",
   managedAttributeEditTitle: "Modifier l’attribut géré",
   managedAttributeTemplateOrderInfo:
     "Cette disposition des attributs gérés sera enregistrée dans le modèle de formulaire.",

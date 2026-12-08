@@ -701,7 +701,12 @@ export const DINAUI_MESSAGES_GERMAN: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
   formTemplatePrivate_tooltip: "Formularvorlage ist nur für Sie sichtbar.",
   formTemplatePublic_tooltip:
     "Formularvorlage ist für alle Mitglieder der Gruppe {group} sichtbar.",
-  formTemplateSelection: "Benutzerdefinierte Vorlage",
+  formTemplateButtonLabel: "Formularvorlage:",
+  formTemplateMoreResults:
+    "Nur die neuesten Vorlagen werden angezeigt. Suchen Sie, um weitere zu finden.",
+  formTemplateNone: "Keine (alle Felder)",
+  formTemplateNoneOption: "Keine Vorlage (alle Felder)",
+  formTemplateSearch: "Formularvorlagen suchen",
   formTemplates: "Formularvorlage",
   fromDinaUserGuide: "Aus dem DINA Benutzerhandbuch",
   fromParent: "(von {parentLink})",
@@ -773,6 +778,7 @@ export const DINAUI_MESSAGES_GERMAN: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
     "Ungültiger Längengrad: {longtitude}, \n der gültige Längengradbereich liegt zwischen -90 und 90 für Grad und 0 bis 60 für Minute und Sekunde",
   makeFiledAs: "als 'abgelegt als' markieren",
   makePrimary: "Als primär festlegen",
+  manageFormTemplates: "Formularvorlagen verwalten",
   managedAttributeEditTitle: "Zusatzfeld bearbeiten",
   managedAttributeTemplateOrderInfo:
     "Dieses Zusatzfeld Layout wird in der Formularvorlage gespeichert",
