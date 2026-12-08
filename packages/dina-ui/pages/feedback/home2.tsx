@@ -198,7 +198,7 @@ const SEQUENCING_DEFAULTS: NavigationCard[] = [
     category: "sequencing"
   },
   {
-    id: "molecular-analysis",
+    id: "molecular-analysis-runs",
     title: "molecularAnalysis",
     icon: FaMagnifyingGlassChart,
     href: "/seqdb/molecular-analysis/list",
