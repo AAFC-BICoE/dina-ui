@@ -8,7 +8,10 @@ import {
   stringArrayCell,
   useStringComparator
 } from "common-ui";
-import { MaterialSample } from "../../../types/collection-api";
+import {
+  MaterialSample,
+  MATERIAL_SAMPLE_CASCADE_DELETE
+} from "../../../types/collection-api";
 import { SplitMaterialSampleDropdownButton } from "./SplitMaterialSampleDropdownButton";
 import Link from "next/link";
 import Dropdown from "react-bootstrap/Dropdown";
@@ -74,7 +77,7 @@ export function materialSampleActionCell(
                   type="material-sample"
                   reload={true}
                   className="w-100"
-                  deleteRelationships={true}
+                  cascadeDelete={MATERIAL_SAMPLE_CASCADE_DELETE}
                 />
               </div>
             </Dropdown.Menu>
