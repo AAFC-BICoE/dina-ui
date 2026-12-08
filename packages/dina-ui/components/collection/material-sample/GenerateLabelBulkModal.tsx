@@ -139,7 +139,6 @@ export function GenerateLabelBulkModal({
           name="template"
           options={reportTemplateOptions}
           onChange={(selection) => selection && setReportTemplate(selection)}
-          isClearable={true}
           value={reportTemplate}
           isLoading={reportTemplateQuery.loading}
           isDisabled={

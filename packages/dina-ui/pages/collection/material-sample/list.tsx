@@ -34,6 +34,7 @@ import { Footer, GroupSelectField, Head, Nav } from "../../../components";
 import { DinaMessage, useDinaIntl } from "../../../intl/dina-ui-intl";
 import { MaterialSample } from "../../../types/collection-api";
 import { MdOutlineLibraryAdd } from "react-icons/md";
+import { FaTag } from "react-icons/fa6";
 import { GenerateLabelBulkModal } from "../../../components/collection/material-sample/GenerateLabelBulkModal";
 export const MATERIAL_SAMPLE_NON_EXPORTABLE_COLUMNS: string[] = [
   "selectColumn",
@@ -689,7 +690,12 @@ export default function MaterialSampleListPage() {
           }}
           selectedActions={[
             {
-              label: <DinaMessage id="generateLabel" />,
+              label: (
+                <>
+                  <FaTag className="me-2" />
+                  <DinaMessage id="generateLabelsForSelected" />
+                </>
+              ),
               onClick: (resourceIds) =>
                 openModal(<GenerateLabelBulkModal resourceIds={resourceIds} />)
             }

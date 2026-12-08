@@ -831,6 +831,7 @@ export const DINAUI_MESSAGES_ENGLISH = {
   generateLabel: "Generate Label",
   generateLabelError:
     "Unable to generate labels. Please try again or contact support.",
+  generateLabelsForSelected: "Generate Labels for Selected",
   generateSeries: "Generate Series",
   generatingReport: "Generating Report...",
   geoReferenceAssertion: "Georeference Assertion",

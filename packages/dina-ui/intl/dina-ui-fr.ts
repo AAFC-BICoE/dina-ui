@@ -640,6 +640,7 @@ export const DINAUI_MESSAGES_FRENCH: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
   fromParent: "(de {parentLink})",
   generateBatch: "Produire un lot",
   generateLabel: "Générer l'étiquette",
+  generateLabelsForSelected: "Générer les étiquettes de la sélection",
   generateSeries: "Produire une série",
   generatingReport: "Production de rapport...",
   geoReferenceAssertion: "Assertion de géoréférencement",
