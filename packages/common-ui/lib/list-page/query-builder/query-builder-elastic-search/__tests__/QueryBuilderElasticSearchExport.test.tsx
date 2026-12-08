@@ -247,6 +247,26 @@ describe("QueryBuilderElasticSearchExport functionality", () => {
     test("No groups", async () => {
       expect(applyGroupFilters(ELASTIC_SEARCH_QUERY, [])).toMatchSnapshot();
     });
+    test("Uses the group of the included type when provided", () => {
+      expect(
+        applyGroupFilters({}, ["aafc", "cnc"], "molecular-analysis-run").query
+          .bool.must
+      ).toEqual([
+        {
+          nested: {
+            path: "included",
+            query: {
+              bool: {
+                must: [
+                  { terms: { "included.attributes.group": ["aafc", "cnc"] } },
+                  { term: { "included.type": "molecular-analysis-run" } }
+                ]
+              }
+            }
+          }
+        }
+      ]);
+    });
   });
 
   describe("applyRootQuery", () => {
@@ -348,6 +368,29 @@ describe("QueryBuilderElasticSearchExport functionality", () => {
   });
 
   describe("processResults", () => {
+    test("Adds included resources of reverse relationship types using their type", () => {
+      const result = {
+        hits: [
+          {
+            _source: {
+              data: { id: "1", type: "molecular-analysis-run-item" },
+              included: [
+                { id: "qc-1", type: "quality-control" },
+                { id: "qc-2", type: "quality-control" },
+                { id: "other-1", type: "other" }
+              ]
+            }
+          }
+        ]
+      };
+      expect(processResults(result, ["quality-control"])[0].included).toEqual({
+        "quality-control": [
+          { id: "qc-1", type: "quality-control" },
+          { id: "qc-2", type: "quality-control" }
+        ]
+      });
+    });
+
     test("Entity attributes only", async () => {
       const result = {
         total: { relation: "eq", value: 25 },
