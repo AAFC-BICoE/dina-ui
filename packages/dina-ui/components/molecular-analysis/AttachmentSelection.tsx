@@ -3,6 +3,7 @@ import {
   createContext,
   ReactNode,
   useContext,
+  useEffect,
   useSyncExternalStore
 } from "react";
 import { DinaMessage } from "../../intl/dina-ui-intl";
@@ -49,6 +50,29 @@ function useSelectedIds(selection?: AttachmentSelection) {
     getSnapshot,
     getSnapshot
   );
+}
+
+/**
+ * Unselects attachments that are no longer on the page, for example after "Detach All". Pass
+ * undefined until everything has loaded, otherwise the whole selection would be dropped.
+ */
+export function useUnselectRemovedAttachments(attached?: { id?: string }[]) {
+  const selection = useContext(AttachmentSelectionContext);
+
+  useEffect(() => {
+    if (!selection || !attached) {
+      return;
+    }
+    // Deleted or unavailable attachments have no checkbox, so they can't stay selected.
+    const availableIds = new Set(
+      attached.filter((it) => !(it as any).issue).map((it) => it.id)
+    );
+    const selectedIds = selection.getSelectedIds();
+    const remainingIds = selectedIds.filter((id) => availableIds.has(id));
+    if (remainingIds.length !== selectedIds.length) {
+      selection.setSelectedIds(remainingIds);
+    }
+  });
 }
 
 /** Checks when every id is selected, so it works for one file or as a "select all" header. */

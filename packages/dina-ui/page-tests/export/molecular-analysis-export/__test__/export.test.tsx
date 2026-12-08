@@ -427,7 +427,8 @@ describe("ExportMolecularAnalysisPage", () => {
   it("Only checks the attachments picked on the workflow page", async () => {
     window.sessionStorage.setItem(
       MOLECULAR_ANALYSIS_EXPORT_ATTACHMENT_IDS_KEY,
-      JSON.stringify([TEST_METADATA_ID_2])
+      // The second ID was detached after it was picked, so no file matches it.
+      JSON.stringify([TEST_METADATA_ID_2, "detached-metadata-id"])
     );
     const wrapper = mountWithAppContext(
       <ExportMolecularAnalysisPage />,
@@ -448,6 +449,18 @@ describe("ExportMolecularAnalysisPage", () => {
     expect(
       wrapper.getByTestId(`exportFile[${TEST_METADATA_ID_2}]`)
     ).toBeChecked();
+
+    // The banner counts what is checked right now, not what was handed over.
+    const banner = () => wrapper.getByText(/^Selected attachments/);
+    expect(banner()).toHaveTextContent("Selected attachments (1)");
+    await userEvent.click(
+      wrapper.getByTestId(`exportFile[${TEST_METADATA_ID_1}]`)
+    );
+    expect(banner()).toHaveTextContent("Selected attachments (2)");
+    await userEvent.click(
+      wrapper.getByRole("button", { name: /deselect all/i })
+    );
+    expect(banner()).toHaveTextContent("Selected attachments (0)");
   });
 
   it("Performs an export when the form is submitted", async () => {

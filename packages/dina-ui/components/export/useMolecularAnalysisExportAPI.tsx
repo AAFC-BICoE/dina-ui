@@ -50,8 +50,8 @@ export interface ExportFile {
 }
 
 export interface UseMolecularAnalysisExportAPIReturn {
-  /** Number of attachments pre-selected on the workflow page, 0 when everything is checked. */
-  selectedAttachmentCount: number;
+  /** True when attachments were picked on the workflow page, so only those start checked. */
+  hasSelection: boolean;
 
   runSummaries: any[];
   setRunSummaries: Dispatch<SetStateAction<any[]>>;
@@ -764,7 +764,7 @@ export default function useMolecularAnalysisExportAPI(): UseMolecularAnalysisExp
   }
 
   return {
-    selectedAttachmentCount: selectedAttachmentIds.length,
+    hasSelection,
     runSummaries,
     setRunSummaries,
     totalAttachments,

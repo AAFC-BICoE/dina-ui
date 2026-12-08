@@ -30,7 +30,7 @@ export default function ExportMolecularAnalysisPage() {
 
   // Hook responsible for performing all the network calls required for retriving the run and run items.
   const {
-    selectedAttachmentCount,
+    hasSelection,
     runSummaries,
     setRunSummaries,
     totalAttachments,
@@ -114,11 +114,11 @@ export default function ExportMolecularAnalysisPage() {
           </Alert>
         )}
 
-        {selectedAttachmentCount > 0 && (
+        {hasSelection && !networkLoading && (
           <Alert variant="info" className="mb-2">
             <DinaMessage
               id="molecularAnalysisExportSelectedBanner"
-              values={{ count: selectedAttachmentCount }}
+              values={{ count: totalAttachments }}
             />
           </Alert>
         )}
@@ -144,7 +144,7 @@ export default function ExportMolecularAnalysisPage() {
                       setRunSummaries={setRunSummaries}
                       loadQualityControls={loadQualityControls}
                       disabled={exportLoading}
-                      openSelected={selectedAttachmentCount > 0}
+                      openSelected={hasSelection}
                     />
                     <p className="mt-4 mb-0">
                       <strong>
