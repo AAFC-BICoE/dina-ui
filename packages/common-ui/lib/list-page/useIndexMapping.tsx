@@ -35,6 +35,9 @@ export interface OverrideRelationshipConfig {
       /** Fields to be overrided in. */
       fields?: string[];
 
+      /** Set to false to use a text search (partial matches) instead of the suggestions. */
+      distinctTerm?: boolean;
+
       /**
        * This is useful since reverse relationships are not included in the relationship section of
        * the query.
@@ -50,7 +53,40 @@ export interface OverrideRelationshipConfig {
   };
 }
 
+/**
+ * Attributes of the documents of an index limited to a known set of values. They are searched using
+ * a dropdown of translated values.
+ */
+export const overrideAttributeOptions: {
+  [indexName: string]: {
+    [fieldPath: string]: { value: string; messageId: string }[];
+  };
+} = {
+  dina_molecular_analysis_run_item_index: {
+    "data.attributes.usageType": [
+      "generic-molecular-analysis-item",
+      "metagenomics-batch-item",
+      "quality-control",
+      "seq-reaction"
+    ].map((value) => ({
+      value,
+      messageId: `molecularAnalysisRunItemUsageType_${value}`
+    }))
+  }
+};
+
 export const overrideRelationshipConfig: OverrideRelationshipConfig = {
+  run: {
+    // Allows searching on a part of the run name.
+    "attributes.name": {
+      distinctTerm: false
+    }
+  },
+  "generic-molecular-analysis-item": {
+    "attributes.createdOn": {
+      isReverseRelationship: true
+    }
+  },
   "run-summary": {
     "attributes.name": {
       isReverseRelationship: true
@@ -70,6 +106,25 @@ export const overrideRelationshipConfig: OverrideRelationshipConfig = {
         isReverseRelationship: true,
         vocabularyEndpoint: `seqdb-api/controlled-vocabulary-item?filter[controlledVocabulary.uuid][EQ]=${SEQDB_MOLECULAR_ANALYSIS_TYPE_ID}`
       }
+  },
+  "quality-control": {
+    "attributes.name": {
+      isReverseRelationship: true
+    },
+    "attributes.qcType": {
+      isReverseRelationship: true,
+      vocabularyEndpoint: "seqdb-api/vocabulary/qualityControlType"
+    }
+  },
+  "generic-molecular-analysis": {
+    "attributes.name": {
+      isReverseRelationship: true
+    },
+    "attributes.analysisType": {
+      fields: ["keyword"],
+      isReverseRelationship: true,
+      vocabularyEndpoint: `seqdb-api/controlled-vocabulary-item?filter[controlledVocabulary.uuid][EQ]=${SEQDB_MOLECULAR_ANALYSIS_TYPE_ID}`
+    }
   },
   collectingEvent: {
     "attributes.geographicThesaurus.preferredTerm": {
@@ -155,8 +210,20 @@ export function useIndexMapping({
             attrPrefix = path.substring(prefix.length + 1);
           }
 
+          const label = attrPrefix ? attrPrefix + "." + key.name : key.name;
+          const options =
+            overrideAttributeOptions[indexName]?.[path + "." + key.name];
+
           result.push({
-            label: attrPrefix ? attrPrefix + "." + key.name : key.name,
+            ...(options && {
+              dynamicField: {
+                type: "vocabulary",
+                label,
+                path: path + "." + key.name,
+                options
+              }
+            }),
+            label,
             value: key.path
               ? key.path + "." + key.name
               : key.name === "id"
@@ -226,7 +293,9 @@ export function useIndexMapping({
             parentPath: relationship.path,
 
             // Additional options for the field:
-            distinctTerm: relationshipAttribute.distinct_term_agg,
+            distinctTerm:
+              overrideConfig?.distinctTerm ??
+              relationshipAttribute.distinct_term_agg,
             keywordMultiFieldSupport:
               relationshipFields?.includes("keyword") ?? false,
             keywordNumericSupport:

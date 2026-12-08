@@ -42,9 +42,14 @@ export default function QueryRowVocabularySearch({
   const onKeyDown = useQueryBuilderEnterToSearch();
 
   // Retrieve all the vocabulary options from the API endpoint.
-  const { vocabOptions, loading } = useVocabularyOptions({
+  const { vocabOptions: apiOptions, loading } = useVocabularyOptions({
     path: fieldConfig?.dynamicField?.apiEndpoint ?? ""
   });
+  const vocabOptions =
+    fieldConfig?.dynamicField?.options?.map((option) => ({
+      value: option.value,
+      label: formatMessage({ id: option.messageId })
+    })) ?? apiOptions;
 
   return (
     <>

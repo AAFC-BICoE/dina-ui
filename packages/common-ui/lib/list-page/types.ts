@@ -325,6 +325,11 @@ export interface DynamicField {
   apiEndpoint?: string;
 
   /**
+   * Fixed values of a vocabulary field, used instead of an endpoint.
+   */
+  options?: { value: string; messageId: string }[];
+
+  /**
    * Optional field to indicate which Managed Attributes or Field Extensions should be listed.
    */
   component?: string;
