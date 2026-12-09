@@ -577,6 +577,7 @@ export const DINAUI_MESSAGES_FRENCH: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
   field_startEventDateTime_tooltip:
     "Le format de date/heure du début de l’événement doit être un sous-ensemble de : AAAA-MM-JJTHH:MM:SS.MMM, si la date est présente, 'T’ est obligatoire",
   field_systemDefined: "Défini par le système",
+  field_tabularResults: "Résultats tabulaires",
   field_tags: "Étiquettes",
   field_targetOrganismPrimaryGeoShape:
     "Géomorphologie primaire de l'organisme cible",
@@ -918,6 +919,8 @@ export const DINAUI_MESSAGES_FRENCH: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
   queryBuilder_operator_contains: "Contient",
   queryBuilder_operator_disjoint: "Disjoint",
   queryBuilder_pickList_placeholder: "Sélectionner une valeur acceptée...",
+  queryBuilder_tabularResultColumn_placeholder:
+    "Sélectionner une colonne des résultats tabulaires pour faire une recherche...",
   queryBuilder_value_false: "Faux ",
   queryBuilder_value_number_placeholder: "Saisir le nombre à rechercher",
   queryBuilder_value_text_placeholder: "Saisir le texte à rechercher",
