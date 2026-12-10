@@ -173,8 +173,7 @@ export function BulkActionsDropdown<TData extends KitsuResource>({
   edit,
   split,
   dataExport,
-  del,
-  selectedActions
+  selectedActions,
   objectExport,
   molecularExport,
   del
