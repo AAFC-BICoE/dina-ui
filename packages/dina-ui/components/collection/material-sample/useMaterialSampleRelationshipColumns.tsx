@@ -234,6 +234,7 @@ export function useMaterialSampleRelationshipColumns() {
       },
       isKeyword: true
     },
+    scientificNameCell(),
     {
       id: "materialSampleType",
       accessorKey: "data.attributes.materialSampleType",
