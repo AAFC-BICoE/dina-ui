@@ -12,7 +12,6 @@ import {
   QueryPage,
   SimpleSearchFilterBuilder,
   stringArrayCell,
-  useApiClient,
   useModal,
   ListViewTab,
   TaxonomyTreeTab,
@@ -488,39 +487,7 @@ export const dynamicFieldMappingForMaterialSample: DynamicFieldsMappingConfig =
 
 export default function MaterialSampleListPage() {
   const { formatMessage } = useDinaIntl();
-  const { bulkGet, bulkDeleteResources } = useApiClient();
   const { openModal } = useModal();
-
-  const handleBeforeMaterialSampleDelete = async (resourceIds: string[]) => {
-    // Fetch the resources with their relationships BEFORE deletion
-    const materialSamples = await bulkGet<MaterialSample>(
-      resourceIds.map(
-        (id) => `/material-sample/${id}?include=storageUnitUsage`
-      ),
-      { apiBaseUrl: "/collection-api" }
-    );
-
-    return materialSamples;
-  };
-
-  const handleAfterMaterialSampleDelete = async (
-    _resourceIds: string[],
-    materialSamples: PersistedResource<MaterialSample>[]
-  ) => {
-    // Delete resources linked to the deleted material samples
-    if (materialSamples && materialSamples.length > 0) {
-      const storageUnitUsageIds = materialSamples
-        .filter((materialSample) => !!materialSample?.storageUnitUsage?.id)
-        .map((materialSample) => materialSample.storageUnitUsage!.id as string);
-
-      if (storageUnitUsageIds.length > 0) {
-        await bulkDeleteResources(storageUnitUsageIds, {
-          apiBaseUrl: "/collection-api",
-          resourceType: "storage-unit-usage"
-        });
-      }
-    }
-  };
 
   // Columns for the elastic search list page.
   const columns: TableColumn<any>[] = [
