@@ -2,19 +2,9 @@ import { DinaForm } from "common-ui";
 import { ViewPageLayout } from "../../../components";
 import { ReportTemplateFormLayout } from "./edit";
 import { ReportTemplate } from "../../../types/dina-export-api";
-import { DinaMessage } from "packages/dina-ui/intl/dina-ui-intl";
-import Link from "next/link";
 import { multilingualFieldsForForm } from "../../../utils/multilingualFieldsUtils";
 
 export default function ReportTemplateDetailsPage() {
-  const backButton = (
-    <Link
-      href={"/export/report-template/upload"}
-      className="back-button my-auto me-auto"
-    >
-      <DinaMessage id={"backToUpload"} />
-    </Link>
-  );
   return (
     <ViewPageLayout<ReportTemplate>
       form={(props) => (
@@ -31,7 +21,6 @@ export default function ReportTemplateDetailsPage() {
       entityLink="/export/report-template"
       type="report-template"
       apiBaseUrl="/dina-export-api"
-      backButton={backButton}
     />
   );
 }
