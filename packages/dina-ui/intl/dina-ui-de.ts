@@ -552,6 +552,7 @@ export const DINAUI_MESSAGES_GERMAN: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
   field_materialSample_identifierType_materialSampleId_label:
     "ID der Materialprobe",
   field_materialToBeReturned: "Zurückzusenden",
+  field_molecularAnalysisName: "Name der molekularen Analyse",
   field_name: "Name",
   field_notPubliclyReleasableReason:
     "Grund, warum es nicht möglich ist, es öffentlich bekannt zu geben",
@@ -606,6 +607,9 @@ export const DINAUI_MESSAGES_GERMAN: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
   field_publiclyReleasable_tooltip:
     "Gibt an, ob das Objekt öffentlich auf einer Webseite oder in offenen Datenportalen veröffentlicht werden könnte.",
   field_purpose: "Zweck",
+  field_qcType: "Qualitätskontrolltyp",
+  field_qualityControlName: "Name der Qualitätskontrolle",
+  field_qualityControlType: "Qualitätskontrolltyp",
   field_remarks: "Anmerkungen",
   field_reportTemplateName: "Berichtsvorlagenname",
   field_reportType: "Berichtstyp",
@@ -654,6 +658,7 @@ export const DINAUI_MESSAGES_GERMAN: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
   field_typeStatus: "Statustyp",
   field_typeStatusEvidence: "Statustyp - Nachweis",
   field_uriTemplate: "URI-Vorlage",
+  field_usageType: "Verwendungstyp",
   field_vocabClass: "Vokabularklasse",
   field_useNextSequence: "Verwenden Sie den nächsten verfügbaren Identifikator",
   field_useTargetOrganism: "Verwenden Sie den Zielorganismus",
@@ -701,7 +706,12 @@ export const DINAUI_MESSAGES_GERMAN: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
   formTemplatePrivate_tooltip: "Formularvorlage ist nur für Sie sichtbar.",
   formTemplatePublic_tooltip:
     "Formularvorlage ist für alle Mitglieder der Gruppe {group} sichtbar.",
-  formTemplateSelection: "Benutzerdefinierte Vorlage",
+  formTemplateButtonLabel: "Formularvorlage:",
+  formTemplateMoreResults:
+    "Nur die neuesten Vorlagen werden angezeigt. Suchen Sie, um weitere zu finden.",
+  formTemplateNone: "Keine (alle Felder)",
+  formTemplateNoneOption: "Keine Vorlage (alle Felder)",
+  formTemplateSearch: "Formularvorlagen suchen",
   formTemplates: "Formularvorlage",
   fromDinaUserGuide: "Aus dem DINA Benutzerhandbuch",
   fromParent: "(von {parentLink})",
@@ -774,6 +784,7 @@ export const DINAUI_MESSAGES_GERMAN: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
     "Ungültiger Längengrad: {longtitude}, \n der gültige Längengradbereich liegt zwischen -90 und 90 für Grad und 0 bis 60 für Minute und Sekunde",
   makeFiledAs: "als 'abgelegt als' markieren",
   makePrimary: "Als primär festlegen",
+  manageFormTemplates: "Formularvorlagen verwalten",
   managedAttributeEditTitle: "Zusatzfeld bearbeiten",
   managedAttributeTemplateOrderInfo:
     "Dieses Zusatzfeld Layout wird in der Formularvorlage gespeichert",
@@ -917,7 +928,24 @@ export const DINAUI_MESSAGES_GERMAN: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
   notPubliclyReleasable: "Nicht öffentlich zugänglich",
   publiclyReleasable: "Öffentlich zugänglich",
   notPubliclyReleasableWithReason: "Nicht öffentlich freigebbar: {reason}",
-  numberOfAttachments: "{totalAttachments} Anhänge",
+  numberOfAttachments:
+    "{totalAttachments, plural, one {# Anhang} other {# Anhänge}}",
+  exportSelectedAttachmentsButtonText: "Auswahl exportieren ({count})",
+  molecularAnalysisExportSelectedBanner:
+    "Die ausgewählten Anhänge ({count}) sind unten markiert. Alles andere ist nicht markiert.",
+  selectAllAttachments: "Alle Anhänge auswählen",
+  selectAttachment: "{filename} auswählen",
+  totalAttachmentsAvailable: "von {available} verfügbar",
+  molecularAnalysisExportNoRuns:
+    "Für diese Materialproben wurde kein molekularer Analyselauf gefunden, daher gibt es nichts zu exportieren.",
+  molecularAnalysisExportSelectedCount: "{selected} von {total} ausgewählt",
+  molecularAnalysisExportRunAttachments: "Anhänge des Laufs",
+  molecularAnalysisExportKind_run: "Lauf",
+  molecularAnalysisExportKind_runItem: "Lauf-Element",
+  molecularAnalysisExportKind_control: "Kontrolle",
+  molecularAnalysisExportShowFiles: "Dateien ein- oder ausblenden",
+  molecularAnalysisExportSelectAllFiles:
+    "Alle Dateien in dieser Zeile auswählen",
   objectListTitle: "Gespeicherte Medienobjekte",
   objectStoreDataUnavailable:
     "Die Anhänge können derzeit nicht geladen werden. Bitte versuchen Sie es später erneut.",
@@ -1274,10 +1302,15 @@ export const DINAUI_MESSAGES_GERMAN: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
   title_collectingEvent: "Sammlungsevent",
   title_collection: "Sammlung",
   title_dcCreator: "Digitalisiert von",
+  "title_generic-molecular-analysis-item": "Element der molekularen Analyse",
+  "title_generic-molecular-analysis": "Molekulare Analyse",
   title_organism: "Organismus",
   title_person: "Person",
   title_preparationMethod: "Preparationsmethode",
   title_preparationType: "Preparationstyp",
+  "title_quality-control": "Qualitätskontrolle",
+  title_result: "Ergebnis der molekularen Analyse",
+  title_run: "Lauf der molekularen Analyse",
   "title_run-summary": "Molekularanalyse",
   title_storageUnit: "Lagereinheit",
   title_storageUnitType: "Typ der Lagereinheit",

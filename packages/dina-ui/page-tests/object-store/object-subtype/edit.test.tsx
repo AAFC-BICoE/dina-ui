@@ -77,9 +77,7 @@ describe("Object subtype edit page", () => {
           data: {
             attributes: {
               acSubtype: "libre office word",
-              dcType: "TEXT",
-              multilingualTitle: null,
-              multilingualDescription: null
+              dcType: "TEXT"
             },
             id: "00000000-0000-0000-0000-000000000000",
             type: "object-subtype"
@@ -210,5 +208,7 @@ const TEST_OBJECT_SUBTYPE: ObjectSubtype = {
   dcType: "Text",
   id: "1",
   type: "object-subtype",
-  uuid: "323423-23423-234"
+  uuid: "323423-23423-234",
+  multilingualTitle: null,
+  multilingualDescription: null
 };

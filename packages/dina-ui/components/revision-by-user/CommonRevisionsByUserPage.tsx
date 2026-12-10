@@ -1,6 +1,6 @@
 import { DinaForm, DinaFormOnSubmit, SubmitButton, TextField } from "common-ui";
 import { useRouter } from "next/router";
-import { DinaMessage, useDinaIntl } from "../../intl/dina-ui-intl";
+import { DinaMessage } from "../../intl/dina-ui-intl";
 import { RevisionsPageLayout } from "../revisions/RevisionsPageLayout";
 import { RevisionRowConfigsByType } from "../revisions/revision-row-config";
 import PageLayout from "../../components/page/PageLayout";
@@ -15,15 +15,11 @@ export default function RevisionsByUserPage({
   revisionRowConfigsByType
 }: RevisionsByUserPageProps) {
   const { query } = useRouter();
-  const { formatMessage } = useDinaIntl();
-
   const author = query.author?.toString();
-
-  const pageTitle = formatMessage("revisionsByUserPageTitle");
 
   return (
     <>
-      <PageLayout titleId={pageTitle}>
+      <PageLayout titleId="revisionsByUserPageTitle">
         <AuthorFilterForm />
         {
           // Only show the revisions table if the author is set:

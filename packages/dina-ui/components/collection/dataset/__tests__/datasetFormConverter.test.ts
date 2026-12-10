@@ -206,8 +206,9 @@ describe("datasetFormConverter", () => {
       convertDatasetToFormData({ id: "1", type: "dataset" })
     );
 
-    expect(input.multilingualTitle).toEqual({ titles: [] });
-    expect(input.multilingualDescription).toEqual({ descriptions: [] });
+    // Multilingual fields the dataset doesn't have are left out of the save.
+    expect(input.multilingualTitle).toBeUndefined();
+    expect(input.multilingualDescription).toBeUndefined();
     expect(input.agentRoles).toEqual([]);
     expect(input.project).toBeUndefined();
   });

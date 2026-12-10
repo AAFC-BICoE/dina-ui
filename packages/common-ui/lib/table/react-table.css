@@ -48,16 +48,12 @@
   word-break: keep-all;
 }
 
-.column-header {
-  max-height: 50px;
-}
-
 .column-header > span > div {
   overflow: hidden;
   text-overflow: ellipsis;
   display: -webkit-box;
-  line-clamp: 2;
-  -webkit-line-clamp: 2;
+  line-clamp: 4;
+  -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
   transition: width 2s ease;
 }

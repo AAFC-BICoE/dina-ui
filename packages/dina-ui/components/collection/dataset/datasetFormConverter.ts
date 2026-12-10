@@ -1,18 +1,16 @@
 import type { JsonTree } from "@react-awesome-query-builder/ui";
 import { InputResource } from "kitsu";
-import _ from "lodash";
 import { AgentRole, Dataset } from "../../../types/collection-api";
 import { License } from "../../../types/objectstore-api";
+import {
+  MultilingualFormValues,
+  multilingualFieldsForForm,
+  multilingualFieldsForSave
+} from "../../../utils/multilingualFieldsUtils";
 
 /** The Dataset shape the form works with: multilingual fields as flat dictionaries. */
 export interface DatasetFormValues
-  extends Omit<
-    InputResource<Dataset>,
-    "multilingualTitle" | "multilingualDescription" | "query"
-  > {
-  multilingualTitle?: Record<string, string | undefined>;
-  multilingualDescription?: Record<string, string | undefined>;
-
+  extends Omit<MultilingualFormValues<InputResource<Dataset>>, "query"> {
   /** The curated query tree, serialized as JSON when saved. */
   query?: JsonTree;
 
@@ -85,22 +83,9 @@ export function convertDatasetToFormData(
   }
 
   return {
-    ...dataset,
+    ...multilingualFieldsForForm(dataset),
     // The API stores the query as a JSON string; the form edits the tree.
     query: parseDatasetQuery(dataset.query),
-    // Convert the multilingual fields to the editable Dictionary format:
-    multilingualTitle: _.fromPairs<string | undefined>(
-      dataset.multilingualTitle?.titles?.map(({ title, lang }) => [
-        lang ?? "",
-        title ?? ""
-      ])
-    ),
-    multilingualDescription: _.fromPairs<string | undefined>(
-      dataset.multilingualDescription?.descriptions?.map(({ desc, lang }) => [
-        lang ?? "",
-        desc ?? ""
-      ])
-    ),
     agentRoles: agentRolesToFormData(dataset.agentRoles),
     project: dataset.project
       ? {
@@ -127,22 +112,10 @@ export function convertFormDataToDataset(
       : undefined;
 
   return {
-    ...rest,
+    ...multilingualFieldsForSave(rest),
     // The API expects the query as a JSON string.
     query: query ? JSON.stringify(query) : undefined,
     usageRights,
-    // Convert the editable Dictionary format back to the stored format:
-    multilingualTitle: {
-      titles: _.toPairs(values.multilingualTitle).map(([lang, title]) => ({
-        lang,
-        title
-      }))
-    },
-    multilingualDescription: {
-      descriptions: _.toPairs(values.multilingualDescription).map(
-        ([lang, desc]) => ({ lang, desc })
-      )
-    },
     agentRoles: formDataToAgentRoles(values.agentRoles),
     project: values.project
       ? {

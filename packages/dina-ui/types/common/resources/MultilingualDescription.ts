@@ -1,8 +1,6 @@
-export interface MultilingualDescription {
-  descriptions?: MultilingualDescriptionPair[] | null;
-}
+import { MultilingualList } from "./MultilingualField";
 
-export interface MultilingualDescriptionPair {
-  lang?: string | null;
-  desc?: string | null;
-}
+export type MultilingualDescription = MultilingualList<
+  "descriptions",
+  "desc"
+> | null;

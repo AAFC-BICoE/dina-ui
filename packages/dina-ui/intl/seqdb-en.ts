@@ -48,6 +48,7 @@ export const SEQDB_MESSAGES_ENGLISH = {
   field_inputAmount: "Input Amount",
   field_inputNg: "Input (Ng)",
   field_lotNumber: "Lot Number",
+  field_molecularAnalysisRunItemName: "Run Item Name",
   field_name: "Name",
   field_negtiveControl: "Neg Control",
   field_notes: "Notes",
@@ -193,14 +194,20 @@ export const SEQDB_MESSAGES_ENGLISH = {
   workflowStepTab: "Step {number}: {name}",
   workflowViewTitle: "NGS Workflow",
   sequencingFacility: "Sequencing Facility",
-  molecularAnalysisRunListTitle: "Molecular Analysis Runs",
   field_molecularAnalysisRunName: "Molecular Analysis Run Name",
   molecularAnalysisRunItems: "Molecular Analysis Run Items",
+  molecularAnalysisWorkflowsTab: "Workflows",
   molecularAnalysisWorkflowTitle: "Molecular Analysis Workflow",
   molecularAnalysisName: "Molecular Analysis Name",
   molecularAnalysis: "Molecular Analysis",
   metagenomicsWorkflowTitle: "Metagenomics Workflow",
   metagenomicsWorkflowName: "Metagenomics Workflow Name",
   metagenomicsBatch: "Metagenomics Batch",
-  resultsStep: "Results"
+  resultsStep: "Results",
+  "molecularAnalysisRunItemUsageType_generic-molecular-analysis-item":
+    "Molecular Analysis Item",
+  "molecularAnalysisRunItemUsageType_metagenomics-batch-item":
+    "Metagenomics Batch Item",
+  "molecularAnalysisRunItemUsageType_quality-control": "Quality Control",
+  "molecularAnalysisRunItemUsageType_seq-reaction": "Sequencing Reaction"
 };

@@ -251,6 +251,12 @@ export interface QueryPageProps<TData extends KitsuResource> {
    */
   dataExportProps?: { dataExportPath: string; entityLink: string };
 
+  /** Adds an "Export Selected Objects" action (object store list only), needs dataExportProps. */
+  enableObjectExport?: boolean;
+
+  /** Adds a molecular analysis export action (selected rows only) that goes straight to this page. */
+  molecularExportPath?: string;
+
   /** Query path if user selected only 1 item */
   singleEditPath?: string;
 
@@ -343,6 +349,19 @@ export interface QueryPageProps<TData extends KitsuResource> {
   customViewFilterGroups?: boolean;
 
   /**
+   * Use when the documents of the index do not have a group of their own. The group filter is then
+   * applied on the included resource of this type. Example: `molecular-analysis-run`
+   */
+  groupRelationshipType?: string;
+
+  /**
+   * Types of included resources pointing to the documents of the index. Since they are not part of
+   * the document relationships, the results expose them using their type:
+   * `included.<type>.attributes`
+   */
+  reverseRelationshipTypes?: string[];
+
+  /**
    * Custom elastic search query to use.
    */
   customViewElasticSearchQuery?: any;
@@ -415,6 +434,8 @@ export function QueryPage<TData extends KitsuResource>({
   bulkSplitPath,
   singleEditPath,
   dataExportProps,
+  molecularExportPath,
+  enableObjectExport,
   reactTableProps,
   defaultSort,
   defaultPageSize,
@@ -425,6 +446,8 @@ export function QueryPage<TData extends KitsuResource>({
   viewMode,
   customViewQuery,
   customViewFilterGroups = true,
+  groupRelationshipType,
+  reverseRelationshipTypes,
   customViewElasticSearchQuery,
   customViewFields,
   rowStyling,
@@ -671,7 +694,7 @@ export function QueryPage<TData extends KitsuResource>({
 
     // Custom queries should not be adding the group.
     if (!viewMode && customViewFilterGroups) {
-      queryDSL = applyGroupFilters(queryDSL, groups);
+      queryDSL = applyGroupFilters(queryDSL, groups, groupRelationshipType);
     }
 
     queryDSL = applyPagination(queryDSL, pageSize, pageOffset);
@@ -697,7 +720,10 @@ export function QueryPage<TData extends KitsuResource>({
       elasticSearchRequest(queryDSL)
         .then((result) => {
           if (!isLatestSearch()) return;
-          const processedResult = processResults(result);
+          const processedResult = processResults(
+            result,
+            reverseRelationshipTypes
+          );
           const correctInvalidPageOffset = (recordCount: number) => {
             if (pageSize === 0 || pageOffset < recordCount) {
               return false;
@@ -1334,6 +1360,7 @@ export function QueryPage<TData extends KitsuResource>({
             onReset={onReset}
             setGroups={setGroups}
             groups={groups}
+            groupRelationshipType={groupRelationshipType}
             uniqueName={uniqueName}
             validationErrors={validationErrors}
             triggerSearch={isActionTriggeredQuery}
@@ -1402,6 +1429,34 @@ export function QueryPage<TData extends KitsuResource>({
                             dataExportProps
                               ? {
                                   pathname: dataExportProps.dataExportPath,
+                                  entityLink: dataExportProps.entityLink,
+                                  totalRecords,
+                                  query: elasticSearchQuery,
+                                  uniqueName,
+                                  columns,
+                                  dynamicFieldMapping,
+                                  indexName
+                                }
+                              : undefined
+                          }
+                          objectExport={
+                            dataExportProps && enableObjectExport
+                              ? {
+                                  pathname: dataExportProps.dataExportPath,
+                                  entityLink: dataExportProps.entityLink,
+                                  totalRecords,
+                                  query: elasticSearchQuery,
+                                  uniqueName,
+                                  columns,
+                                  dynamicFieldMapping,
+                                  indexName
+                                }
+                              : undefined
+                          }
+                          molecularExport={
+                            dataExportProps && molecularExportPath
+                              ? {
+                                  pathname: molecularExportPath,
                                   entityLink: dataExportProps.entityLink,
                                   totalRecords,
                                   query: elasticSearchQuery,

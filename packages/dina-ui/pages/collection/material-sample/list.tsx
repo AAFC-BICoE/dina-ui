@@ -32,7 +32,10 @@ import {
 import { useState, CSSProperties } from "react";
 import { Footer, GroupSelectField, Head, Nav } from "../../../components";
 import { DinaMessage, useDinaIntl } from "../../../intl/dina-ui-intl";
-import { MaterialSample } from "../../../types/collection-api";
+import {
+  MaterialSample,
+  MATERIAL_SAMPLE_CASCADE_DELETE
+} from "../../../types/collection-api";
 import { MdOutlineLibraryAdd } from "react-icons/md";
 import { FaTag } from "react-icons/fa6";
 import { GenerateLabelBulkModal } from "../../../components/collection/material-sample/GenerateLabelBulkModal";
@@ -184,6 +187,7 @@ export function SampleListLayout({
                   type="material-sample"
                   id={sample.id}
                   options={{ apiBaseUrl: "/collection-api" }}
+                  cascadeDelete={MATERIAL_SAMPLE_CASCADE_DELETE}
                   onDeleted={() => setQueryKey(String(Math.random()))}
                 />
               </div>
@@ -228,7 +232,8 @@ export function SampleListLayout({
         showBulkActions
           ? {
               typeName: "material-sample",
-              apiBaseUrl: "/collection-api"
+              apiBaseUrl: "/collection-api",
+              cascadeDelete: MATERIAL_SAMPLE_CASCADE_DELETE
             }
           : undefined
       }
@@ -680,8 +685,7 @@ export default function MaterialSampleListPage() {
           bulkDeleteButtonProps={{
             typeName: "material-sample",
             apiBaseUrl: "/collection-api",
-            beforeDelete: handleBeforeMaterialSampleDelete,
-            afterDelete: handleAfterMaterialSampleDelete
+            cascadeDelete: MATERIAL_SAMPLE_CASCADE_DELETE
           }}
           bulkEditPath="/collection/material-sample/bulk-edit"
           dataExportProps={{
@@ -700,6 +704,7 @@ export default function MaterialSampleListPage() {
                 openModal(<GenerateLabelBulkModal resourceIds={resourceIds} />)
             }
           ]}
+          molecularExportPath="/export/molecular-analysis-export/export"
           bulkSplitPath="/collection/material-sample/bulk-split"
           tabs={MATERIAL_SAMPLE_TABS}
           defaultTab="list"

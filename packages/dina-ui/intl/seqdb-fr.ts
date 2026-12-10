@@ -4,6 +4,8 @@ import { SEQDB_MESSAGES_ENGLISH } from "./seqdb-en";
  * French translation of SeqDB English messages
  */
 export const SEQDB_MESSAGES_FRENCH: Partial<typeof SEQDB_MESSAGES_ENGLISH> = {
+  molecularAnalysis: "Analyse moléculaire",
+  molecularAnalysisWorkflowsTab: "Flux de travail",
   addLibraryPoolTitle: "Ajouter une banque dans une bibliothèque",
   addLibraryPrepBatchTitle: "Ajouter un lot préparé dans une bibliothèque",
   addPcrBatchTitle: "Ajouter le lot PCR",
@@ -44,6 +46,8 @@ export const SEQDB_MESSAGES_FRENCH: Partial<typeof SEQDB_MESSAGES_ENGLISH> = {
   "field_group.groupName": "Nom du groupe",
   field_inputAmount: "Montant de l’entrée",
   field_inputNg: "Entrée (Ng)",
+  field_molecularAnalysisRunItemName: "Nom de l'élément d'exécution",
+  field_molecularAnalysisRunName: "Nom de l'exécution de l'analyse moléculaire",
   field_name: "Nom",
   field_negtiveControl: "Contrôle négatif",
   field_notes: "Remarques",
@@ -175,5 +179,12 @@ export const SEQDB_MESSAGES_FRENCH: Partial<typeof SEQDB_MESSAGES_ENGLISH> = {
   workflowDetails: "Détails du flux de travail",
   workflowDetailsTab: "Détails",
   workflowStepTab: "Étape {number} : {name}",
-  workflowViewTitle: "Flux de SNG"
+  workflowViewTitle: "Flux de SNG",
+  "molecularAnalysisRunItemUsageType_generic-molecular-analysis-item":
+    "Élément d'analyse moléculaire",
+  "molecularAnalysisRunItemUsageType_metagenomics-batch-item":
+    "Élément de lot métagénomique",
+  "molecularAnalysisRunItemUsageType_quality-control": "Contrôle de qualité",
+  "molecularAnalysisRunItemUsageType_seq-reaction": "Réaction de séquençage",
+  resultsStep: "Résultats"
 };

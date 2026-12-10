@@ -210,10 +210,10 @@ export const DINAUI_MESSAGES_FRENCH: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
   createNewLabel: "Créer nouveau",
   createNewMaterialSamples: "Créer de nouveaux échantillons de matériel",
   createNewView: "Créer une nouvelle vue",
-  createSampleWithFormTemplate:
-    "Créer un échantillon de matériel à l'aide d'un modèle de formulaire",
+  createSampleWithFormTemplate: "Créer un échantillon de matériel",
   createSavedSearch: "Créer une recherche enregistrée",
   createSplitWorkflow: "Créer un fractionnement",
+  field_analysisType: "Type d'analyse",
   field_isBaseForSplitByType: "Noms du fractionnement à partir de",
   splitNamesFromParent: "Parent d’un autre type",
   splitNamesFromThisSample: "Cet échantillon de matériel",
@@ -512,6 +512,7 @@ export const DINAUI_MESSAGES_FRENCH: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
   field_materialSample_identifierType_materialSampleId_label:
     "No ID d’échantillon de matériel",
   field_materialToBeReturned: "À retourner",
+  field_molecularAnalysisName: "Nom de l'analyse moléculaire",
   field_multilingualTitle: "Titre multilingue",
   field_name: "Nom",
   field_notPubliclyReleasableReason:
@@ -561,6 +562,9 @@ export const DINAUI_MESSAGES_FRENCH: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
   field_publiclyReleasable: "Accessible au public",
   field_publiclyReleasable_tooltip:
     "Indique si l’objet peut être diffusé publiquement sur une page Web ou sur des portails de données ouvertes.",
+  field_qcType: "Type de contrôle de qualité",
+  field_qualityControlName: "Nom du contrôle de qualité",
+  field_qualityControlType: "Type de contrôle de qualité",
   field_remarks: "Remarques",
   field_restrictToCreatedBy: "Privé",
   field_restrictions: "Restrictions",
@@ -585,6 +589,7 @@ export const DINAUI_MESSAGES_FRENCH: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
   field_typeStatus: "Type de statut",
   field_typeStatusEvidence: "Type de statut - Preuve",
   field_unit: "Unité",
+  field_usageType: "Type d'utilisation",
   field_vocabClass: "Classe de vocabulaire",
   field_useNextSequence: "Utiliser le prochain identifiant disponible",
   field_username: "Nom d’utilisateur",
@@ -634,7 +639,12 @@ export const DINAUI_MESSAGES_FRENCH: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
     "Vous êtes la seule personne à pouvoir visualiser ce modèle de formulaire.",
   formTemplatePublic_tooltip:
     "Tous les membres du groupe {group} peuvent visualiser ce modèle de formulaire.",
-  formTemplateSelection: "Vue du formulaire personnalisé",
+  formTemplateButtonLabel: "Modèle de formulaire :",
+  formTemplateMoreResults:
+    "Seuls les modèles les plus récents sont affichés. Faites une recherche pour trouver les autres.",
+  formTemplateNone: "Aucun (tous les champs)",
+  formTemplateNoneOption: "Aucun modèle (tous les champs)",
+  formTemplateSearch: "Rechercher un modèle de formulaire",
   formTemplates: "Modèles de formulaires",
   fromDinaUserGuide: "Extrait du Guide de l'utilisateur de DINA.",
   fromParent: "(de {parentLink})",
@@ -716,6 +726,7 @@ export const DINAUI_MESSAGES_FRENCH: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
     "Longitude invalide : {longtitude}, \nLa longitude valide est comprise entre -180 et 180 pour les degrés, et entre 0 et 60 pour les minutes et les secondes",
   makeFiledAs: "Indiquer comme Classé en tant que",
   makePrimary: "Définir comme principale",
+  manageFormTemplates: "Gérer les modèles de formulaire",
   managedAttributeEditTitle: "Modifier l’attribut géré",
   managedAttributeTemplateOrderInfo:
     "Cette disposition des attributs gérés sera enregistrée dans le modèle de formulaire.",
@@ -793,6 +804,7 @@ export const DINAUI_MESSAGES_FRENCH: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
   metadataUploadDetailsLabel: "Télécharger les détails",
   metersField_tooltip:
     "Utilisez les unités suivantes pour la conversion automatique : pi, po, pi po, vg, mm, cm, km",
+  molecularAnalysisExport: "Exportation d’analyse moléculaire",
   moveAllContent: "Déplacer tout le contenu",
   moveAllContent_tooltip:
     "Transférez tous les articles de rangement pour enfants et les échantillons de matériel dans le nouvel espace de rangement",
@@ -980,6 +992,24 @@ export const DINAUI_MESSAGES_FRENCH: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
   searchResults: "Résultats de la recherche ({resultSize})",
   searchStorage: "Recherche dans le stockage",
   selectAll: "Sélectionner Tout",
+  numberOfAttachments:
+    "{totalAttachments, plural, one {# pièce jointe} other {# pièces jointes}}",
+  exportSelectedAttachmentsButtonText: "Exporter la sélection ({count})",
+  molecularAnalysisExportSelectedBanner:
+    "Les pièces jointes sélectionnées ({count}) sont cochées ci-dessous. Tout le reste est décoché.",
+  selectAllAttachments: "Sélectionner toutes les pièces jointes",
+  selectAttachment: "Sélectionner {filename}",
+  totalAttachmentsAvailable: "sur {available} disponibles",
+  molecularAnalysisExportNoRuns:
+    "Aucune analyse moléculaire n’a été trouvée pour ces échantillons de matériel, il n’y a donc rien à exporter.",
+  molecularAnalysisExportSelectedCount: "{selected} sur {total} sélectionnées",
+  molecularAnalysisExportRunAttachments: "Pièces jointes de l’analyse",
+  molecularAnalysisExportKind_run: "Analyse",
+  molecularAnalysisExportKind_runItem: "Élément d’analyse",
+  molecularAnalysisExportKind_control: "Contrôle",
+  molecularAnalysisExportShowFiles: "Afficher ou masquer les fichiers",
+  molecularAnalysisExportSelectAllFiles:
+    "Sélectionner tous les fichiers de cette ligne",
   selectAnExtenstion: "Sélectionner une extension",
   selectCollectorGroupLabel:
     "Sélectionnez un groupe de collecteurs pour prépeupler le champ «Collecteurs»",
@@ -1108,10 +1138,15 @@ export const DINAUI_MESSAGES_FRENCH: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
   title_assemblage: "Assemblage",
   title_collectingEvent: "Activité de collecte",
   title_collection: "Collecte",
+  "title_generic-molecular-analysis-item": "Élément d'analyse moléculaire",
+  "title_generic-molecular-analysis": "Analyse moléculaire",
   title_organism: "Organisme",
   title_person: "Personne",
   title_preparationMethod: "Méthode de préparation",
   title_preparationType: "Type de préparation",
+  "title_quality-control": "Contrôle de qualité",
+  title_result: "Résultat de l'analyse moléculaire",
+  title_run: "Exécution de l'analyse moléculaire",
   title_storageUnit: "Unité de stockage",
   title_storageUnitType: "Type d'unité de stockage",
   to: "À",
