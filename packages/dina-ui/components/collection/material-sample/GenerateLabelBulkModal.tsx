@@ -12,7 +12,10 @@ import {
 import { DinaMessage } from "../../../intl/dina-ui-intl";
 import { MaterialSample } from "../../../types/collection-api";
 import { createReportRequestPayload } from "./reportRequestPayload";
-import { withOrganismEditorValues } from "./useMaterialSample";
+import {
+  MATERIAL_SAMPLE_INCLUDES,
+  withOrganismEditorValues
+} from "./useMaterialSample";
 import { useReportTemplateOptions } from "./useReportTemplateOptions";
 
 interface GenerateLabelBulkModalProps {
@@ -37,7 +40,7 @@ export function GenerateLabelBulkModal({
     loading: resourcesLoading
   } = useBulkGet<MaterialSample>({
     ids: resourceIds,
-    listPath: "collection-api/material-sample",
+    listPath: `collection-api/material-sample?include=${MATERIAL_SAMPLE_INCLUDES}`,
     disabled: resourceIds.length === 0
   });
   const [generatingReport, setGeneratingReport] = useState(false);
