@@ -1628,6 +1628,7 @@ export const DINAUI_MESSAGES_ENGLISH = {
   dataLabel: "Data",
   objectsLabel: "Objects",
   relatedRecord: "Related Record",
+  reportTemplateListTitle: "Report Templates",
   reportTemplateUpload: "Report Template Upload",
   managedBy: "Managed By",
   agentId: "Agent Link",
