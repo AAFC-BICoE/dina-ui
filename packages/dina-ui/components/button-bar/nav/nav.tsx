@@ -645,10 +645,10 @@ function NavDinaManagementDropdown({ formatMessage, collapsed }) {
           </NavDropdown.Item>
           <NavDropdown.Item
             as={Link}
-            href="/export/report-template/upload"
+            href="/export/report-template/list"
             role="menuitem"
           >
-            <DinaMessage id="reportTemplateUpload" />
+            <DinaMessage id="reportTemplateListTitle" />
           </NavDropdown.Item>
           <NavDropdown.Item as={Link} href="/admin/system-info" role="menuitem">
             <DinaMessage id="systemInfoTitle" />
