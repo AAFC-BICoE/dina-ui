@@ -31,6 +31,7 @@ import { useQueryBuilderEnterToSearch } from "../query-builder-core-components/u
 import { useQueryBuilderContext } from "../QueryBuilder";
 import { COLLECTION_MANAGED_ATTRIBUTE_ID } from "@dina-ui/components/controlled-vocabulary/controlledVocabularyItemUtils";
 import { Z_INDEX } from "../../../z-index/zIndex";
+import { includedTypeQuery } from "../query-builder-elastic-search/QueryBuilderElasticSearchExport";
 
 interface QueryBuilderManagedAttributeSearchProps {
   /**
@@ -447,6 +448,15 @@ export default function QueryRowManagedAttributeSearch({
                     COLLECTION_MANAGED_ATTRIBUTE_ID
                   )
             )
+            .when(
+              !!managedAttributeConfig?.dynamicField?.controlledVocabularyId,
+              (builder) =>
+                builder.where(
+                  "controlledVocabulary.uuid" as any,
+                  "EQ",
+                  managedAttributeConfig?.dynamicField?.controlledVocabularyId!
+                )
+            )
             .build()
         }
         model={managedAttributeConfig?.dynamicField?.apiEndpoint ?? ""}
@@ -479,7 +489,9 @@ export default function QueryRowManagedAttributeSearch({
         }}
         isMulti={false}
         placeholder={formatMessage({
-          id: "queryBuilder_managedAttribute_placeholder"
+          id: managedAttributeConfig?.dynamicField?.nestedRows
+            ? "queryBuilder_tabularResultColumn_placeholder"
+            : "queryBuilder_managedAttribute_placeholder"
         })}
         pageSize={1000}
         onDataLoaded={(data) => {
@@ -621,6 +633,14 @@ export function transformManagedAttributeToDSL({
     "." +
     managedAttributeSearchValue.selectedManagedAttribute?.key;
 
+  if (fieldInfo?.dynamicField?.nestedRows) {
+    return transformNestedRowsToDSL(
+      managedAttributeSearchValue,
+      fieldPath,
+      fieldInfo
+    );
+  }
+
   // Check if managed attribute can be found within the index map.
   const managedAttributeFieldInfo = fieldValueToIndexSettings(
     fieldPath,
@@ -643,22 +663,73 @@ export function transformManagedAttributeToDSL({
         } as ESIndexMapping)
   };
 
-  switch (managedAttributeSearchValue.selectedType) {
+  return transformByType(managedAttributeSearchValue.selectedType, commonProps);
+}
+
+function transformByType(type: string, props: TransformToDSLProps): any {
+  switch (type) {
     case "INTEGER":
     case "DECIMAL":
-      return transformNumberSearchToDSL({ ...commonProps });
+      return transformNumberSearchToDSL(props);
     case "DATE":
-      return transformDateSearchToDSL({ ...commonProps });
+      return transformDateSearchToDSL(props);
     case "PICK_LIST":
     case "STRING":
     case "BOOL":
-      return transformTextSearchToDSL({ ...commonProps });
+      return transformTextSearchToDSL(props);
   }
 
-  throw new Error(
-    "Unsupported managed attribute type: " +
-      managedAttributeSearchValue.selectedType
-  );
+  throw new Error("Unsupported managed attribute type: " + type);
+}
+
+/** Operators matching records where no row satisfies the opposite operator. */
+const NEGATED_ROW_OPERATORS: { [operator: string]: string } = {
+  notEquals: "equals",
+  notIn: "in",
+  empty: "notEmpty"
+};
+
+/**
+ * Search a key of rows mapped as nested inside of the included section. The query of the key is
+ * built without the relationship, then wrapped by both nested levels.
+ */
+function transformNestedRowsToDSL(
+  { selectedType, selectedOperator, searchValue }: ManagedAttributeSearchStates,
+  fieldPath: string,
+  fieldInfo: ESIndexMapping
+): any {
+  const negatedOperator = NEGATED_ROW_OPERATORS[selectedOperator];
+
+  const rowQuery = transformByType(selectedType, {
+    fieldPath,
+    operation: negatedOperator ?? selectedOperator,
+    queryType: "",
+    value: searchValue,
+    fieldInfo: {
+      ...fieldInfo,
+      parentType: undefined,
+      distinctTerm: false,
+      // Only text columns are indexed with a keyword sub-field.
+      keywordMultiFieldSupport:
+        selectedType === "STRING" || selectedType === "PICK_LIST"
+    }
+  });
+
+  const query = {
+    nested: {
+      path: "included",
+      query: {
+        bool: {
+          must: [
+            { nested: { path: fieldInfo.path, query: rowQuery } },
+            includedTypeQuery(fieldInfo.parentType!)
+          ]
+        }
+      }
+    }
+  };
+
+  return negatedOperator ? { bool: { must_not: query } } : query;
 }
 
 export function validateManagedAttribute(

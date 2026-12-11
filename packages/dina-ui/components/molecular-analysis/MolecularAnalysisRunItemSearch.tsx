@@ -4,9 +4,15 @@ import Link from "next/link";
 import { createContext, useContext } from "react";
 import useVocabularyOptions from "../collection/useVocabularyOptions";
 import { VocabularyOption } from "../collection/VocabularySelectField";
-import { SEQDB_MOLECULAR_ANALYSIS_TYPE_ID } from "../controlled-vocabulary/controlledVocabularyItemUtils";
+import {
+  SEQDB_MOLECULAR_ANALYSIS_TYPE_ID,
+  SEQDB_TABULAR_RESULT_VOCABULARY_ID
+} from "../controlled-vocabulary/controlledVocabularyItemUtils";
 import { GroupLabel } from "../group-select/GroupFieldView";
-import { TableColumn } from "../../../common-ui/lib/list-page/types";
+import {
+  DynamicFieldsMappingConfig,
+  TableColumn
+} from "../../../common-ui/lib/list-page/types";
 import { DinaMessage, useDinaIntl } from "../../intl/dina-ui-intl";
 
 const RUN_TYPE = "molecular-analysis-run";
@@ -19,6 +25,23 @@ const REVERSE_RELATIONSHIP_TYPES = [
   QUALITY_CONTROL_TYPE,
   "generic-molecular-analysis-item"
 ];
+
+/** The columns of the tabular results are the items of a controlled vocabulary. */
+const DYNAMIC_FIELD_MAPPING: DynamicFieldsMappingConfig = {
+  fields: [],
+  relationshipFields: [
+    {
+      type: "managedAttribute",
+      label: "tabularResults",
+      path: "included.attributes.tabularResults.records",
+      referencedBy: "result",
+      referencedType: "molecular-analysis-result",
+      apiEndpoint: "seqdb-api/controlled-vocabulary-item",
+      controlledVocabularyId: SEQDB_TABULAR_RESULT_VOCABULARY_ID,
+      nestedRows: true
+    }
+  ]
+};
 
 interface VocabularyContextValue {
   analysisTypes: VocabularyOption[];
@@ -209,6 +232,7 @@ export function MolecularAnalysisRunItemSearch() {
         indexName="dina_molecular_analysis_run_item_index"
         uniqueName="molecular-analysis-run-item-list"
         columns={MOLECULAR_ANALYSIS_RUN_ITEM_COLUMNS}
+        dynamicFieldMapping={DYNAMIC_FIELD_MAPPING}
         groupRelationshipType={RUN_TYPE}
         reverseRelationshipTypes={REVERSE_RELATIONSHIP_TYPES}
         defaultSort={[{ id: "createdOn", desc: true }]}
