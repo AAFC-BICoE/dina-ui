@@ -61,26 +61,28 @@ import { GenericMolecularAnalysis } from "packages/dina-ui/types/seqdb-api/resou
 import { Association } from "../../../types/collection-api/resources/Association";
 import { MolecularAnalysisRunItem } from "@dina-ui/types/seqdb-api/resources/molecular-analysis/MolecularAnalysisRunItem";
 
+export const MATERIAL_SAMPLE_INCLUDES = [
+  "attachment",
+  "collection",
+  "collectingEvent",
+  "preparationProtocol",
+  "preparationType",
+  "preparationMethod",
+  "preparedBy",
+  "organism",
+  "parentMaterialSample",
+  "projects",
+  "assemblages",
+  "storageUnitUsage"
+].join(",");
+
 export function useMaterialSampleQuery(id?: string | null) {
   const { bulkGet, apiClient } = useApiClient();
 
   const materialSampleQuery = useQuery<MaterialSample>(
     {
       path: `collection-api/material-sample/${id}`,
-      include: [
-        "attachment",
-        "collection",
-        "collectingEvent",
-        "preparationProtocol",
-        "preparationType",
-        "preparationMethod",
-        "preparedBy",
-        "organism",
-        "parentMaterialSample",
-        "projects",
-        "assemblages",
-        "storageUnitUsage"
-      ].join(","),
+      include: MATERIAL_SAMPLE_INCLUDES,
       optfields: {
         "material-sample": ["hierarchy", "materialSampleChildren"].join(",")
       },

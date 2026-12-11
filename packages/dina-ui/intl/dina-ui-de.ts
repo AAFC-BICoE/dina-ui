@@ -717,6 +717,7 @@ export const DINAUI_MESSAGES_GERMAN: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
   fromParent: "(von {parentLink})",
   generateBatch: "Batch generieren",
   generateLabel: "Ettikett generieren",
+  generateLabelsForSelected: "Etiketten für Auswahl generieren",
   generateSeries: "Serie generieren",
   generateURLButtonText: "URL erzeugen",
   generatingReport: "Bericht wird erstellt …",

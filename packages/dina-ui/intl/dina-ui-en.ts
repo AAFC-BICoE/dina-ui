@@ -838,9 +838,16 @@ export const DINAUI_MESSAGES_ENGLISH = {
   fromParent: "(from {parentLink})",
   generateBatch: "Generate Batch",
   generateLabel: "Generate Label",
+  generateLabelError:
+    "Unable to generate labels. Please try again or contact support.",
+  generateLabelsForSelected: "Generate Labels for Selected",
   generateSeries: "Generate Series",
   generatingReport: "Generating Report...",
   geoReferenceAssertion: "Georeference Assertion",
+  noReportTemplatesAvailable:
+    "No report templates are available for your groups.",
+  selectedSamplesForLabelError:
+    "Unable to load all selected material samples. No labels were generated.",
   assertionNumber: "Assertion {number}",
   georeferencingStatus: "Georeferencing Status",
   georeferenced: "Georeferenced",

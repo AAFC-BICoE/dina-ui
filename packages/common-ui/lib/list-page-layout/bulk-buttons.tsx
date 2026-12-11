@@ -158,6 +158,13 @@ export interface BulkActionsDropdownProps<TData extends KitsuResource> {
   objectExport?: DataExportButtonProps<TData>;
   molecularExport?: DataExportButtonProps<TData>;
   del?: BulkDeleteButtonProps;
+  selectedActions?: BulkSelectedAction[];
+}
+
+/** Custom menu item that is enabled only when records are selected. */
+export interface BulkSelectedAction {
+  label: ReactNode;
+  onClick: (selectedIds: string[]) => void;
 }
 
 /** Single menu holding the bulk edit/split/export/delete buttons. */
@@ -166,6 +173,7 @@ export function BulkActionsDropdown<TData extends KitsuResource>({
   edit,
   split,
   dataExport,
+  selectedActions,
   objectExport,
   molecularExport,
   del
@@ -253,6 +261,18 @@ export function BulkActionsDropdown<TData extends KitsuResource>({
             {dataExport && (
               <DataExportButton {...dataExport} className={itemClass} />
             )}
+            {selectedActions?.map((action, index) => (
+              <button
+                key={index}
+                type="button"
+                className={itemClass}
+                disabled={!count}
+                aria-disabled={!count}
+                onClick={() => action.onClick(ids)}
+              >
+                {action.label}
+              </button>
+            ))}
             {objectExport && (
               <ObjectExportButton {...objectExport} className={itemClass} />
             )}

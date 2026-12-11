@@ -12,6 +12,7 @@ import {
   QueryPage,
   SimpleSearchFilterBuilder,
   stringArrayCell,
+  useModal,
   ListViewTab,
   TaxonomyTreeTab,
   QueryPageTabConfig,
@@ -35,6 +36,8 @@ import {
   MATERIAL_SAMPLE_CASCADE_DELETE
 } from "../../../types/collection-api";
 import { MdOutlineLibraryAdd } from "react-icons/md";
+import { FaTag } from "react-icons/fa6";
+import { GenerateLabelBulkModal } from "../../../components/collection/material-sample/GenerateLabelBulkModal";
 export const MATERIAL_SAMPLE_NON_EXPORTABLE_COLUMNS: string[] = [
   "selectColumn",
   "assemblages.",
@@ -484,6 +487,7 @@ export const dynamicFieldMappingForMaterialSample: DynamicFieldsMappingConfig =
 
 export default function MaterialSampleListPage() {
   const { formatMessage } = useDinaIntl();
+  const { openModal } = useModal();
 
   // Columns for the elastic search list page.
   const columns: TableColumn<any>[] = [
@@ -655,6 +659,18 @@ export default function MaterialSampleListPage() {
             dataExportPath: "/export/data-export/export",
             entityLink: "/collection/material-sample"
           }}
+          selectedActions={[
+            {
+              label: (
+                <>
+                  <FaTag className="me-2" />
+                  <DinaMessage id="generateLabelsForSelected" />
+                </>
+              ),
+              onClick: (resourceIds) =>
+                openModal(<GenerateLabelBulkModal resourceIds={resourceIds} />)
+            }
+          ]}
           molecularExportPath="/export/molecular-analysis-export/export"
           bulkSplitPath="/collection/material-sample/bulk-split"
           tabs={MATERIAL_SAMPLE_TABS}

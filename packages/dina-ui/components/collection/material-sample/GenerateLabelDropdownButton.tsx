@@ -2,23 +2,14 @@ import { DinaMessage } from "../../../intl/dina-ui-intl";
 import Dropdown from "react-bootstrap/Dropdown";
 import Button from "react-bootstrap/Button";
 import React, { useState } from "react";
-import { ReportTemplate } from "../../../types/dina-export-api";
 import Select from "react-select";
-import {
-  SimpleSearchFilterBuilder,
-  useAccount,
-  useQuery,
-  downloadBlobFile,
-  useApiClient,
-  Z_INDEX
-} from "common-ui";
+import { downloadBlobFile, useApiClient, Z_INDEX } from "common-ui";
 import { FaTag } from "react-icons/fa6";
-
-interface ReportTemplateOption {
-  label: string;
-  value: string;
-  includesBarcode?: boolean;
-}
+import { createReportRequestPayload } from "./reportRequestPayload";
+import {
+  ReportTemplateOption,
+  useReportTemplateOptions
+} from "./useReportTemplateOptions";
 
 export type CustomMenuProps = {
   children?: React.ReactNode;
@@ -34,40 +25,14 @@ interface GenerateLabelDropdownButtonProps {
 export function GenerateLabelDropdownButton({
   resource
 }: GenerateLabelDropdownButtonProps) {
-  const [reportTemplate, setReportTemplate] = useState<
-    ReportTemplateOption | undefined
-  >();
-  const [reportTemplateOptions, setReportTemplateOptions] = useState<
-    ReportTemplateOption[]
-  >([]);
   const [generatingReport, setGeneratingReport] = useState<boolean>(false);
-  const { groupNames } = useAccount();
+  const {
+    groupNames,
+    reportTemplate,
+    setReportTemplate,
+    reportTemplateOptions
+  } = useReportTemplateOptions();
   const { apiClient } = useApiClient();
-  useQuery<ReportTemplate[]>(
-    {
-      path: "dina-export-api/report-template",
-      filter: SimpleSearchFilterBuilder.create<ReportTemplate>()
-        .whereIn("group", groupNames)
-        .build()
-    },
-    {
-      onSuccess: async ({ data }) => {
-        const generatedOptions: ReportTemplateOption[] = data.map(
-          (template) => ({
-            label: template?.name ?? "",
-            value: template?.id ?? "",
-            includesBarcode: template.includesBarcode
-          })
-        );
-        setReportTemplateOptions(generatedOptions);
-
-        // If options are available, just set the first one automatically.
-        if (generatedOptions.length > 0) {
-          setReportTemplate(generatedOptions[0]);
-        }
-      }
-    }
-  );
 
   /**
    * Asynchronous POST request to retrieve PDF
@@ -78,28 +43,12 @@ export function GenerateLabelDropdownButton({
     }
     setGeneratingReport(true);
 
-    const postPayload = {
-      data: {
-        type: "report-request",
-        attributes: {
-          group: groupNames?.[0],
-          reportTemplateUUID: reportTemplate.value,
-          payload: {
-            elements: [
-              {
-                barcode: {
-                  id: resource.barcode ?? "",
-                  content: reportTemplate.includesBarcode ? resource.id : ""
-                },
-                data: {
-                  attributes: resource
-                }
-              }
-            ]
-          }
-        }
-      }
-    };
+    const postPayload = createReportRequestPayload({
+      group: groupNames?.[0],
+      reportTemplateUUID: reportTemplate.value,
+      resources: [resource],
+      includesBarcode: reportTemplate.includesBarcode
+    });
 
     try {
       const reportTemplatePostResponse = await apiClient.axios.post(

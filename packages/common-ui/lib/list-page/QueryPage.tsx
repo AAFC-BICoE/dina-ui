@@ -38,6 +38,7 @@ import {
   AttachSelectedButtonProps,
   BulkActionsDropdown,
   BulkDeleteButtonProps,
+  BulkSelectedAction,
   SelectedCountText
 } from "../list-page-layout/bulk-buttons";
 import { LoadingSpinner } from "../loading-spinner/LoadingSpinner";
@@ -262,6 +263,9 @@ export interface QueryPageProps<TData extends KitsuResource> {
   /** Adds the bulk delete button and the row checkboxes. */
   bulkDeleteButtonProps?: BulkDeleteButtonProps;
 
+  /** Adds actions that apply to the currently selected records. */
+  selectedActions?: BulkSelectedAction[];
+
   attachSelectedButtonsProps?: AttachSelectedButtonProps;
 
   /**
@@ -424,6 +428,7 @@ export function QueryPage<TData extends KitsuResource>({
   nonSearchableColumns,
   columns,
   bulkDeleteButtonProps,
+  selectedActions,
   attachSelectedButtonsProps,
   bulkEditPath,
   bulkSplitPath,
@@ -1403,7 +1408,8 @@ export function QueryPage<TData extends KitsuResource>({
                       {(bulkEditPath ||
                         bulkDeleteButtonProps ||
                         dataExportProps ||
-                        bulkSplitPath) && (
+                        bulkSplitPath ||
+                        selectedActions?.length) && (
                         <BulkActionsDropdown
                           indexName={indexName}
                           edit={
@@ -1462,6 +1468,7 @@ export function QueryPage<TData extends KitsuResource>({
                               : undefined
                           }
                           del={bulkDeleteButtonProps}
+                          selectedActions={selectedActions}
                         />
                       )}
                       {attachSelectedButtonsProps && (
