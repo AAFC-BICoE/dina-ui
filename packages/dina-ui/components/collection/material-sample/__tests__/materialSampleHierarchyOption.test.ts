@@ -3,7 +3,8 @@ import {
   HierarchyData,
   HierarchyNode,
   buildHierarchyOption,
-  hierarchyNodeFromSource
+  hierarchyNodeFromSource,
+  hierarchyScientificNames
 } from "../materialSampleHierarchyOption";
 
 const MESSAGES = {
@@ -436,5 +437,88 @@ describe("hierarchyNodeFromSource", () => {
       attachmentCount: 1
     });
     expect(parentId).toEqual("parent-id");
+  });
+});
+
+describe("hierarchyScientificNames", () => {
+  it("Includes primary determinations from all organisms without duplicates", () => {
+    expect(
+      hierarchyScientificNames([
+        {
+          isTarget: true,
+          determination: [
+            { isPrimary: true, scientificName: "Diptera" },
+            { isPrimary: false, scientificName: "Insecta" }
+          ]
+        },
+        {
+          attributes: {
+            determination: [
+              { isPrimary: true, verbatimScientificName: "Hymenoptera" },
+              { isPrimary: true, scientificName: "Diptera" }
+            ]
+          }
+        }
+      ])
+    ).toEqual("Diptera, Hymenoptera");
+  });
+
+  it("Returns undefined when no determinations are available", () => {
+    expect(hierarchyScientificNames([])).toBeUndefined();
+    expect(hierarchyScientificNames([{}])).toBeUndefined();
+  });
+
+  it("Extracts scientific names from indexed organisms", () => {
+    const { node } = hierarchyNodeFromSource({
+      data: {
+        id: "sample-id",
+        attributes: { materialSampleName: "SMF-Be 123" }
+      },
+      included: [
+        {
+          type: "organism",
+          attributes: {
+            determination: [{ isPrimary: true, scientificName: "Diptera" }]
+          }
+        }
+      ]
+    });
+
+    expect(node.scientificNames).toEqual("Diptera");
+  });
+
+  it("Displays scientific names on cards and in tooltips", () => {
+    const { option } = buildHierarchyOption(
+      baseData({
+        current: sample("current", {
+          scientificNames: "Diptera, Hymenoptera",
+          storageUnit: "Drawer 12"
+        })
+      }),
+      formatMessage
+    );
+
+    const root = option.series[0].data[0];
+
+    expect(root.label.formatter).toContain("{taxon|Diptera, Hymenoptera}");
+    expect(root.label.formatter).toContain("Drawer 12");
+    expect(option.tooltip.formatter({ data: root })).toContain(
+      "Diptera, Hymenoptera"
+    );
+  });
+
+  it("Allocates additional vertical space for taxonomic information", () => {
+    const { height } = buildHierarchyOption(
+      baseData({
+        children: {
+          current: Array.from({ length: 10 }, (_, i) =>
+            sample(`child-${i}`, { scientificNames: "Diptera" })
+          )
+        }
+      }),
+      formatMessage
+    );
+
+    expect(height).toEqual(10 * 84 + 60);
   });
 });

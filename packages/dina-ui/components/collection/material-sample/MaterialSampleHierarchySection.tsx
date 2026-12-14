@@ -22,7 +22,8 @@ import {
   HierarchyNode,
   TYPE_COLOR,
   buildHierarchyOption,
-  hierarchyNodeFromSource
+  hierarchyNodeFromSource,
+  hierarchyScientificNames
 } from "./materialSampleHierarchyOption";
 
 // shortcut: one search returns at most this many samples per (+) expansion.
@@ -40,7 +41,8 @@ const SOURCE_FIELDS = [
   "data.relationships.attachment",
   "included.type",
   "included.attributes.name",
-  "included.attributes.storageUnitName"
+  "included.attributes.storageUnitName",
+  "included.attributes.determination"
 ];
 
 /** Matches samples that have `ancestorId` at the given rank(s) of their hierarchy (1 = self, 2 = parent). */
@@ -208,7 +210,8 @@ function MaterialSampleHierarchyChart({
       materialSampleState: materialSample.materialSampleState ?? undefined,
       preparationType: materialSample.preparationType?.name,
       storageUnit: materialSample.storageUnit?.name,
-      attachmentCount: materialSample.attachment?.length
+      attachmentCount: materialSample.attachment?.length,
+      scientificNames: hierarchyScientificNames(materialSample.organism ?? [])
     };
     setData(undefined);
     setError(undefined);
