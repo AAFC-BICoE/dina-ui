@@ -431,7 +431,7 @@ describe("Material Sample View Page", () => {
     expect(wrapper.queryByText(/^habitat$/i)).not.toBeInTheDocument();
   });
 
-  it("Renders the organisms expanded by default.", async () => {
+  it("Renders multiple organisms collapsed by default, and expands them on click.", async () => {
     const wrapper = mountWithAppContext(
       <MaterialSampleViewPage
         router={{ query: { id: "ms-with-organisms" } } as any}
@@ -439,31 +439,33 @@ describe("Material Sample View Page", () => {
       testCtx
     );
 
-    // Both organism sections should be expanded:
+    // Both organism rows render, collapsed (only the table cell shows each lifeStage):
     await waitFor(() => {
       expect(wrapper.getAllByRole("button", { name: /•/i })).toHaveLength(2);
-      expect(wrapper.getAllByText(/test lifestage 1/i)[1]).toBeInTheDocument();
-      expect(wrapper.getAllByText(/test lifestage 2/i)[1]).toBeInTheDocument();
+      expect(wrapper.getAllByText(/test lifestage 1/i)).toHaveLength(1);
+      expect(wrapper.getAllByText(/test lifestage 2/i)).toHaveLength(1);
     });
 
-    // Only 1 organism has a determination:
+    // Only 1 organism has a determination, shown in the summary cell:
     expect(
       wrapper.getByRole("cell", { name: /test scientific name 1/i })
     ).toBeInTheDocument();
     expect(
       wrapper.queryByRole("cell", { name: /test scientific name 2/i })
     ).not.toBeInTheDocument();
+    expect(wrapper.getAllByText(/test scientific name 1/i)).toHaveLength(1);
 
+    // Expand both organisms:
+    for (const button of wrapper.getAllByRole("button", { name: /•/i })) {
+      await userEvent.click(button);
+    }
+
+    await waitFor(() => {
+      expect(wrapper.getAllByText(/test lifestage 1/i)[1]).toBeInTheDocument();
+      expect(wrapper.getAllByText(/test lifestage 2/i)[1]).toBeInTheDocument();
+    });
     expect(
       wrapper.getAllByText(/test scientific name 1/i)[1]
-    ).toBeInTheDocument();
-
-    // Check the second lifeStage field:
-    expect(wrapper.getAllByText(/test lifestage 2/i)[1]).toBeInTheDocument();
-
-    // Renders the primary determination name when present:
-    expect(
-      wrapper.getByRole("cell", { name: /test scientific name 1/i })
     ).toBeInTheDocument();
   });
 
