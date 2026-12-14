@@ -284,7 +284,23 @@ export function buildHierarchyOption(
     children: descendants(data.current.id)
   };
   for (const ancestor of data.ancestors) {
-    root = { ...card(ancestor), children: [root] };
+    const branch = root;
+    const siblings =
+      ancestor.id === data.ancestors[0]?.id
+        ? data.children[ancestor.id] ?? []
+        : [];
+
+    const branches = siblings.map((sibling) =>
+      sibling.id === data.current.id
+        ? branch
+        : { ...card(sibling), children: [] }
+    );
+
+    if (!siblings.some((sibling) => sibling.id === data.current.id)) {
+      branches.unshift(branch);
+    }
+
+    root = { ...card(ancestor), children: branches };
   }
   const hiddenUp = data.ancestorTotal - data.ancestors.length;
   if (hiddenUp > 0) {
