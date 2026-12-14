@@ -19,6 +19,7 @@ import { BulkEditTabWarning, OrganismStateField } from "../..";
 import { DinaMessage } from "../../../intl/dina-ui-intl";
 import { ORGANISMS_COMPONENT_NAME } from "../../../types/collection-api";
 import { Organism } from "../../../types/collection-api/resources/Organism";
+import { getOrganismSummary } from "./organismUtils";
 
 export interface OrganismsFieldProps {
   /** Organism array field name. */
@@ -252,13 +253,40 @@ function OrganismsTable({
     {
       id: "determination",
       cell: ({ row: { original: o } }) => {
-        const primaryDet = o?.determination?.find((it) => it.isPrimary);
-        const { scientificName, verbatimScientificName } = primaryDet ?? {};
+        const { scientificName, bodyPart, remarksPreview, isTarget } =
+          getOrganismSummary(o);
 
-        const cellText = verbatimScientificName || scientificName;
-        return <span className="organism-determination-cell">{cellText}</span>;
+        return (
+          <div
+            className="organism-summary-cell"
+            style={{ overflowWrap: "anywhere" }}
+          >
+            <span className="organism-determination-cell">
+              {scientificName || (
+                <span className="text-muted">
+                  <DinaMessage id="organismSummaryNoScientificName" />
+                </span>
+              )}
+            </span>
+            {isTarget && (
+              <span className="ms-2 fw-bold organism-summary-target">
+                (<DinaMessage id="organismSummaryTarget" />)
+              </span>
+            )}
+            {bodyPart && (
+              <div className="small organism-summary-body-part">
+                <DinaMessage id="organismSummaryBodyPart" />: {bodyPart}
+              </div>
+            )}
+            {remarksPreview && (
+              <div className="small text-muted organism-summary-remarks">
+                <DinaMessage id="field_remarks" />: {remarksPreview}
+              </div>
+            )}
+          </div>
+        );
       },
-      header: () => <DinaMessage id="determinationPrimary" />
+      header: () => <DinaMessage id="organismSummary" />
     },
     ...["lifeStage", "sex"].map<ColumnDef<Organism>>((accessorKey) => ({
       accessorKey,
@@ -318,19 +346,12 @@ function OrganismsTable({
     (_, index) => organisms[index] || { type: "organism", isTarget: false }
   );
 
-  const expandAll = visibleTableData.reduce<Record<number, boolean>>(
-    (prev, _, currIndex) => ({ ...prev, [currIndex]: true }),
-    {}
-  );
-
-  /** Number-to-boolean map for when only the first organism is expanded. */
-  const expandFirstOnly = {
-    [0]: organismsQuantity === 1
-  };
-
-  const initialExpanded: Record<number, boolean> = readOnly
-    ? expandAll
-    : expandFirstOnly;
+  /**
+   * Expand a single organism by default. For multiple organisms,
+   * show the collapsed summaries in both view and edit mode.
+   */
+  const initialExpanded: Record<number, boolean> =
+    organismsQuantity === 1 ? { 0: true } : {};
 
   return (
     <>
