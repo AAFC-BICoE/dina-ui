@@ -54,3 +54,45 @@ export function getDeterminations(determinations: Determination[] | undefined) {
 
   return scientificNames.join(", ");
 }
+
+/** Maximum length of the organism remarks preview. */
+export const ORGANISM_REMARKS_PREVIEW_LENGTH = 120;
+
+/**
+ * Builds a compact summary of an individual organism.
+ * Prefer the primary determination, but retain available
+ * scientific names when no named primary determination exists.
+ */
+export function getOrganismSummary(organism?: Organism | null) {
+  const determinations = organism?.determination ?? [];
+
+  const getName = (determination?: Determination | null) =>
+    determination?.verbatimScientificName?.trim() ||
+    determination?.scientificName?.trim() ||
+    "";
+
+  const primaryName = getName(
+    determinations.find((det) => det?.isPrimary && getName(det))
+  );
+
+  const scientificName =
+    primaryName || determinations.map(getName).find(Boolean) || "";
+
+  const bodyPartValue = organism?.managedAttributes?.["body_part"];
+  const bodyPart =
+    typeof bodyPartValue === "string" ? bodyPartValue.trim() : "";
+
+  const remarks = organism?.remarks?.replace(/\s+/g, " ").trim() ?? "";
+
+  const remarksPreview =
+    remarks.length > ORGANISM_REMARKS_PREVIEW_LENGTH
+      ? remarks.slice(0, ORGANISM_REMARKS_PREVIEW_LENGTH - 1).trimEnd() + "…"
+      : remarks;
+
+  return {
+    scientificName,
+    bodyPart,
+    remarksPreview,
+    isTarget: organism?.isTarget === true
+  };
+}

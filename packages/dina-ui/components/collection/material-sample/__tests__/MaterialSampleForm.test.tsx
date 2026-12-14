@@ -2923,6 +2923,110 @@ describe("Material Sample Edit Page", () => {
     );
   });
 
+  it("Displays identifying information in collapsed organism summaries", async () => {
+    const longRemarks = "Long inclusion description ".repeat(20);
+
+    const wrapper = mountWithAppContext(
+      <MaterialSampleForm
+        materialSample={{
+          type: "material-sample",
+          id: "333",
+          group: "test-group",
+          materialSampleName: "test-ms",
+          organism: [
+            {
+              type: "organism",
+              id: "organism-1",
+              group: "test-group",
+              isTarget: true,
+              lifeStage: "Adult",
+              sex: "Female",
+              determination: [
+                {
+                  isPrimary: true,
+                  scientificName: "Formica fusca"
+                }
+              ],
+              managedAttributes: {
+                body_part: "Body"
+              }
+            },
+            {
+              type: "organism",
+              id: "organism-2",
+              group: "test-group",
+              isTarget: false,
+              remarks: "Stellate hair inclusion"
+            },
+            {
+              type: "organism",
+              id: "organism-3",
+              group: "test-group",
+              isTarget: false,
+              remarks: longRemarks
+            }
+          ]
+        }}
+        onSaved={mockOnSaved}
+      />,
+      testCtx
+    );
+
+    await waitFor(() =>
+      expect(
+        wrapper.container.querySelectorAll(".organism-summary-cell")
+      ).toHaveLength(3)
+    );
+
+    const summaries = wrapper.container.querySelectorAll(
+      ".organism-summary-cell"
+    );
+
+    expect(summaries[0]).toHaveTextContent("Formica fusca");
+    expect(summaries[0]).toHaveTextContent("Target organism");
+    expect(summaries[0]).toHaveTextContent("Body part: Body");
+
+    expect(
+      wrapper.container.querySelector(".lifeStage-cell")
+    ).toHaveTextContent("Adult");
+
+    expect(wrapper.container.querySelector(".sex-cell")).toHaveTextContent(
+      "Female"
+    );
+
+    expect(summaries[1]).toHaveTextContent("No scientific name");
+    expect(summaries[1]).toHaveTextContent("Stellate hair inclusion");
+    expect(summaries[1]).not.toHaveTextContent("Target organism");
+
+    expect(summaries[2]).toHaveTextContent("…");
+    expect(summaries[2]).not.toHaveTextContent(longRemarks.trim());
+
+    const expandButtons =
+      wrapper.container.querySelectorAll(".expand-organism");
+
+    expect(expandButtons).toHaveLength(3);
+    expandButtons.forEach((button) => {
+      expect(button).toHaveClass("not-expanded");
+    });
+
+    await userEvent.click(expandButtons[2]);
+
+    await waitFor(() => expect(expandButtons[2]).toHaveClass("is-expanded"));
+
+    await waitFor(() => {
+      const remarksField = wrapper.container.querySelector<HTMLTextAreaElement>(
+        ".organism_2__remarks-field textarea"
+      );
+
+      expect(remarksField).toBeInTheDocument();
+      expect(remarksField).toHaveValue(longRemarks);
+    });
+
+    await userEvent.click(expandButtons[2]);
+
+    await waitFor(() => expect(expandButtons[2]).toHaveClass("not-expanded"));
+  });
+
   it("Changing the target organism should unset all the other organisms as the target", async () => {
     const wrapper = mountWithAppContext(
       <MaterialSampleForm
