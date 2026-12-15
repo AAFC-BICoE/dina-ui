@@ -2,7 +2,8 @@ import React, { useMemo } from "react";
 import { useIntl } from "react-intl";
 import Select from "react-select";
 import { SelectOption } from "packages/common-ui/lib/formik-connected/SelectField";
-import { TransformToDSLProps } from "../../types";
+import { RelationshipDynamicField, TransformToDSLProps } from "../../types";
+import { relationshipLookupQuery } from "../query-builder-elastic-search/QueryBuilderRelationshipLookup";
 import PolygonEditorMap from "@dina-ui/components/collection/site/PolygonEditorMap";
 import { GeoPosition } from "packages/dina-ui/types/geo/geo.types";
 import { Z_INDEX } from "../../../z-index/zIndex";
@@ -150,9 +151,9 @@ export function transformGeoShapeToDSL({
     return {};
   }
 
-  const geoShapeQuery = {
+  const buildGeoShapeQuery = (path: string) => ({
     geo_shape: {
-      [fieldPath]: {
+      [path]: {
         shape: {
           type: "polygon",
           coordinates: geoShapeSearch.searchShape
@@ -160,7 +161,18 @@ export function transformGeoShapeToDSL({
         relation: geoShapeSearch.selectedOperator
       }
     }
-  };
+  });
+
+  // The related documents are searched in their own index, then referenced by id.
+  const lookup = (fieldInfo.dynamicField as RelationshipDynamicField)?.lookup;
+  if (lookup) {
+    return relationshipLookupQuery(
+      lookup,
+      buildGeoShapeQuery(lookup.fieldPath)
+    );
+  }
+
+  const geoShapeQuery = buildGeoShapeQuery(fieldPath);
 
   // Apply the nested query if needed.
   return parentType

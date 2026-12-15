@@ -138,7 +138,12 @@ export default function CollectingEventListPage() {
               path: "included.attributes.siteGeom",
               type: "geoShape",
               referencedBy: "site",
-              referencedType: "site"
+              referencedType: "site",
+              lookup: {
+                indexName: "dina_site_index",
+                fieldPath: "data.attributes.siteGeom",
+                relationshipIdPath: "data.relationships.site.data.id"
+              }
             },
             {
               label: "name",

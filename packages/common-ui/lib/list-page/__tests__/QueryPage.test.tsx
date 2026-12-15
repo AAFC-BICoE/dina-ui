@@ -8,6 +8,7 @@ import { mockResponses, mockResponsesTabs } from "../__mocks__/QueryPageMocks";
 import { act, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import MaterialSampleListPage from "@dina-ui/pages/collection/material-sample/list";
+import CollectingEventListPage from "@dina-ui/pages/collection/collecting-event/list";
 import "@testing-library/jest-dom";
 import { QueryPage } from "common-ui";
 import { KitsuResource } from "kitsu";
@@ -352,6 +353,97 @@ describe("QueryPage test", () => {
       mockGet.mockImplementation(
         async (path) => mockResponses[path] ?? { data: [] }
       );
+    }
+  });
+
+  it("Site geo-shape filter on collecting events searches the site index first and filters events by the site ids", async () => {
+    const searchPath = "search-api/search-ws/search";
+    const searchShape = [
+      [
+        [-76, 45],
+        [-75, 45],
+        [-75, 46],
+        [-76, 46],
+        [-76, 45]
+      ]
+    ];
+    mockPost.mockReset();
+    mockPost.mockImplementation(async (path, _query, config) => {
+      if (
+        path === searchPath &&
+        config?.params?.indexName === "dina_site_index"
+      ) {
+        return {
+          data: {
+            hits: {
+              total: { relation: "eq", value: 2 },
+              hits: [
+                { _source: { data: { id: "site-1" } } },
+                { _source: { data: { id: "site-2" } } }
+              ]
+            }
+          }
+        };
+      }
+      return mockResponses[path];
+    });
+    mockRouter.query = {
+      queryTree: JSON.stringify({
+        c: "a",
+        p: [
+          {
+            f: "included.attributes.siteGeom_site",
+            o: "noOperator",
+            v: JSON.stringify({ selectedOperator: "intersects", searchShape }),
+            t: "geoShape"
+          }
+        ]
+      })
+    };
+
+    try {
+      mountWithAppContext(
+        <DinaForm initialValues={{}}>
+          <CollectingEventListPage />
+        </DinaForm>,
+        testCtx
+      );
+
+      await waitFor(() => {
+        const searches = mockPost.mock.calls.filter(
+          ([path]) => path === searchPath
+        );
+        const siteSearches = searches.filter(
+          ([, , config]) => config?.params?.indexName === "dina_site_index"
+        );
+        const eventSearches = searches.filter(
+          ([, query, config]) =>
+            config?.params?.indexName === "dina_collecting_event_index" &&
+            JSON.stringify(query).includes("data.relationships.site.data.id")
+        );
+
+        expect(siteSearches.length).toBeGreaterThan(0);
+        expect(siteSearches[0][1].query).toEqual({
+          geo_shape: {
+            "data.attributes.siteGeom": {
+              shape: { type: "polygon", coordinates: searchShape },
+              relation: "intersects"
+            }
+          }
+        });
+
+        expect(eventSearches.length).toBeGreaterThan(0);
+        const eventQuery = JSON.stringify(eventSearches[0][1]);
+        expect(eventQuery).toContain(
+          JSON.stringify({
+            terms: { "data.relationships.site.data.id": ["site-1", "site-2"] }
+          })
+        );
+        expect(eventQuery).not.toContain("siteGeom");
+      });
+    } finally {
+      mockRouter.query = {};
+      mockPost.mockImplementation(async (path) => mockResponses[path]);
     }
   });
 

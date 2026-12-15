@@ -341,6 +341,35 @@ export interface DynamicField {
 export interface RelationshipDynamicField extends DynamicField {
   referencedBy: string;
   referencedType: string;
+
+  /**
+   * When the related documents are only stored by id, the query is run against their own index
+   * and the matching ids are used to filter the searched documents.
+   */
+  lookup?: RelationshipLookupConfig;
+}
+
+export interface RelationshipLookupConfig {
+  /**
+   * Index containing the related documents.
+   *
+   * Example: dina_site_index
+   */
+  indexName: string;
+
+  /**
+   * Path of the field to query within the related documents.
+   *
+   * Example: data.attributes.siteGeom
+   */
+  fieldPath: string;
+
+  /**
+   * Path of the related document id within the searched documents.
+   *
+   * Example: data.relationships.site.data.id
+   */
+  relationshipIdPath: string;
 }
 
 /**
