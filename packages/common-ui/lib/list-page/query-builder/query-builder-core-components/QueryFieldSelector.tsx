@@ -96,6 +96,8 @@ export function QueryFieldSelector({
     const nestedRowOptions = indexMap
       ?.filter((prop) => !!prop.parentPath)
       ?.filter((prop) => prop.hideField === false)
+      // Keys of nested rows can only be searched, they cannot be displayed as a column.
+      ?.filter((prop) => !(isInColumnSelector && prop.dynamicField?.nestedRows))
       ?.filter(
         (prop) =>
           !(nonSearchableColumns ?? []).some((id) =>

@@ -333,6 +333,17 @@ export interface DynamicField {
    * Optional field to indicate which Managed Attributes or Field Extensions should be listed.
    */
   component?: string;
+
+  /**
+   * Managed attribute fields only: lists the items of this controlled vocabulary.
+   */
+  controlledVocabularyId?: string;
+
+  /**
+   * Managed attribute fields on relationships only: the path is a list of rows mapped as nested in
+   * elastic search (e.g. tabular results), so the keys are searched one row at a time.
+   */
+  nestedRows?: boolean;
 }
 
 /**
