@@ -188,13 +188,20 @@ export function useIndexMapping({
       });
 
       // Fields that are dynamic do not need to be listed here.
-      const fieldsToSkip = [
-        ...(dynamicFieldMapping?.fields?.map<string>(
+      const fieldAttributesToSkip =
+        dynamicFieldMapping?.fields?.map<string>(
           (fieldMapping) => fieldMapping.path
-        ) ?? []),
-        ...(dynamicFieldMapping?.relationshipFields?.map<string>(
-          (relationshipFieldMapping) => relationshipFieldMapping.path
-        ) ?? [])
+        ) ?? [];
+      const relationshipFieldsToSkip: Record<string, string[]> = {};
+      dynamicFieldMapping?.relationshipFields?.forEach(
+        (relationshipFieldMapping) => {
+          (relationshipFieldsToSkip[relationshipFieldMapping.referencedBy] ??=
+            []).push(relationshipFieldMapping.path);
+        }
+      );
+      const fieldsToSkip = [
+        ...fieldAttributesToSkip,
+        ...Object.values(relationshipFieldsToSkip).flat()
       ];
 
       const result: ESIndexMapping[] = [];
@@ -280,9 +287,25 @@ export function useIndexMapping({
           result.push({
             label: attributeLabel,
             value: relationship.referencedBy + "." + attributeLabel,
-            hideField: fieldsToSkip.some((skipPath) =>
-              fullPath.startsWith(skipPath)
-            ),
+            // Relationships searched in their own index only skip the dynamic fields of their own
+            // relationship, other relationships skip by path.
+            hideField: (dynamicFieldMapping?.relationshipLookups?.[
+              relationship.referencedBy
+            ]
+              ? [
+                  ...fieldAttributesToSkip,
+                  ...(relationshipFieldsToSkip[relationship.referencedBy] ?? [])
+                ]
+              : fieldsToSkip
+            ).some((skipPath) => fullPath.startsWith(skipPath)),
+            ...(dynamicFieldMapping?.relationshipLookups?.[
+              relationship.referencedBy
+            ] && {
+              lookup:
+                dynamicFieldMapping.relationshipLookups[
+                  relationship.referencedBy
+                ]
+            }),
             type: relationshipAttribute.type,
             subType: relationshipAttribute?.subtype
               ? relationshipAttribute.subtype

@@ -1,4 +1,4 @@
-import { RelationshipLookupConfig } from "../../types";
+import { RelationshipLookupSource } from "../../types";
 
 export const RELATIONSHIP_LOOKUP_KEY = "_relationshipLookup";
 
@@ -26,7 +26,7 @@ type SearchPost = (
  * @param query query to run against the related documents.
  */
 export function relationshipLookupQuery(
-  lookup: RelationshipLookupConfig,
+  lookup: RelationshipLookupSource,
   query: any
 ) {
   const relationshipLookup: RelationshipLookup = {
