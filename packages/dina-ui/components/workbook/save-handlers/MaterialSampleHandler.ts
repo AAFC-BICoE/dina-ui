@@ -1,3 +1,4 @@
+import { uniqBy } from "lodash";
 import { SimpleSearchFilterBuilder } from "common-ui";
 import { MaterialSample } from "../../../types/collection-api";
 import {
@@ -129,10 +130,14 @@ function appendDataToArrayField(
     if (resource[key]) {
       resource[key] = [...resource[key], ...existingResource[key]];
     } else if (resource.relationships?.[key]) {
-      resource.relationships[key].data = [
-        ...resource.relationships?.[key].data,
+      const combined = [
+        ...resource.relationships[key].data,
         ...existingResource[key]
       ];
+
+      // Attachment relationships must contain unique resource identifiers.
+      resource.relationships[key].data =
+        key === "attachment" ? uniqBy(combined, "id") : combined;
     }
   }
 }

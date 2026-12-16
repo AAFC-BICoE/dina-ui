@@ -239,6 +239,79 @@ describe("materialSampleHandler", () => {
     ]);
   });
 
+  it.each([
+    {
+      existing: ["a", "b"],
+      incoming: ["a", "b"],
+      expected: ["a", "b"]
+    },
+    {
+      existing: ["a", "b"],
+      incoming: ["b", "c"],
+      expected: ["b", "c", "a"]
+    },
+    {
+      existing: ["a", "b"],
+      incoming: ["c", "d"],
+      expected: ["c", "d", "a", "b"]
+    },
+    {
+      existing: [],
+      incoming: ["a", "b"],
+      expected: ["a", "b"]
+    },
+    {
+      existing: ["a", "b"],
+      incoming: [],
+      expected: ["a", "b"]
+    }
+  ])(
+    "should append unique attachments: $existing + $incoming",
+    async ({ existing, incoming, expected }) => {
+      const toMetadata = (id: string) => ({
+        id,
+        type: "metadata"
+      });
+
+      baseContext.appendData = true;
+
+      const resource = baseContext.resource as any;
+      resource.attachment = incoming.map(toMetadata);
+
+      mockApiClient.get.mockResolvedValue({
+        data: [
+          {
+            id: "existing-123",
+            materialSampleName: "TEST-SAMPLE-001",
+            type: "material-sample",
+            attachment: existing.map(toMetadata)
+          }
+        ]
+      });
+
+      mockLinkRelationshipAttribute.mockImplementation(
+        async (target, _columnMap, key) => {
+          if (key === "attachment") {
+            target.relationships = {
+              ...target.relationships,
+              attachment: {
+                data: target.attachment
+              }
+            };
+            delete target.attachment;
+          }
+        }
+      );
+
+      const result = await materialSampleHandler.processResource(baseContext);
+
+      expect(result.shouldPause).toBe(false);
+      expect(resource.relationships.attachment.data).toEqual(
+        expected.map(toMetadata)
+      );
+    }
+  );
+
   it("should call linkRelationshipAttribute for each key in resource", async () => {
     baseContext.resource = {
       materialSampleName: "TEST-SAMPLE-001",
