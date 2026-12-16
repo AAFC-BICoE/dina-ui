@@ -1851,6 +1851,49 @@ describe("workbookMappingUtils functions", () => {
       });
     });
 
+    it("splits semicolon separated attachment filenames and sums counts", () => {
+      expect(
+        getRelationshipUniqueValues(
+          {
+            "label.jpg; lichen.tiff": 2,
+            "label.jpg": 1,
+            "lichen.tiff; lichen.tiff": 1
+          },
+          "attachment.name"
+        )
+      ).toEqual({
+        "label.jpg": 3,
+        "lichen.tiff": 3
+      });
+    });
+
+    it("preserves commas within attachment filenames", () => {
+      expect(
+        getRelationshipUniqueValues(
+          {
+            "label.jpg; lichen, detail.tiff": 1,
+            "lichen, detail.tiff": 1
+          },
+          "attachment.name"
+        )
+      ).toEqual({
+        "label.jpg": 1,
+        "lichen, detail.tiff": 2
+      });
+    });
+
+    it("ignores empty attachment values and trims whitespace", () => {
+      expect(
+        getRelationshipUniqueValues(
+          { " label.jpg ;; lichen.tiff; ": 1 },
+          "attachment.name"
+        )
+      ).toEqual({
+        "label.jpg": 1,
+        "lichen.tiff": 1
+      });
+    });
+
     it("does not split other fields", () => {
       const counts = { "Collection A; Collection B, Collection C": 2 };
       expect(getRelationshipUniqueValues(counts, "collection.name")).toEqual(

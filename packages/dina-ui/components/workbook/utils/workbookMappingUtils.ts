@@ -1464,7 +1464,8 @@ export const MULTI_VALUE_SECONDARY_DELIMITER = ",";
 export const SPLIT_VALUE_FIELDS = new Set([
   "preparedBy.displayName",
   "collectingEvent.collectors.displayName",
-  "organism.determination.determiner.displayName"
+  "organism.determination.determiner.displayName",
+  "attachment.name"
 ]);
 
 function splitAndTrim(value: string, delimiter: string): string[] {
@@ -1509,6 +1510,22 @@ export function splitMultiValue(
 }
 
 /**
+ * Splits relationship values according to the field's delimiter rules.
+ * Attachment filenames use semicolons only, preserving embedded commas.
+ */
+export function splitRelationshipValues(
+  value: string,
+  fieldPath: string,
+  isKnownValue?: (value: string) => boolean
+): string[] {
+  if (fieldPath === "attachment.name") {
+    return splitAndTrim(value, MULTI_VALUE_DELIMITER);
+  }
+
+  return splitMultiValue(value, isKnownValue);
+}
+
+/**
  * Returns the values to display in the relationship mapping for a column.
  * For SPLIT_VALUE_FIELDS, each cell is split into individual values and the counts are summed.
  */
@@ -1523,7 +1540,9 @@ export function getRelationshipUniqueValues(
 
   const result: { [value: string]: number } = {};
   for (const [cellValue, count] of Object.entries(counts)) {
-    for (const value of new Set(splitMultiValue(cellValue, isKnownValue))) {
+    for (const value of new Set(
+      splitRelationshipValues(cellValue, fieldPath, isKnownValue)
+    )) {
       result[value] = count + (result[value] || 0);
     }
   }
