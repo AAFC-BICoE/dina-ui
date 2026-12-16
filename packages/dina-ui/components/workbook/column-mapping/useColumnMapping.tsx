@@ -912,8 +912,8 @@ export function useColumnMapping() {
 
         // If relationship is found, set it. If not, reset it so it's empty.
         if (found) {
-          if (isSplitValueField) {
-            // Values are already split, store the full object so ResourceSelectField can display it properly
+          if (isSplitValueField && fieldPath.includes("displayName")) {
+            // Split person fields require the full resource for PersonSelectField
             theRelationshipMapping[columnHeader][sanitizedKey] = found;
           } else if (MULTI_SELECT_FIELDS.has(fieldPath)) {
             // Store full object for multi-select (array)
@@ -1169,7 +1169,7 @@ export function useColumnMapping() {
       };
 
       // Values are split into individual rows, so each row selects a single person
-      if (SPLIT_VALUE_FIELDS.has(fieldPath)) {
+      if (SPLIT_VALUE_FIELDS.has(fieldPath) && isPersonField) {
         return (
           <PersonSelectField
             {...commonSelectProps}

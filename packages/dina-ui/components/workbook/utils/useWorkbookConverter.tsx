@@ -35,7 +35,7 @@ import {
   isEmptyWorkbookValue,
   isObject,
   SPLIT_VALUE_FIELDS,
-  splitMultiValue
+  splitRelationshipValues
 } from "./workbookMappingUtils";
 import { useDinaIntl } from "../../../intl/dina-ui-intl";
 
@@ -699,8 +699,9 @@ export function useWorkbookConverter(
                         splitValue.replaceAll(".", "_")
                       ];
                     const linkedValues = _.uniqBy(
-                      splitMultiValue(
+                      splitRelationshipValues(
                         childValue,
+                        childFieldPath,
                         (splitValue) => !!getMappedValue(splitValue)
                       ).flatMap(
                         (splitValue) => getMappedValue(splitValue) ?? []

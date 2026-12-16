@@ -1541,6 +1541,74 @@ describe("useWorkbookConverters", () => {
       );
     });
 
+    it.each([
+      ["label.jpg", [{ id: "label-id", type: "metadata" }]],
+      [
+        "label.jpg; lichen, detail.tiff; label.jpg",
+        [
+          { id: "label-id", type: "metadata" },
+          { id: "lichen-id", type: "metadata" }
+        ]
+      ]
+    ])(
+      "linkRelationshipAttribute should link attachment filenames from %s",
+      async (cellValue, expected) => {
+        jest.spyOn(ApiClientContext, "useApiClient").mockReturnValue({
+          apiClient: {
+            get: jest.fn().mockResolvedValue({})
+          } as any,
+          save: jest.fn()
+        } as any);
+
+        const { linkRelationshipAttribute } = getWorkbookConverter(
+          mockConfig,
+          "mockEntity"
+        );
+
+        const mockResource: any = {
+          attachment: [
+            {
+              name: cellValue,
+              relationshipConfig: {
+                baseApiPath: "/objectstore-api",
+                hasGroup: false,
+                linkOrCreateSetting: LinkOrCreateSetting.LINK,
+                type: "metadata"
+              }
+            }
+          ]
+        };
+
+        const mockWorkbookColumnMap: WorkbookColumnMap = {
+          "attachment.name": {
+            fieldPath: "attachment.name",
+            showOnUI: true,
+            mapRelationship: true,
+            valueMapping: {
+              label_jpg: { id: "label-id", type: "metadata" },
+              "lichen, detail_tiff": {
+                id: "lichen-id",
+                type: "metadata"
+              }
+            },
+            numOfUniqueValues: 2,
+            originalColumnName: "Attachments",
+            multipleValueMappings: {}
+          }
+        };
+
+        await linkRelationshipAttribute(
+          mockResource,
+          mockWorkbookColumnMap,
+          "attachment",
+          "test-group"
+        );
+
+        expect(mockResource.relationships.attachment.data).toEqual(expected);
+        expect(mockResource.attachment).toBeUndefined();
+      }
+    );
+
     it("linkRelationshipAttribute should link each individually mapped person in a multi-value cell", async () => {
       jest.spyOn(ApiClientContext, "useApiClient").mockReturnValue({
         apiClient: {
