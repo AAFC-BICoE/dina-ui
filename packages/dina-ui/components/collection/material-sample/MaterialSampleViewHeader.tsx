@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { useRef } from "react";
-import { FaBug, FaLock } from "react-icons/fa";
+import { useRef, useState } from "react";
+import { FaBug, FaChevronDown, FaChevronUp, FaLock } from "react-icons/fa";
 import { FaTurnUp } from "react-icons/fa6";
 import { DinaMessage } from "../../../intl/dina-ui-intl";
 import { MaterialSample } from "../../../types/collection-api";
@@ -16,9 +16,11 @@ export function MaterialSampleViewHeader({
   materialSample
 }: MaterialSampleViewHeaderProps) {
   // hierarchy[0] is this sample, hierarchy[1] is its direct parent.
-  const parent = materialSample.parentMaterialSample
-    ? materialSample.hierarchy?.[1]
-    : undefined;
+  const ancestors = materialSample.parentMaterialSample
+    ? materialSample.hierarchy?.slice(1) ?? []
+    : [];
+  const parent = ancestors[0];
+  const [showAncestors, setShowAncestors] = useState(false);
   const collection = materialSample.collection;
 
   const organisms = materialSample.organism?.filter(Boolean) ?? [];
@@ -58,7 +60,64 @@ export function MaterialSampleViewHeader({
                 >
                   {parent.name}
                 </Link>
+                {ancestors.length > 1 && (
+                  <button
+                    type="button"
+                    className="btn btn-link p-0 ms-2 align-baseline"
+                    aria-expanded={showAncestors}
+                    onClick={() => setShowAncestors(!showAncestors)}
+                  >
+                    <DinaMessage
+                      id={showAncestors ? "hideAncestors" : "showAncestors"}
+                    />
+                    {showAncestors ? (
+                      <FaChevronUp className="ms-1" />
+                    ) : (
+                      <FaChevronDown className="ms-1" />
+                    )}
+                  </button>
+                )}
               </span>
+              {showAncestors && ancestors.length > 1 && (
+                <ol className="list-unstyled bg-light border rounded p-2 mt-1 mb-0">
+                  {/* Oldest ancestor first, down to this sample (level 0); Level 1 is the direct parent. */}
+                  {(materialSample.hierarchy ?? [])
+                    .map((item, level) => ({ item, level }))
+                    .reverse()
+                    .map(({ item, level }) => (
+                      <li
+                        key={item.uuid.toString()}
+                        aria-current={level === 0 ? "page" : undefined}
+                        style={{
+                          paddingLeft: `${ancestors.length - level}rem`
+                        }}
+                      >
+                        {level === 0 ? (
+                          <>
+                            <span className="badge bg-primary me-3">
+                              <DinaMessage id="ancestorCurrent" />
+                            </span>
+                            <strong>{item.name}</strong>
+                          </>
+                        ) : (
+                          <>
+                            <span className="me-3">
+                              <DinaMessage
+                                id="ancestorLevel"
+                                values={{ level }}
+                              />
+                            </span>
+                            <Link
+                              href={`/collection/material-sample/view?id=${item.uuid}`}
+                            >
+                              {item.name}
+                            </Link>
+                          </>
+                        )}
+                      </li>
+                    ))}
+                </ol>
+              )}
             </div>
           )}
           <h2 id="wb-cont" className="fw-bold mb-2">

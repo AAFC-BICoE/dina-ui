@@ -1036,6 +1036,10 @@ export const DINAUI_MESSAGES_FRENCH: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
   shipmentAddress: "Adresse d'expédition",
   shipmentDetails: "Détails de l'expédition",
   showing: "Affiché",
+  ancestorCurrent: "Actuel",
+  ancestorLevel: "Niveau {level}",
+  hideAncestors: "Masquer les ancêtres",
+  showAncestors: "Afficher les ancêtres",
   showingFilteredStorageUnits: "Afficher les unités de stockage filtrées",
   showingTopLevelStorageUnits:
     "Afficher les unités de stockage de niveau supérieur",
