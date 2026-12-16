@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Notification } from "../types";
 import { Button } from "react-bootstrap";
 import { FaDownload, FaFileExcel } from "react-icons/fa";
@@ -20,11 +21,15 @@ interface ExportReadyNotificationProps {
    * This is used to determine whether to trigger the data export API call to fetch export details.
    */
   isVisible?: boolean;
+
+  /** Called when the loaded export needs a different title than the notification's own. */
+  onTitle?: (title: string) => void;
 }
 
 export function ExportReadyNotification({
   notification,
-  isVisible
+  isVisible,
+  onTitle
 }: ExportReadyNotificationProps) {
   const { formatMessage } = useIntl();
   const { apiClient } = useApiClient();
@@ -40,6 +45,16 @@ export function ExportReadyNotification({
       disabled: !id || !isVisible
     }
   );
+
+  // Dataset (DWCA) exports are sent as DATA_EXPORT_READY, only the export type tells them apart.
+  const isDatasetExport =
+    (response?.data as DataExport | undefined)?.exportType === "DWCA";
+
+  useEffect(() => {
+    if (isDatasetExport) {
+      onTitle?.(formatMessage({ id: "datasetExportReady" }));
+    }
+  }, [isDatasetExport, formatMessage, onTitle]);
 
   if (loading) {
     return <LoadingSpinner loading={true} />;
@@ -90,7 +105,8 @@ export function ExportReadyNotification({
     <div className="d-flex align-items-center justify-content-between gap-3 p-2">
       {/* Export file info */}
       <div className="d-flex align-items-center gap-2 text-truncate">
-        {notification.type === NOTIFICATION_TYPE_DATA_EXPORT_READY ? (
+        {notification.type === NOTIFICATION_TYPE_DATA_EXPORT_READY &&
+        !isDatasetExport ? (
           <FaFileExcel className="text-success flex-shrink-0" />
         ) : (
           <FaFileZipper className="text-primary flex-shrink-0" />

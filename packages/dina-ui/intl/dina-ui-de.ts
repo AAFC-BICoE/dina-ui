@@ -246,6 +246,7 @@ export const DINAUI_MESSAGES_GERMAN: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
   dataPasteZone: "Daten-Einfügebereich",
   dataSourceHasNoTaxonData:
     "Diese Datenquelle liefert nur Namen. Übergeordnete taxonomische Daten sind nicht verfügbar.",
+  datasetExportReady: "Darwin-Core-Archiv bereit",
   dataType: "Typ",
   dataUnit: "Einheit:",
   dataValue: "Wert",

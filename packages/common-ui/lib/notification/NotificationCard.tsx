@@ -63,7 +63,9 @@ export const NotificationCard = memo(function NotificationCard({
   const [isProcessing, setIsProcessing] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const { id, message, messageParams, title, status, createdOn } = notification;
+  const { id, message, messageParams, status, createdOn } = notification;
+  const [titleOverride, setTitleOverride] = useState<string>();
+  const title = titleOverride ?? notification.title;
   const isUnread = status === "NEW";
 
   const visibleRef = useRef<HTMLDivElement>(null);
@@ -195,6 +197,7 @@ export const NotificationCard = memo(function NotificationCard({
         <ExportReadyNotification
           notification={notification}
           isVisible={isVisible}
+          onTitle={setTitleOverride}
         />
       );
     }
