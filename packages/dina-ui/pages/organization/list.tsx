@@ -18,11 +18,15 @@ const ORGANIZATION_TABLE_COLUMNS: ColumnDefinition<Organization>[] = [
       }
     }) => (
       <Link href={`/organization/view?id=${id}`}>
-        {names.length === 2
-          ? names[0].languageCode === "EN"
-            ? "EN: " + names[0].name + " | FR: " + names[1].name
-            : "EN: " + names[1].name + " | FR: " + names[0].name
-          : `${names[0].languageCode}: ${names[0].name}`}
+        {[...(names ?? [])]
+          .sort((a, b) => {
+            const order = ["EN", "FR", "DE"];
+            const rank = (code: string) =>
+              order.includes(code) ? order.indexOf(code) : order.length;
+            return rank(a.languageCode) - rank(b.languageCode);
+          })
+          .map(({ languageCode, name }) => `${languageCode}: ${name}`)
+          .join(" | ")}
       </Link>
     ),
     accessorKey: "name",
