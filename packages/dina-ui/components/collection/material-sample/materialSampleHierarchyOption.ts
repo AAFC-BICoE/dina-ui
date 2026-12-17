@@ -236,7 +236,7 @@ export function buildHierarchyOption(
         borderType: destroyed ? "dashed" : "solid",
         formatter:
           `{${destroyed ? "idMuted" : "id"}|${richSafe(node.name)}}\n` +
-          (taxonText ? `{taxon|${taxonText}}\\n` : "") +
+          (taxonText ? `{taxon|${taxonText}}\n` : "") +
           `{d_${type}|}{t|  ${richSafe(subText)}}` +
           (pill ? "{pill|}" : "")
       }

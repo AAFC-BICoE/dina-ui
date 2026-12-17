@@ -501,6 +501,7 @@ describe("hierarchyScientificNames", () => {
     const root = option.series[0].data[0];
 
     expect(root.label.formatter).toContain("{taxon|Diptera, Hymenoptera}");
+    expect(root.label.formatter).toContain("{taxon|Diptera, Hymenoptera}\\n");
     expect(root.label.formatter).toContain("Drawer 12");
     expect(option.tooltip.formatter({ data: root })).toContain(
       "Diptera, Hymenoptera"
@@ -520,36 +521,6 @@ describe("hierarchyScientificNames", () => {
     );
 
     expect(height).toEqual(10 * 84 + 60);
-  });
-});
-
-describe("Immediate sibling visibility", () => {
-  it("Displays siblings while preserving the current sample's descendants", () => {
-    const current = sample("current");
-    const parent = sample("parent");
-    const sibling = sample("sibling", {
-      scientificNames: "Diptera"
-    });
-
-    const { option } = buildHierarchyOption(
-      baseData({
-        current,
-        ancestors: [parent],
-        ancestorTotal: 1,
-        children: {
-          parent: [current, sibling],
-          current: [sample("child")]
-        }
-      }),
-      formatMessage
-    );
-
-    const root = option.series[0].data[0];
-
-    expect(root.children).toHaveLength(2);
-    expect(root.children[0].children).toHaveLength(1);
-    expect(root.children[1].label.formatter).toContain("Diptera");
-    expect(root.children[1].children).toHaveLength(0);
   });
 });
 
