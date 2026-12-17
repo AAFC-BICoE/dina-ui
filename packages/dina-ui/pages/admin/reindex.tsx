@@ -37,7 +37,8 @@ export const REINDEX_API_CONFIG: ReindexApiConfig[] = [
       "collecting-event",
       "storage-unit",
       "project",
-      "transaction"
+      "transaction",
+      "site"
     ]
   },
   {

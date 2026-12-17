@@ -90,6 +90,33 @@ describe("Reindex Documents page", () => {
     expect(getSubmittedList().getByText("All documents")).toBeInTheDocument();
   });
 
+  it("Reindexes all documents of the site type", async () => {
+    mountWithAppContext(<ReindexPage />, {
+      apiContext,
+      accountContext: adminAccount
+    });
+
+    await userEvent.click(screen.getByLabelText("Type"));
+    await userEvent.click(screen.getByRole("option", { name: "site" }));
+
+    expect(getRequestCard().getByText("site")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: /Reindex All/ }));
+
+    await waitFor(() =>
+      expect(mockPost).toHaveBeenCalledWith(
+        "collection-api/index-refresh",
+        {
+          data: {
+            type: "index-refresh",
+            attributes: { docType: "site" }
+          }
+        },
+        EXPECTED_HEADERS
+      )
+    );
+  });
+
   it("Updates the type options when the API changes", async () => {
     mountWithAppContext(<ReindexPage />, {
       apiContext,
