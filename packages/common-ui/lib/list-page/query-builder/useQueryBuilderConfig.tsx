@@ -1,3 +1,4 @@
+import _ from "lodash";
 import { useState, useEffect } from "react";
 import {
   BasicConfig,
@@ -16,6 +17,8 @@ import { FaTrash } from "react-icons/fa";
 
 import { useIntl } from "react-intl";
 import { DynamicFieldsMappingConfig, ESIndexMapping } from "../types";
+import { relationshipLookupQuery } from "./query-builder-elastic-search/QueryBuilderRelationshipLookup";
+import { existsQuery } from "./query-builder-elastic-search/QueryBuilderElasticSearchExport";
 import { useIndexMapping } from "../useIndexMapping";
 import { QueryConjunctionSwitch } from "./query-builder-core-components/QueryConjunctionSwitch";
 import { QueryFieldSelector } from "./query-builder-core-components/QueryFieldSelector";
@@ -155,6 +158,8 @@ export const GLOBAL_SEARCH_FIELDNAME = "_globalSearch";
 
 // Unique fieldname identifier for relationship presence.
 export const RELATIONSHIP_PRESENCE_FIELDNAME = "_relationshipPresence";
+
+const OPERATORS_MATCHING_MISSING_RELATIONSHIP = ["empty", "notEquals"];
 
 export interface CustomViewField {
   /**
@@ -345,6 +350,19 @@ export function generateBuilderConfig(
     }
   };
 
+  // Fields searched in a related index (lookup) are transformed as if they were attributes of that
+  // index, the result is then wrapped as a relationship lookup.
+  const transformIndexMap = indexMap.map((indexSettings) =>
+    indexSettings.lookup
+      ? {
+          ...indexSettings,
+          parentName: undefined,
+          parentPath: undefined,
+          parentType: undefined
+        }
+      : indexSettings
+  );
+
   const widgets: Widgets = {
     ...BasicConfig.widgets,
     text: {
@@ -359,7 +377,10 @@ export function generateBuilderConfig(
         />
       ),
       elasticSearchFormatValue: (queryType, val, op, field, _config) => {
-        const indexSettings = fieldValueToIndexSettings(field, indexMap);
+        const indexSettings = fieldValueToIndexSettings(
+          field,
+          transformIndexMap
+        );
         return transformTextSearchToDSL({
           fieldPath: indexSettingsToFieldPath(indexSettings),
           operation: op,
@@ -385,7 +406,10 @@ export function generateBuilderConfig(
         />
       ),
       elasticSearchFormatValue: (queryType, val, op, field, _config) => {
-        const indexSettings = fieldValueToIndexSettings(field, indexMap);
+        const indexSettings = fieldValueToIndexSettings(
+          field,
+          transformIndexMap
+        );
         return transformTextSearchToDSL({
           fieldPath: indexSettingsToFieldPath(indexSettings),
           operation: op,
@@ -410,7 +434,10 @@ export function generateBuilderConfig(
         />
       ),
       elasticSearchFormatValue: (queryType, val, op, field, _config) => {
-        const indexSettings = fieldValueToIndexSettings(field, indexMap);
+        const indexSettings = fieldValueToIndexSettings(
+          field,
+          transformIndexMap
+        );
         return transformTextSearchToDSL({
           fieldPath: indexSettingsToFieldPath(indexSettings),
           operation: op,
@@ -444,7 +471,10 @@ export function generateBuilderConfig(
         />
       ),
       elasticSearchFormatValue: (queryType, val, op, field, _config) => {
-        const indexSettings = fieldValueToIndexSettings(field, indexMap);
+        const indexSettings = fieldValueToIndexSettings(
+          field,
+          transformIndexMap
+        );
         return transformDateSearchToDSL({
           fieldPath: indexSettingsToFieldPath(indexSettings),
           operation: op,
@@ -466,7 +496,10 @@ export function generateBuilderConfig(
         />
       ),
       elasticSearchFormatValue: (queryType, val, op, field, _config) => {
-        const indexSettings = fieldValueToIndexSettings(field, indexMap);
+        const indexSettings = fieldValueToIndexSettings(
+          field,
+          transformIndexMap
+        );
         return transformNumberSearchToDSL({
           fieldPath: indexSettingsToFieldPath(indexSettings),
           operation: op,
@@ -488,7 +521,10 @@ export function generateBuilderConfig(
         />
       ),
       elasticSearchFormatValue: (queryType, val, op, field, _config) => {
-        const indexSettings = fieldValueToIndexSettings(field, indexMap);
+        const indexSettings = fieldValueToIndexSettings(
+          field,
+          transformIndexMap
+        );
         return transformBooleanSearchToDSL({
           fieldPath: indexSettingsToFieldPath(indexSettings),
           operation: op,
@@ -534,7 +570,10 @@ export function generateBuilderConfig(
         />
       ),
       elasticSearchFormatValue: (queryType, val, op, field, _config) => {
-        const indexSettings = fieldValueToIndexSettings(field, indexMap);
+        const indexSettings = fieldValueToIndexSettings(
+          field,
+          transformIndexMap
+        );
         return transformManagedAttributeToDSL({
           fieldPath: indexSettingsToFieldPath(indexSettings),
           operation: op,
@@ -561,7 +600,10 @@ export function generateBuilderConfig(
         />
       ),
       elasticSearchFormatValue: (queryType, val, op, field, _config) => {
-        const indexSettings = fieldValueToIndexSettings(field, indexMap);
+        const indexSettings = fieldValueToIndexSettings(
+          field,
+          transformIndexMap
+        );
         return transformFieldExtensionToDSL({
           fieldPath: indexSettingsToFieldPath(indexSettings),
           operation: op,
@@ -589,7 +631,10 @@ export function generateBuilderConfig(
         />
       ),
       elasticSearchFormatValue: (queryType, val, op, field, _config) => {
-        const indexSettings = fieldValueToIndexSettings(field, indexMap);
+        const indexSettings = fieldValueToIndexSettings(
+          field,
+          transformIndexMap
+        );
         return transformIdentifierToDSL({
           fieldPath: indexSettingsToFieldPath(indexSettings),
           operation: op,
@@ -613,7 +658,10 @@ export function generateBuilderConfig(
         />
       ),
       elasticSearchFormatValue: (queryType, val, op, field, _config) => {
-        const indexSettings = fieldValueToIndexSettings(field, indexMap);
+        const indexSettings = fieldValueToIndexSettings(
+          field,
+          transformIndexMap
+        );
         return transformRelationshipPresenceToDSL({
           fieldPath: indexSettingsToFieldPath(indexSettings),
           operation: op,
@@ -636,7 +684,10 @@ export function generateBuilderConfig(
         />
       ),
       elasticSearchFormatValue: (queryType, val, op, field, _config) => {
-        const indexSettings = fieldValueToIndexSettings(field, indexMap);
+        const indexSettings = fieldValueToIndexSettings(
+          field,
+          transformIndexMap
+        );
         return transformClassificationToDSL({
           fieldPath: indexSettingsToFieldPath(indexSettings),
           operation: op,
@@ -658,7 +709,10 @@ export function generateBuilderConfig(
         />
       ),
       elasticSearchFormatValue: (queryType, val, op, field, _config) => {
-        const indexSettings = fieldValueToIndexSettings(field, indexMap);
+        const indexSettings = fieldValueToIndexSettings(
+          field,
+          transformIndexMap
+        );
         return transformGeoShapeToDSL({
           fieldPath: indexSettingsToFieldPath(indexSettings),
           operation: op,
@@ -684,7 +738,10 @@ export function generateBuilderConfig(
         />
       ),
       elasticSearchFormatValue: (queryType, val, op, field, _config) => {
-        const indexSettings = fieldValueToIndexSettings(field, indexMap);
+        const indexSettings = fieldValueToIndexSettings(
+          field,
+          transformIndexMap
+        );
         return transformRelationshipAutocompleteToDSL({
           fieldPath: field,
           operation: op,
@@ -696,6 +753,35 @@ export function generateBuilderConfig(
       }
     }
   };
+
+  // Searches on relationships stored in their own index are run against that index.
+  Object.values(widgets).forEach((widget: any) => {
+    const formatValue = widget?.elasticSearchFormatValue;
+    if (!formatValue) return;
+
+    widget.elasticSearchFormatValue = (...args: any[]) => {
+      const query = formatValue(...args);
+      const lookup = fieldValueToIndexSettings(args[3], indexMap)?.lookup;
+      if (!lookup || _.isEmpty(query)) {
+        return query;
+      }
+
+      const lookupQuery = relationshipLookupQuery(lookup, query);
+
+      // Records without the relationship also match, like the nested queries do.
+      return OPERATORS_MATCHING_MISSING_RELATIONSHIP.includes(args[2])
+        ? {
+            bool: {
+              should: [
+                lookupQuery,
+                { bool: { must_not: existsQuery(lookup.relationshipIdPath) } }
+              ],
+              minimum_should_match: 1
+            }
+          }
+        : lookupQuery;
+    };
+  });
 
   const types: Types = {
     text: {

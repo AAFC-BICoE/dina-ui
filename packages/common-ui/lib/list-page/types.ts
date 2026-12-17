@@ -194,6 +194,12 @@ export interface ESIndexMapping {
   parentName?: string;
 
   /**
+   * Set when the relationship documents are searched in their own index. The field is then
+   * searched as an attribute of that index.
+   */
+  lookup?: RelationshipLookupSource;
+
+  /**
    * The parent type is the relationship type to be used. This will be used for elastic search
    * filtering. The reason this is used since the same field can be used for multiple relationships.
    *
@@ -305,6 +311,15 @@ export interface DynamicFieldsMappingConfig {
 
   /** Dynamic fields for relationships */
   relationshipFields: RelationshipDynamicField[];
+
+  /**
+   * Relationships whose documents are not stored in the searched index, only referenced by id.
+   * The attributes of these relationships are searched in their own index, then the matching ids
+   * are used to filter the searched documents.
+   *
+   * The key is the relationship name (referencedBy).
+   */
+  relationshipLookups?: Record<string, RelationshipLookupSource>;
 }
 
 export interface DynamicField {
@@ -352,6 +367,37 @@ export interface DynamicField {
 export interface RelationshipDynamicField extends DynamicField {
   referencedBy: string;
   referencedType: string;
+
+  /**
+   * When the related documents are only stored by id, the query is run against their own index
+   * and the matching ids are used to filter the searched documents.
+   */
+  lookup?: RelationshipLookupConfig;
+}
+
+export interface RelationshipLookupSource {
+  /**
+   * Index containing the related documents.
+   *
+   * Example: dina_site_index
+   */
+  indexName: string;
+
+  /**
+   * Path of the related document id within the searched documents.
+   *
+   * Example: data.relationships.site.data.id
+   */
+  relationshipIdPath: string;
+}
+
+export interface RelationshipLookupConfig extends RelationshipLookupSource {
+  /**
+   * Path of the field to query within the related documents.
+   *
+   * Example: data.attributes.siteGeom
+   */
+  fieldPath: string;
 }
 
 /**

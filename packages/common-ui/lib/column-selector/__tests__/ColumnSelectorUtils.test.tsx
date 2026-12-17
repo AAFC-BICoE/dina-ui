@@ -1288,6 +1288,40 @@ describe("ColumnSelectorUtils", () => {
       expect(isColumnSelectable(collectorsMapping)).toBe(false);
     });
 
+    it("isColumnSelectable excludes fields of relationships searched in their own index", () => {
+      const lookup = {
+        indexName: "dina_site_index",
+        relationshipIdPath: "data.relationships.site.data.id"
+      };
+      const siteCodeMapping: ESIndexMapping = {
+        ...habitatMapping,
+        label: "code",
+        value: "site.code",
+        parentName: "site",
+        parentType: "site",
+        lookup
+      };
+      const siteGeomMapping: ESIndexMapping = {
+        ...habitatMapping,
+        label: "siteGeom",
+        value: "included.attributes.siteGeom_site",
+        type: "geoShape",
+        parentName: "site",
+        parentType: "site",
+        dynamicField: {
+          label: "siteGeom",
+          path: "included.attributes.siteGeom",
+          type: "geoShape",
+          referencedBy: "site",
+          referencedType: "site",
+          lookup: { ...lookup, fieldPath: "data.attributes.siteGeom" }
+        } as any
+      };
+
+      expect(isColumnSelectable(siteCodeMapping)).toBe(false);
+      expect(isColumnSelectable(siteGeomMapping)).toBe(false);
+    });
+
     it("generateColumnDefinition does not generate a column for query builder only fields", async () => {
       const indexMappings = [habitatMapping, collectorsMapping];
 

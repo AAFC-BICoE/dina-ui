@@ -132,13 +132,25 @@ export default function CollectingEventListPage() {
         }}
         dynamicFieldMapping={{
           fields: [],
+          // Sites are stored in their own index, the collecting events only reference their id.
+          relationshipLookups: {
+            site: {
+              indexName: "dina_site_index",
+              relationshipIdPath: "data.relationships.site.data.id"
+            }
+          },
           relationshipFields: [
             {
               label: "siteGeom",
               path: "included.attributes.siteGeom",
               type: "geoShape",
               referencedBy: "site",
-              referencedType: "site"
+              referencedType: "site",
+              lookup: {
+                indexName: "dina_site_index",
+                fieldPath: "data.attributes.siteGeom",
+                relationshipIdPath: "data.relationships.site.data.id"
+              }
             },
             {
               label: "name",

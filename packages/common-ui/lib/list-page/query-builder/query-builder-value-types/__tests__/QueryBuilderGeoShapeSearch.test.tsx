@@ -1,4 +1,5 @@
 import { transformGeoShapeToDSL } from "../QueryBuilderGeoShapeSearch";
+import { RELATIONSHIP_LOOKUP_KEY } from "../../query-builder-elastic-search/QueryBuilderRelationshipLookup";
 
 describe("QueryBuilderGeoShapeSearch", () => {
   describe("transformGeoShapeToDSL function", () => {
@@ -67,6 +68,43 @@ describe("QueryBuilderGeoShapeSearch", () => {
       });
 
       expect(result).toEqual({});
+    });
+
+    test("Lookup field builds a relationship lookup against the lookup index", () => {
+      const result = transformGeoShapeToDSL({
+        value: JSON.stringify({
+          selectedOperator: "within",
+          searchShape: sampleShape
+        }),
+        fieldPath: "included.attributes.siteGeom",
+        fieldInfo: {
+          parentType: "site",
+          dynamicField: {
+            lookup: {
+              indexName: "dina_site_index",
+              fieldPath: "data.attributes.siteGeom",
+              relationshipIdPath: "data.relationships.site.data.id"
+            }
+          }
+        } as any,
+        operation: "",
+        queryType: ""
+      });
+
+      expect(result).toEqual({
+        [RELATIONSHIP_LOOKUP_KEY]: {
+          indexName: "dina_site_index",
+          relationshipIdPath: "data.relationships.site.data.id",
+          query: {
+            geo_shape: {
+              "data.attributes.siteGeom": {
+                shape: { type: "polygon", coordinates: sampleShape },
+                relation: "within"
+              }
+            }
+          }
+        }
+      });
     });
   });
 });

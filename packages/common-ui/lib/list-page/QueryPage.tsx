@@ -59,6 +59,10 @@ import {
   processResults
 } from "./query-builder/query-builder-elastic-search/QueryBuilderElasticSearchExport";
 import {
+  hasRelationshipLookup,
+  resolveRelationshipLookups
+} from "./query-builder/query-builder-elastic-search/QueryBuilderRelationshipLookup";
+import {
   CustomViewField,
   useQueryBuilderConfig
 } from "./query-builder/useQueryBuilderConfig";
@@ -706,8 +710,15 @@ export function QueryPage<TData extends KitsuResource>({
       return;
     }
 
+    // Relationship lookups need a search of the related index before the query can be used.
+    const lookupResolution = hasRelationshipLookup(queryDSL)
+      ? resolveRelationshipLookups(queryDSL, apiClient.axios.post)
+      : undefined;
+
     // Save elastic search query for export page
-    setElasticSearchQuery({ ...queryDSL });
+    if (!lookupResolution) {
+      setElasticSearchQuery({ ...queryDSL });
+    }
 
     if (isActionTriggeredQuery.current === true) {
       isActionTriggeredQuery.current = false;
@@ -715,9 +726,20 @@ export function QueryPage<TData extends KitsuResource>({
       const searchId = ++latestSearchId.current;
       const isLatestSearch = () => searchId === latestSearchId.current;
 
+      let requestQueryDSL = queryDSL;
+      const searchRequest = lookupResolution
+        ? lookupResolution.then((resolvedQueryDSL) => {
+            requestQueryDSL = resolvedQueryDSL;
+            if (isLatestSearch()) {
+              setElasticSearchQuery({ ...resolvedQueryDSL });
+            }
+            return elasticSearchRequest(resolvedQueryDSL);
+          })
+        : elasticSearchRequest(queryDSL);
+
       // Fetch data using elastic search.
       // The included section will be transformed from an array to an object with the type name for each relationship.
-      elasticSearchRequest(queryDSL)
+      searchRequest
         .then((result) => {
           if (!isLatestSearch()) return;
           const processedResult = processResults(
@@ -746,7 +768,7 @@ export function QueryPage<TData extends KitsuResource>({
           // If we have reached the count limit, we will need to perform another request for the true
           // query size.
           if (result?.total.value === MAX_COUNT_SIZE) {
-            elasticSearchCountRequest(queryDSL)
+            elasticSearchCountRequest(requestQueryDSL)
               .then((countResult) => {
                 if (!isLatestSearch()) return;
                 setTotalRecords(countResult);
@@ -777,6 +799,14 @@ export function QueryPage<TData extends KitsuResource>({
         .finally(() => {
           // No matter the end result, loading should stop (a newer search keeps it loading).
           if (isLatestSearch()) setLoading(false);
+        });
+    } else if (lookupResolution) {
+      lookupResolution
+        .then((resolvedQueryDSL) =>
+          setElasticSearchQuery({ ...resolvedQueryDSL })
+        )
+        .catch((elasticSearchError) => {
+          setError(elasticSearchError);
         });
     }
   }, [

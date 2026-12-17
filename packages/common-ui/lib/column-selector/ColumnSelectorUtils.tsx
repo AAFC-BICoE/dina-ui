@@ -271,7 +271,16 @@ const QUERY_BUILDER_ONLY_FIELD_TYPES: string[] = ["relationshipAutocomplete"];
  * @returns true if the index mapping can be added as a column.
  */
 export function isColumnSelectable(indexMapping: ESIndexMapping): boolean {
-  return !QUERY_BUILDER_ONLY_FIELD_TYPES.includes(indexMapping.type);
+  // Relationships searched in their own index (lookup) only store the related id in the searched
+  // index, their attributes would be blank.
+  const hasLookup =
+    !!indexMapping.lookup ||
+    !!(indexMapping.dynamicField as RelationshipDynamicField | undefined)
+      ?.lookup;
+
+  return (
+    !hasLookup && !QUERY_BUILDER_ONLY_FIELD_TYPES.includes(indexMapping.type)
+  );
 }
 
 export interface GenerateColumnDefinitionProps<TData extends KitsuResource> {
