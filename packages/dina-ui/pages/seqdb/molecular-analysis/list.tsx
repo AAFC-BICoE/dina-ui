@@ -7,11 +7,22 @@ import { MolecularAnalysisWorkflowList } from "../../../components/molecular-ana
 import PageLayout from "../../../components/page/PageLayout";
 import { DinaMessage } from "../../../intl/dina-ui-intl";
 import { SeqdbMessage } from "../../../intl/seqdb-intl";
+import { useAccount } from "common-ui";
 
 /** The tabs of the page, in order. The value is used in the "tab" URL parameter. */
 const TABS = ["workflows", "search"];
 
+/** Roles allowed to start and delete workflows. */
+const EDITOR_ROLES = ["user", "super-user"];
+
 export default function MolecularAnalysisListPage() {
+  const { isAdmin, rolesPerGroup } = useAccount();
+  const canEdit =
+    !!isAdmin ||
+    Object.values(rolesPerGroup ?? {}).some((roles) =>
+      roles?.some((role) => EDITOR_ROLES.includes(role))
+    );
+
   const router = useRouter();
   const { tab, queryTree } = router.query;
 
@@ -45,12 +56,14 @@ export default function MolecularAnalysisListPage() {
       titleId="molecularAnalysis"
       buttonBarContent={
         <div className="flex d-flex">
-          <Link
-            href="/seqdb/molecular-analysis-workflow/run"
-            className="btn btn-primary ms-auto"
-          >
-            <SeqdbMessage id="startNewWorkflow" />
-          </Link>
+          {canEdit && (
+            <Link
+              href="/seqdb/molecular-analysis-workflow/run"
+              className="btn btn-primary ms-auto"
+            >
+              <SeqdbMessage id="startNewWorkflow" />
+            </Link>
+          )}
         </div>
       }
     >
@@ -64,7 +77,7 @@ export default function MolecularAnalysisListPage() {
           </Tab>
         </TabList>
         <TabPanel>
-          <MolecularAnalysisWorkflowList />
+          <MolecularAnalysisWorkflowList canDelete={canEdit} />
         </TabPanel>
         <TabPanel>
           <MolecularAnalysisRunItemSearch />
