@@ -501,7 +501,7 @@ describe("hierarchyScientificNames", () => {
     const root = option.series[0].data[0];
 
     expect(root.label.formatter).toContain("{taxon|Diptera, Hymenoptera}");
-    expect(root.label.formatter).toContain("{taxon|Diptera, Hymenoptera}\\n");
+    expect(root.label.formatter).toContain("{taxon|Diptera, Hymenoptera}\n");
     expect(root.label.formatter).toContain("Drawer 12");
     expect(option.tooltip.formatter({ data: root })).toContain(
       "Diptera, Hymenoptera"
