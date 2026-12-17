@@ -10,7 +10,7 @@ import {
 import { useState } from "react";
 import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
-import { waitFor, within } from "@testing-library/react";
+import { waitFor, within, act } from "@testing-library/react";
 import {
   TEST_MOLECULAR_ANALYSIS,
   TEST_MOLECULAR_ANALYSIS_ITEMS_WITH_RUN,
@@ -31,6 +31,11 @@ import {
   TEST_METADATA_4,
   TEST_MOLECULAR_ANALYSIS_ITEMS_WITH_RUN_ITEM_ID
 } from "../__mocks__/MolecularAnalysisMocks";
+import {
+  AttachmentSelectionContext,
+  createAttachmentSelection,
+  ExportButtonText
+} from "../../../molecular-analysis/AttachmentSelection";
 import { MolecularAnalysisRunItemUsageType } from "../../../../types/seqdb-api/resources/molecular-analysis/MolecularAnalysisRunItem";
 
 // Mock API responses
@@ -1422,6 +1427,115 @@ describe("Molecular Analysis Workflow - Step 5 - Molecular Analysis Results Step
         ],
         { apiBaseUrl: "/seqdb-api" }
       );
+    });
+  });
+
+  describe("Selecting attachments for export", () => {
+    it("Unselects only the attachments that are no longer on the page", async () => {
+      // One distinct file per place: the item to detach, the item to keep, a QC and the run.
+      const DETACHED_ID = TEST_METADATA_4.id;
+      const ITEM_ID = TEST_METADATA_3.id;
+      const QC_ID = TEST_METADATA_2.id;
+      const RUN_ID = "run-only-metadata-id";
+      const identifier = (id: string) => ({ id, type: "metadata" });
+      const results = {
+        "result-detach": [DETACHED_ID],
+        "result-keep": [ITEM_ID, "deleted-metadata-id"]
+      };
+
+      let detached = false;
+      const runItem = (name: string, resultId?: string) => ({
+        id: `generic-${name}`,
+        type: "generic-molecular-analysis-item",
+        materialSample: TEST_MATERIAL_SAMPLE_SUMMARY[0],
+        molecularAnalysisRunItem: {
+          id: `run-item-${name}`,
+          type: "molecular-analysis-run-item",
+          name,
+          run: TEST_MOLECULAR_ANALYSIS_RUN,
+          ...(resultId && {
+            result: { id: resultId, type: "molecular-analysis-result" }
+          })
+        }
+      });
+      const get = jest.fn<any, any>(async (path, params) => {
+        if (
+          path === "/seqdb-api/generic-molecular-analysis-item" &&
+          filterIncludes(params, TEST_MOLECULAR_ANALYSIS_WITH_RUN_ID)
+        ) {
+          return {
+            data: [
+              runItem("Item To Detach", detached ? undefined : "result-detach"),
+              runItem("Item To Keep", "result-keep")
+            ]
+          };
+        }
+        if (
+          path ===
+          `seqdb-api/molecular-analysis-run/${TEST_MOLECULAR_ANALYSIS_RUN_ID}`
+        ) {
+          return { data: { attachments: [identifier(RUN_ID)] } };
+        }
+        return mockGet(path, params);
+      });
+      const bulkGet = jest.fn(async (paths) => {
+        const fallback = await mockBulkGet(paths);
+        return paths.map((path, index) => {
+          const resultId = Object.keys(results).find((id) => path.includes(id));
+          return resultId
+            ? {
+                id: resultId,
+                type: "molecular-analysis-result",
+                attachments: results[resultId].map(identifier)
+              }
+            : fallback[index];
+        });
+      });
+      const save = jest.fn(async (ops) => {
+        detached = detached || ops.some((op) => op.delete);
+        return mockSave(ops);
+      });
+
+      // Picked before the page loaded: one file still there, one detached and one deleted.
+      const selection = createAttachmentSelection();
+      selection.setSelectedIds([
+        ITEM_ID,
+        "detached-earlier-id",
+        "deleted-metadata-id"
+      ]);
+
+      const wrapper = mountWithAppContext(
+        <AttachmentSelectionContext.Provider value={selection}>
+          <ExportButtonText selection={selection} />
+          <TestComponentWrapper />
+        </AttachmentSelectionContext.Provider>,
+        { apiContext: { apiClient: { get }, bulkGet, save } } as any
+      );
+      await waitForLoadingToDisappear();
+      await waitFor(() =>
+        expect(selection.getSelectedIds()).toEqual([ITEM_ID])
+      );
+
+      // Tick every run item file, then pick the QC and run files.
+      await userEvent.click(
+        wrapper.getAllByRole("checkbox", { name: "Select all attachments" })[0]
+      );
+      act(() =>
+        selection.setSelectedIds([...selection.getSelectedIds(), QC_ID, RUN_ID])
+      );
+      expect(wrapper.getByText("Export Selected (4)")).toBeInTheDocument();
+
+      await userEvent.click(
+        within(wrapper.getByText("Item To Detach").closest("tr")!).getByRole(
+          "button",
+          { name: /detach all/i }
+        )
+      );
+
+      await waitFor(() =>
+        expect(wrapper.getByText("Export Selected (3)")).toBeInTheDocument()
+      );
+      expect(selection.getSelectedIds()).toEqual([ITEM_ID, QC_ID, RUN_ID]);
     });
   });
 

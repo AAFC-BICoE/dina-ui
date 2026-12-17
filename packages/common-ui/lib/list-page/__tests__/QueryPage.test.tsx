@@ -147,11 +147,19 @@ describe("QueryPage test", () => {
       "/collection-api/material-sample/7c2b6795-02bb-4edd-97af-589527ef3e7f"
     );
 
-    // Verify that only one storage unit usage was deleted (since only one has an attached storage unit)
-    expect(mockBulkDeleteResources).lastCalledWith(
-      ["01919485-ed65-7a79-9080-91445b897ef4"],
-      { apiBaseUrl: "/collection-api", resourceType: "storage-unit-usage" }
-    );
+    // Verify each sample's organisms and storage unit usage were deleted
+    const organismOptions = {
+      apiBaseUrl: "/collection-api",
+      resourceType: "organism"
+    };
+    expect(mockBulkDeleteResources.mock.calls).toEqual([
+      [["organism-1", "organism-2"], organismOptions],
+      [["organism-3"], organismOptions],
+      [
+        ["01919485-ed65-7a79-9080-91445b897ef4"],
+        { apiBaseUrl: "/collection-api", resourceType: "storage-unit-usage" }
+      ]
+    ]);
 
     await waitFor(() => {
       expect(
@@ -166,6 +174,39 @@ describe("QueryPage test", () => {
     await waitFor(() => {
       expect(mockReload).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it("Bulk Delete cleans up the material samples deleted before a failure", async () => {
+    mockDelete
+      .mockResolvedValueOnce({})
+      .mockRejectedValueOnce({ response: { status: 403 } });
+    const wrapper = mountWithAppContext(
+      <DinaForm initialValues={{}}>
+        <MaterialSampleListPage />
+      </DinaForm>,
+      testCtx
+    );
+    await waitForLoadingToDisappear();
+
+    await userEvent.click(
+      wrapper.getByRole("checkbox", { name: /check all/i })
+    );
+    await userEvent.click(
+      wrapper.container.querySelector(".bulk-actions-dropdown button")!
+    );
+    await userEvent.click(
+      wrapper.getByRole("button", { name: /delete selected/i })
+    );
+    await userEvent.click(wrapper.getByRole("button", { name: /yes/i }));
+
+    // Only the first sample was deleted, so only its organisms are removed
+    await waitFor(() => expect(mockDelete).toHaveBeenCalledTimes(2));
+    expect(mockBulkDeleteResources.mock.calls).toEqual([
+      [
+        ["organism-1", "organism-2"],
+        { apiBaseUrl: "/collection-api", resourceType: "organism" }
+      ]
+    ]);
   });
 
   it("Clears the checked rows when the selected groups change", async () => {

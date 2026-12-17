@@ -386,14 +386,18 @@ export function applySourceFilteringString(
  *
  * @param elasticSearchQuery The root elastic search query to apply group query logic to.
  * @param groups An array of groups to apply to the query.
+ * @param groupRelationshipType For documents without a group of their own, the type of the included
+ *                              resource holding the group. Example: `molecular-analysis-run`
  */
-export function applyGroupFilters(elasticSearchQuery: any, groups: string[]) {
+export function applyGroupFilters(
+  elasticSearchQuery: any,
+  groups: string[],
+  groupRelationshipType?: string
+) {
   // No groups to filter on.
   if (groups.length === 0) {
     return elasticSearchQuery;
   }
-
-  const multipleGroups = groups.length > 1;
 
   return {
     query: {
@@ -401,15 +405,40 @@ export function applyGroupFilters(elasticSearchQuery: any, groups: string[]) {
         ...(elasticSearchQuery?.query?.bool ?? []),
         must: [
           ...(elasticSearchQuery?.query?.bool?.must ?? []),
-          {
-            [multipleGroups ? "terms" : "term"]: {
-              "data.attributes.group": multipleGroups ? groups : groups[0]
-            }
-          }
+          groupQuery(groups, groupRelationshipType)
         ]
       }
     }
   };
+}
+
+/**
+ * Query matching documents belonging to any of the provided groups.
+ *
+ * @param groups Groups to match, at least one.
+ * @param groupRelationshipType For documents without a group of their own, the type of the included
+ *                              resource holding the group.
+ */
+export function groupQuery(groups: string[], groupRelationshipType?: string) {
+  const multipleGroups = groups.length > 1;
+  const operator = multipleGroups ? "terms" : "term";
+  const value = multipleGroups ? groups : groups[0];
+
+  return groupRelationshipType
+    ? {
+        nested: {
+          path: "included",
+          query: {
+            bool: {
+              must: [
+                { [operator]: { "included.attributes.group": value } },
+                includedTypeQuery(groupRelationshipType)
+              ]
+            }
+          }
+        }
+      }
+    : { [operator]: { "data.attributes.group": value } };
 }
 
 /**
@@ -465,8 +494,13 @@ export function applyRootQuery(elasticSearchQuery: any, customQuery: any) {
  * transfered to an array.
  *
  * @param results Elasticsearch JSON result
+ * @param reverseRelationshipTypes Types of included resources pointing to the document. They are
+ *                                 not part of its relationships so they are added using their type.
  */
-export function processResults(result: any) {
+export function processResults(
+  result: any,
+  reverseRelationshipTypes?: string[]
+) {
   return result?.hits.map((rslt) => {
     return {
       id: rslt._source?.data?.id,
@@ -486,9 +520,16 @@ export function processResults(result: any) {
               : relationshipData?.id === currentID;
           });
 
+          if (
+            relationshipKeys.length === 0 &&
+            reverseRelationshipTypes?.includes(currentIncluded?.type)
+          ) {
+            relationshipKeys.push(currentIncluded.type);
+          }
+
           relationshipKeys.forEach((key) => {
             if (!includedAccumulator[key]) {
-              if (Array.isArray(relationships[key].data)) {
+              if (Array.isArray(relationships[key]?.data)) {
                 // if true, always use an array.
                 includedAccumulator[key] = [currentIncluded];
               } else {

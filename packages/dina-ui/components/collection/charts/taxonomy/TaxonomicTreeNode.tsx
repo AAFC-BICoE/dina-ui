@@ -3,73 +3,42 @@ import { Tooltip, useApiClient } from "common-ui";
 import { useMessage } from "../../context/MessageContext";
 import { LoadingSpinner } from "common-ui";
 import { findAgg } from "../findAgg";
+import useVocabularyOptions from "../../useVocabularyOptions";
+import { TAXONOMIC_RANK_VOCABULARY_PATH } from "../../../controlled-vocabulary/controlledVocabularyItemUtils";
 
 const CLASSIFICATION =
   "data.attributes.targetIdentifiableEntitySummary.primaryDetermination.classification";
 
-/** Kingdom-to-species terms aggregation shared by the taxonomic tree and chart. */
-export const TAXONOMY_AGGS = {
-  by_kingdom: {
-    terms: {
-      field: `${CLASSIFICATION}.kingdom.keyword`,
-      size: 100,
-      missing: "MISSING KINGDOM"
-    },
-    aggs: {
-      by_phylum: {
+/**
+ * Nested terms aggregation with one level per rank (`by_<rank key>`), in the order given.
+ * Shared by the taxonomic tree and chart.
+ */
+export function buildTaxonomyAggs(rankKeys: string[]) {
+  return rankKeys.reduceRight<Record<string, any>>(
+    (childAggs, rank, index) => ({
+      [`by_${rank}`]: {
         terms: {
-          field: `${CLASSIFICATION}.phylum.keyword`,
-          size: 100,
-          missing: "MISSING PHYLUM"
+          field: `${CLASSIFICATION}.${rank}.keyword`,
+          size: 10000,
+          // Placeholder bucket so lower ranks still show when this one is missing; the last rank needs none.
+          ...(index < rankKeys.length - 1
+            ? { missing: `MISSING ${rank.toUpperCase()}` }
+            : {})
         },
-        aggs: {
-          by_class: {
-            terms: {
-              field: `${CLASSIFICATION}.class.keyword`,
-              size: 100,
-              missing: "MISSING CLASS"
-            },
-            aggs: {
-              by_order: {
-                terms: {
-                  field: `${CLASSIFICATION}.order.keyword`,
-                  size: 100,
-                  missing: "MISSING ORDER"
-                },
-                aggs: {
-                  by_family: {
-                    terms: {
-                      field: `${CLASSIFICATION}.family.keyword`,
-                      size: 10000,
-                      missing: "MISSING FAMILY"
-                    },
-                    aggs: {
-                      by_genus: {
-                        terms: {
-                          field: `${CLASSIFICATION}.genus.keyword`,
-                          size: 10000,
-                          missing: "MISSING GENUS"
-                        },
-                        aggs: {
-                          by_species: {
-                            terms: {
-                              field: `${CLASSIFICATION}.species.keyword`,
-                              size: 10000
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
+        ...(Object.keys(childAggs).length ? { aggs: childAggs } : {})
       }
-    }
-  }
-};
+    }),
+    {}
+  );
+}
+
+/** The taxonomic ranks from the API, in vocabulary (position) order. */
+export function useTaxonomicRanks() {
+  const { loading, vocabOptions } = useVocabularyOptions({
+    path: TAXONOMIC_RANK_VOCABULARY_PATH
+  });
+  return { loading, rankOptions: vocabOptions };
+}
 
 export function prunePlaceholders(node) {
   if (!node) return null;
@@ -109,52 +78,45 @@ export default function TaxonomicTreeNode({ query }) {
   const { apiClient } = useApiClient();
 
   const [root, setRoot] = useState<TreeNodeData | null>(null);
+  const { loading: ranksLoading, rankOptions } = useTaxonomicRanks();
+  const rankKeys = rankOptions.map((option) => option.value);
 
-  function buildTree(buckets: any[], parentId = ""): TreeNodeData[] {
+  function buildTree(buckets: any[], depth = 0, parentId = ""): TreeNodeData[] {
     return buckets.map((b) => {
       // Path-based id: unique per branch and must match TaxonomicChart's ids for drilldown.
       const id = `${parentId}/${b.key}`;
-      const node: TreeNodeData = {
+      const nextRank = rankKeys[depth + 1];
+      const childAgg = nextRank && findAgg(b, `by_${nextRank}`);
+      return {
         id,
         name: b.key,
         count: b.doc_count ?? 0,
-        children: []
+        children: childAgg ? buildTree(childAgg.buckets, depth + 1, id) : []
       };
-
-      const phylumAgg = findAgg(b, "by_phylum");
-      const classAgg = findAgg(b, "by_class");
-      const orderAgg = findAgg(b, "by_order");
-      const familyAgg = findAgg(b, "by_family");
-      const genusAgg = findAgg(b, "by_genus");
-      const speciesAgg = findAgg(b, "by_species");
-
-      if (phylumAgg) node.children = buildTree(phylumAgg.buckets, id);
-      if (classAgg) node.children = buildTree(classAgg.buckets, id);
-      if (orderAgg) node.children = buildTree(orderAgg.buckets, id);
-      if (familyAgg) node.children = buildTree(familyAgg.buckets, id);
-      if (genusAgg) node.children = buildTree(genusAgg.buckets, id);
-      if (speciesAgg) node.children = buildTree(speciesAgg.buckets, id);
-
-      return node;
     });
   }
 
   useEffect(() => {
+    if (ranksLoading) return;
     async function load() {
+      if (!rankKeys.length) {
+        setRoot({ id: "root", name: "Taxonomic Tree", count: 0, children: [] });
+        return;
+      }
       try {
         const response = await apiClient.axios.post(
           "search-api/search-ws/search",
           {
             size: 0,
             query,
-            aggs: TAXONOMY_AGGS
+            aggs: buildTaxonomyAggs(rankKeys)
           },
           { params: { indexName: "dina_material_sample_index" } }
         );
 
         const aggs = response.data.aggregations;
-        const kingdomAgg = findAgg(aggs, "by_kingdom");
-        const buckets = kingdomAgg?.buckets || [];
+        const topRankAgg = findAgg(aggs, `by_${rankKeys[0]}`);
+        const buckets = topRankAgg?.buckets || [];
 
         const tree: TreeNodeData = {
           id: "root",
@@ -174,7 +136,7 @@ export default function TaxonomicTreeNode({ query }) {
     }
 
     load();
-  }, [query]);
+  }, [query, ranksLoading, rankKeys.join("|")]);
 
   if (!root)
     return (

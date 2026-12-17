@@ -3,9 +3,9 @@ import {
   DataEntryField,
   DateField,
   generateUUIDTree,
-  MultilingualDescription,
   TextField,
-  useDinaFormContext
+  useDinaFormContext,
+  MultilingualTextFields
 } from "common-ui";
 import { AttachmentsField, GroupSelectField, ProjectSelectField } from "..";
 import { DinaMessage, useDinaIntl } from "../../intl/dina-ui-intl";
@@ -99,7 +99,11 @@ export function ProjectFormLayout() {
           label={formatMessage("field_endDate")}
         />
       </div>
-      <MultilingualDescription />
+      <MultilingualTextFields
+        name="multilingualDescription"
+        labelPrefix="field_description"
+        multiLines={true}
+      />
       <DataEntryField
         legend={<DinaMessage id="projectFieldExtensions" />}
         name="extensionValues"

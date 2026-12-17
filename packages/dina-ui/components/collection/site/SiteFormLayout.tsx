@@ -2,13 +2,13 @@ import { useEffect, useState } from "react";
 import { useField, useFormikContext } from "formik";
 import {
   DateField,
-  MultilingualDescription,
   DinaFormSection,
   TextField,
   useDinaFormContext,
   FieldSet,
   QueryTable,
-  SimpleSearchFilterBuilder
+  SimpleSearchFilterBuilder,
+  MultilingualTextFields
 } from "common-ui";
 import {
   AttachmentsField,
@@ -107,7 +107,11 @@ export default function SiteFormLayout({
           )}
         </div>
       </div>
-      <MultilingualDescription />
+      <MultilingualTextFields
+        name="multilingualDescription"
+        labelPrefix="field_description"
+        multiLines={true}
+      />
       <ManagedAttributesEditor
         valuesPath="managedAttributes"
         managedAttributeApiPath="collection-api/controlled-vocabulary-item"

@@ -14,7 +14,6 @@ import {
   ControlledVocabularyItem,
   ManagedAttribute,
   MaterialSample,
-  Vocabulary,
   VocabularyElement
 } from "../../../types/collection-api";
 import { useWorkbookContext } from "../WorkbookProvider";
@@ -48,7 +47,8 @@ import {
 import {
   COLLECTION_MANAGED_ATTRIBUTE_ID,
   COLLECTION_OTHER_IDENTIFIERS_ID,
-  OBJECT_STORE_MANAGED_ATTRIBUTE_ID
+  OBJECT_STORE_MANAGED_ATTRIBUTE_ID,
+  TAXONOMIC_RANK_VOCABULARY_PATH
 } from "@dina-ui/components/controlled-vocabulary/controlledVocabularyItemUtils";
 
 export function useColumnMapping() {
@@ -153,8 +153,8 @@ export function useColumnMapping() {
   );
 
   const { loading: taxonomicRankLoading, response: taxonomicRankResp } =
-    useQuery<Vocabulary>({
-      path: "collection-api/vocabulary2/taxonomicRank",
+    useQuery<ControlledVocabularyItem[]>({
+      path: TAXONOMIC_RANK_VOCABULARY_PATH,
       page: { limit: 1000 }
     });
 
@@ -272,7 +272,8 @@ export function useColumnMapping() {
   ];
 
   const identifiers = attrRespMaterialSampleOtherIdentifiers?.data ?? [];
-  const taxonomicRanks = taxonomicRankResp?.data?.vocabularyElements || [];
+  // Rank items have the same key/name/multilingualTitle fields the mapping uses.
+  const taxonomicRanks = (taxonomicRankResp?.data ?? []) as VocabularyElement[];
   const assemblages = (assemblageResp?.data || []).map((item) => ({
     ...item,
     type: "assemblage"

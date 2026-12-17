@@ -17,7 +17,10 @@ export function AssociatedMaterialSampleSearchBoxField({
   function defaultReadOnlyRender(value) {
     return (
       value && (
-        <ExternalLink href={`/collection/material-sample/view?id=${value?.id}`}>
+        <ExternalLink
+          wrap
+          href={`/collection/material-sample/view?id=${value?.id}`}
+        >
           {value?.materialSampleName || value?.id}
         </ExternalLink>
       )

@@ -1,4 +1,3 @@
-export type MultiligualName = {
-  languageCode: string;
-  name: string;
-};
+import { MultilingualPair } from "./MultilingualField";
+
+export type MultiligualName = MultilingualPair<"name", "languageCode">;

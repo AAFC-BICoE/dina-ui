@@ -1,8 +1,8 @@
 import { DinaForm } from "common-ui";
-import _ from "lodash";
 import { ViewPageLayout } from "../../../components";
 import { Institution } from "../../../types/collection-api";
 import { InstitutionFormLayout } from "./edit";
+import { multilingualFieldsForForm } from "../../../utils/multilingualFieldsUtils";
 
 export default function InstitutionDetailsPage() {
   return (
@@ -10,15 +10,7 @@ export default function InstitutionDetailsPage() {
       form={(props) => (
         <DinaForm<Institution>
           {...props}
-          initialValues={{
-            ...props.initialValues,
-            // Convert multilingualDescription to editable Dictionary format:
-            multilingualDescription: _.fromPairs<string | undefined>(
-              props.initialValues.multilingualDescription?.descriptions?.map(
-                ({ desc, lang }) => [lang ?? "", desc ?? ""]
-              )
-            )
-          }}
+          initialValues={multilingualFieldsForForm(props.initialValues)}
         >
           <InstitutionFormLayout />
         </DinaForm>

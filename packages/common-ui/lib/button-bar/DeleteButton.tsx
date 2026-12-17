@@ -2,16 +2,13 @@ import { useRouter } from "next/router";
 import { CSSProperties, ReactNode, useContext } from "react";
 import {
   ApiClientContext,
-  DoOperationsOptions,
-  useApiClient
+  DoOperationsOptions
 } from "../api-client/ApiClientContext";
 import { CommonMessage } from "../intl/common-ui-intl";
 import { AreYouSureModal } from "../modal/AreYouSureModal";
 import { useModal } from "../modal/modal";
-import { MaterialSample } from "@dina-ui/types/collection-api";
-import { KitsuResponse } from "kitsu";
-import { StorageUnitUsage } from "@dina-ui/types/collection-api/resources/StorageUnitUsage";
 import { FaTrash } from "react-icons/fa";
+import { useCascadeDelete } from "./useCascadeDelete";
 
 interface DeleteButtonProps {
   /** Additional button classes. */
@@ -41,7 +38,8 @@ interface DeleteButtonProps {
 
   reload?: boolean;
 
-  deleteRelationships?: boolean;
+  /** Relationships whose records are deleted along with the resource. */
+  cascadeDelete?: string[];
 
   /** Optional warning message to display in the confirmation modal. */
   messageBody?: ReactNode;
@@ -60,53 +58,33 @@ export function DeleteButton({
   onDeleted,
   children,
   style,
-  deleteRelationships = false,
+  cascadeDelete: relationships,
   messageBody
 }: DeleteButtonProps) {
   const { openModal } = useModal();
   const { doOperations } = useContext(ApiClientContext);
   const router = useRouter();
-  const { apiClient, save } = useApiClient();
+  const cascadeDelete = useCascadeDelete();
 
   async function doDelete() {
-    let materialSample: KitsuResponse<MaterialSample, undefined> = {
-      data: { id: "", type: "material-sample" },
-      meta: undefined
-    };
-    if (type === "material-sample" && deleteRelationships) {
-      materialSample = await apiClient.get<MaterialSample>(
-        `collection-api/material-sample/${id}`,
-        {
-          include: "storageUnitUsage"
-        }
-      );
-    }
-    await doOperations(
-      [
-        {
-          op: "DELETE",
-          path: `${type}/${id}`
-        }
-      ],
-      options
-    );
-
-    // Delete StorageUnitUsage if there is one linked
-    if (materialSample.data.storageUnitUsage?.id && deleteRelationships) {
-      await save<StorageUnitUsage>(
-        [
-          {
-            delete: {
-              id: materialSample.data.storageUnitUsage?.id ?? null,
-              type: "storage-unit-usage"
+    await cascadeDelete(
+      {
+        apiBaseUrl: options?.apiBaseUrl,
+        type,
+        id: id as string,
+        relationships
+      },
+      () =>
+        doOperations(
+          [
+            {
+              op: "DELETE",
+              path: `${type}/${id}`
             }
-          }
-        ],
-        {
-          apiBaseUrl: "/collection-api"
-        }
-      );
-    }
+          ],
+          options
+        )
+    );
 
     onDeleted?.();
 

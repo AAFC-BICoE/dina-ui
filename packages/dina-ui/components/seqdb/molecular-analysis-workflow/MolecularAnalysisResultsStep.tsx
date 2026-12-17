@@ -23,6 +23,7 @@ import { useMolecularAnalysisRunColumns } from "../../molecular-analysis/useMole
 import { useState } from "react";
 import { FaMagic } from "react-icons/fa";
 import { AttachmentsEditor } from "../../object-store";
+import { useUnselectRemovedAttachments } from "../../molecular-analysis/AttachmentSelection";
 import { ResourceIdentifierObject } from "jsonapi-typescript";
 
 export interface MolecularAnalysisResultsStepProps {
@@ -66,6 +67,18 @@ export function MolecularAnalysisResultsStep({
     molecularAnalysisId,
     skipAutoEditMode: true
   });
+
+  useUnselectRemovedAttachments(
+    loading || !sequencingRunItems
+      ? undefined
+      : [
+          ...sequencingRunItems.flatMap(
+            (item) => item.molecularAnalysisRunItem?.result?.attachments ?? []
+          ),
+          ...(qualityControls ?? []).flatMap((qc) => qc.attachments ?? []),
+          ...attachments
+        ]
+  );
 
   const [autoSelectAttachmentsClicked, setAutoSelectAttachmentsClicked] =
     useState<boolean>(false);

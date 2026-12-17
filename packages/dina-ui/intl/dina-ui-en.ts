@@ -80,6 +80,7 @@ export const DINAUI_MESSAGES_ENGLISH = {
   datasetAgentRole_metadataProvider: "Metadata Provider",
   datasetAgentRole_publisher: "Publisher",
   datasetAgentRoles: "Agent Roles",
+  datasetExportReady: "Darwin Core Archive Ready",
   datasetExportButtonText: "Export",
   datasetExportVersionPrompt:
     "Keep the current dataset version, or enter a new one to update the dataset before exporting.",
@@ -127,13 +128,18 @@ export const DINAUI_MESSAGES_ENGLISH = {
   field_methodSteps: "Method Steps",
   field_north: "North",
   field_publicationDate: "Publication Date",
+  field_qcType: "Quality Control Type",
   field_qualityControlDescriptions: "Quality Control Descriptions",
+  field_qualityControlName: "Quality Control Name",
+  field_qualityControlType: "Quality Control Type",
   field_rank: "Rank",
   field_samplingDescription: "Sampling Description",
   field_south: "South",
   field_studyExtent: "Study Extent",
+  field_tabularResults: "Tabular Results",
   field_thesaurus: "Thesaurus",
   field_usageTerms: "Usage Terms",
+  field_usageType: "Usage Type",
   field_west: "West",
   peopleTitle: "People",
   agentsSectionTitle: "Agents",
@@ -330,7 +336,7 @@ export const DINAUI_MESSAGES_ENGLISH = {
   createNewLabel: "Create New",
   createNewMaterialSamples: "Create New Material Samples",
   createNewView: "Create New View",
-  createSampleWithFormTemplate: "Create Sample",
+  createSampleWithFormTemplate: "Create Material Sample",
   createSavedSearch: "Create Saved Search",
   createSplitWorkflow: "Create Split",
   createStorage: "Create Storage",
@@ -484,7 +490,7 @@ export const DINAUI_MESSAGES_ENGLISH = {
     "Method used during an Collecting Event. Examples: UV light trap, bottom traw",
   field_collectingEventHost: "Host",
   field_collectingEventHost_tooltip:
-    "Observed host of the material-sample at the time of the collecting-event",
+    "Observed host of the material sample at the time of the collecting event",
   field_collectingEventSubstrate: "Substrate",
   field_collectingEventSubstrate_tooltip:
     "Observed surface on which an organism was collected and understood to have lived",
@@ -536,7 +542,7 @@ export const DINAUI_MESSAGES_ENGLISH = {
     "The degree to which an Organism survives, reproduces, and expands its range at the given place and time.",
   field_dwcFieldNumber: "Collection Number",
   field_dwcFieldNumber_tooltip:
-    "An identifier given to the event in the field at the time of collecting one or more samples. Often serves as a link between field notes and the Event.",
+    "An identifier given to the event in the field at the time of collecting one or more material samples. Often serves as a link between field notes and the Event.",
   field_dwcGeodeticDatum: "Geodetic Datum",
   field_dwcGeodeticDatum_tooltip:
     "The geodetic datum upon which the geographic coordinates given in decimalLatitude and decimalLongitude is based. Recommended best practice is to use the EPSG code. Examples: EPSG:4326 (EPSG code for WGS84)",
@@ -620,21 +626,22 @@ export const DINAUI_MESSAGES_ENGLISH = {
   field_isRestricted: "Is Restricted",
   field_isBaseForSplitByType: "Split Names Start From",
   splitNamesFromParent: "Parent of another type",
-  splitNamesFromThisSample: "This sample",
+  splitNamesFromThisSample: "This material sample",
   splitNamesStartFromHelp:
     "This setting is only relevant when using a Material Sample Type split strategy.",
   splitNamesFromParentDescription:
-    "Default. Names start from the nearest sample above with a different type.",
+    "Default. Names start from the nearest material sample above with a different type.",
   splitNamesFromThisSampleDescription:
-    "Names for samples split below this one start from this sample.",
+    "Names for material samples split below this one start from this material sample.",
   splitNamesFromParentRule:
-    "The search keeps moving up until it finds a sample of a different type. Here ABC-123-a is the same type, so it continues to ABC-123.",
+    "The search keeps moving up until it finds a material sample of a different type. Here ABC-123-a is the same type, so it continues to ABC-123.",
   splitNamesFromThisSampleRule:
-    "With this setting on, the search stops at this sample, even though a higher sample (ABC-123) has a different type.",
+    "With this setting on, the search stops at this material sample, even though a higher material sample (ABC-123) has a different type.",
   splitHowBaseIsFound: "How the base is found",
-  splitHowBaseIsFoundStep1: "Start at the parent of the sample being split.",
+  splitHowBaseIsFoundStep1:
+    "Start at the parent of the material sample being split.",
   splitHowBaseIsFoundStep2:
-    "Stop if that sample has this setting on, or has a different type.",
+    "Stop if that material sample has this setting on, or has a different type.",
   splitHowBaseIsFoundStep3: "Otherwise move up one level and check again.",
   splitExampleWholeOrganism: "Whole Organism",
   splitExampleOrganismPart: "Organism Part",
@@ -650,7 +657,7 @@ export const DINAUI_MESSAGES_ENGLISH = {
   splitExampleKeepGoing: "keep going up",
   splitExampleStop: "stop: names start here",
   splitExampleFooter:
-    "Numbers show the order levels are checked. Dashed rows are the new children. Sample IDs and types are examples.",
+    "Numbers show the order levels are checked. Dashed rows are the new children. Material sample IDs and types are examples.",
   field_isolatedBy: "Isolated By",
   field_isolatedOn: "Isolated On",
   field_isolationRemarks: "Isolation Remarks",
@@ -822,15 +829,27 @@ export const DINAUI_MESSAGES_ENGLISH = {
   formTemplatePrivate_tooltip: "Form template is visible only to you.",
   formTemplatePublic_tooltip:
     "Form template is visible to everyone that is part of the {group} group.",
-  formTemplateSelection: "Form Template",
+  formTemplateButtonLabel: "Form Template:",
+  formTemplateMoreResults:
+    "Only the newest templates are listed. Search to find others.",
+  formTemplateNone: "None (All Fields)",
+  formTemplateNoneOption: "No template (all fields)",
+  formTemplateSearch: "Search form templates",
   formTemplates: "Form Templates",
   fromDinaUserGuide: "From DINA User Guide.",
   fromParent: "(from {parentLink})",
   generateBatch: "Generate Batch",
   generateLabel: "Generate Label",
+  generateLabelError:
+    "Unable to generate labels. Please try again or contact support.",
+  generateLabelsForSelected: "Generate Labels for Selected",
   generateSeries: "Generate Series",
   generatingReport: "Generating Report...",
   geoReferenceAssertion: "Georeference Assertion",
+  noReportTemplatesAvailable:
+    "No report templates are available for your groups.",
+  selectedSamplesForLabelError:
+    "Unable to load all selected material samples. No labels were generated.",
   assertionNumber: "Assertion {number}",
   georeferencingStatus: "Georeferencing Status",
   georeferenced: "Georeferenced",
@@ -868,6 +887,9 @@ export const DINAUI_MESSAGES_ENGLISH = {
     "{count, plural, one {Hide # empty section} other {Hide # empty sections}}",
   showEmptySections:
     "{count, plural, one {Show # empty section} other {Show # empty sections}}",
+  hierarchyAttachmentCount:
+    "{count, plural, one {# attachment} other {# attachments}}",
+  hierarchyHasAttachments: "Has attachments",
   hierarchyMoreLevels: "{count} more",
   hierarchyOtherType: "Other / no type",
   hierarchyShowMoreLevels: "Show {count} more levels",
@@ -901,7 +923,7 @@ export const DINAUI_MESSAGES_ENGLISH = {
   languageOfPage: "eng",
   largeImg: "Large Image",
   croppedImg: "Cropped Image",
-  latestSampleTitle: "Most Recent Sample Added",
+  latestSampleTitle: "Most Recent Material Sample Added",
   latLongAutoSetterButton: "Convert to Decimal Lat/Long",
   latitudeValidationError:
     "Invalid latitude: {latitude},   \nValid latitude range is between -90 to 90 for degree, and 0 to 60 for minute and second",
@@ -919,6 +941,7 @@ export const DINAUI_MESSAGES_ENGLISH = {
     "Invalid longitude: {longtitude},   \nValid longitude is between -180 to 180 for degree, and 0 to 60 for minute and second",
   makeFiledAs: "Make Filed As",
   makePrimary: "Set As Primary",
+  manageFormTemplates: "Manage form templates",
   managedAttributeEditTitle: "Edit Managed Attribute",
   managedAttributeTemplateOrderInfo:
     "This Managed Attribute layout will be saved into the Form Template.",
@@ -932,7 +955,7 @@ export const DINAUI_MESSAGES_ENGLISH = {
   "material-sample": "Material Sample",
   metadata: "Metadata",
   materialDirection_tooltip:
-    "Transaction Material Direction: {materialDirection}",
+    "Transaction Material Sample Direction: {materialDirection}",
   materialIn: "Material In",
   materialOut: "Material Out",
   materialSample: "Material Sample",
@@ -1059,6 +1082,10 @@ export const DINAUI_MESSAGES_ENGLISH = {
   openGeographySearchButtonLabel: "Search On Open Street Maps",
   openLink: "Open Link",
   organism: "Organism",
+  organismSummary: "Organism Summary",
+  organismSummaryNoScientificName: "No scientific name",
+  organismSummaryTarget: "Target organism",
+  organismSummaryBodyPart: "Body part",
   organismRemarks: "Organism Remarks",
   organismState: "Organism State",
   organisms: "Organisms",
@@ -1076,7 +1103,7 @@ export const DINAUI_MESSAGES_ENGLISH = {
   parent: "Parent",
   parentCollectionLabel: "Parent Collection",
   parentMaterialSample: "Parent Material Sample",
-  parentSampleNotFoundLabel: " Parent sample not found",
+  parentSampleNotFoundLabel: "Parent material sample not found",
   partial: "Partial",
   personListTitle: "Persons",
   phacAnimalRGLevel: "PHAC Animal RG Level",
@@ -1114,6 +1141,8 @@ export const DINAUI_MESSAGES_ENGLISH = {
   protocolViewTitle: "Protocol",
   publiclyReleasableOption: "Yes - Publicly Releasable",
   notPubliclyReleasableOption: "No - Not Publicly Releasable",
+  queryBuilder_tabularResultColumn_placeholder:
+    "Select a tabular result column to search against...",
   queryBuilder_value_in_case_sensitivity_notice:
     "{count} items entered. Searches with over 100 items automatically run as case-sensitive to optimize performance.",
   queryBuilder_addSearchGroup: "Add sub-query",
@@ -1305,6 +1334,10 @@ export const DINAUI_MESSAGES_ENGLISH = {
   shipmentAddress: "Shipment Address",
   shipmentDetails: "Shipment Details",
   showing: "Showing",
+  ancestorCurrent: "Current",
+  ancestorLevel: "Level {level}",
+  hideAncestors: "Hide ancestors",
+  showAncestors: "Show ancestors",
   showingFilteredStorageUnits: "Showing Filtered Storage Units",
   showingTopLevelStorageUnits: "Showing Top Level Storage Units",
   skipToAboutThisApplication: 'Skip to "About this site"',
@@ -1313,7 +1346,7 @@ export const DINAUI_MESSAGES_ENGLISH = {
   source: "Source",
   specifyParentContainer: "Please select parent container",
   splitButton: "Split",
-  splitFrom: "Split from",
+  splitFrom: "Split from:",
   splitGenerationOptionLabel: "Generation Options",
   splitGenerationOptionLowercase: "a (Lowercase letters)",
   splitGenerationOptionNumerical: "1 (Numerical)",
@@ -1326,8 +1359,9 @@ export const DINAUI_MESSAGES_ENGLISH = {
   splitSampleChildSamplesToCreateLabel: "Child Material Samples to create",
   splitSampleConfigLegend: "Configure Action: Split",
   splitSampleDescription:
-    "Split a Parent Sample into one or more Child Samples",
-  splitSampleInstructions: "Max number of child samples to create is 30",
+    "Split a Parent Material Sample into one or more Child Material Samples",
+  splitSampleInstructions:
+    "Max number of child material samples to create is 30",
   splitSampleRemarksPlaceholder:
     " Describe what you did, what was changed, or what happened as a result. (i.e. removed leg)",
   splitSampleTagOriginalAsDestroyed: 'Tag Original as "Destroyed"',
@@ -1374,10 +1408,15 @@ export const DINAUI_MESSAGES_ENGLISH = {
   title_collectingEvent: "Collecting Event",
   title_collectingEventCollectors: "Collecting Event - Collectors",
   title_collection: "Collection",
+  "title_generic-molecular-analysis-item": "Molecular Analysis Item",
+  "title_generic-molecular-analysis": "Molecular Analysis",
   title_organism: "Organism",
   title_person: "Person",
   title_preparationMethod: "Preparation Method",
   title_preparationType: "Preparation Type",
+  "title_quality-control": "Quality Control",
+  title_result: "Molecular Analysis Result",
+  title_run: "Molecular Analysis Run",
   title_storageUnit: "Storage Unit",
   title_storageUnitType: "Storage Unit Type",
   "title_run-summary": "Molecular Analysis",
@@ -1564,7 +1603,7 @@ export const DINAUI_MESSAGES_ENGLISH = {
   mapColumns: "Column Mapping",
   field_transactionNumber: "Transaction Number",
   field_transactionType: "Transaction Type",
-  field_materialDirection: "Material Direction",
+  field_materialDirection: "Material Sample Direction",
   field_otherIdentifiers: "Other Identifiers",
   field_purpose: "Purpose",
   field_status: "Status",
@@ -1580,7 +1619,23 @@ export const DINAUI_MESSAGES_ENGLISH = {
   preparationType: "Preparation Type",
   viewExportHistoryButton: "View Export History",
   molecularAnalysisExport: "Molecular Analysis Export",
-  numberOfAttachments: "{totalAttachments} attachments",
+  numberOfAttachments:
+    "{totalAttachments, plural, one {# attachment} other {# attachments}}",
+  exportSelectedAttachmentsButtonText: "Export Selected ({count})",
+  molecularAnalysisExportSelectedBanner:
+    "Selected attachments ({count}) are checked below. Everything else is unchecked.",
+  selectAllAttachments: "Select all attachments",
+  selectAttachment: "Select {filename}",
+  totalAttachmentsAvailable: "of {available} available",
+  molecularAnalysisExportNoRuns:
+    "No molecular analysis runs were found for these material samples, so there is nothing to export.",
+  molecularAnalysisExportSelectedCount: "{selected} of {total} selected",
+  molecularAnalysisExportRunAttachments: "Run attachments",
+  molecularAnalysisExportKind_run: "Run",
+  molecularAnalysisExportKind_runItem: "Run item",
+  molecularAnalysisExportKind_control: "Control",
+  molecularAnalysisExportShowFiles: "Show or hide files",
+  molecularAnalysisExportSelectAllFiles: "Select all files in this row",
   molecularAnalysisExportMaxMaterialSampleError:
     "A maximum of {limit} material samples allowed per export for Molecular Analysis exporting. Please reduce your selection on the list page.",
   molecularAnalysisExportMaxObjectError:
@@ -1592,6 +1647,7 @@ export const DINAUI_MESSAGES_ENGLISH = {
   dataLabel: "Data",
   objectsLabel: "Objects",
   relatedRecord: "Related Record",
+  reportTemplateListTitle: "Report Templates",
   reportTemplateUpload: "Report Template Upload",
   managedBy: "Managed By",
   agentId: "Agent Link",

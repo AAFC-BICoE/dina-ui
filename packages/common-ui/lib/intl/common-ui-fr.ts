@@ -13,13 +13,21 @@ export const COMMON_UI_MESSAGES_FR: Partial<typeof COMMON_UI_MESSAGES_ENGLISH> =
     noDeletePermission:
       "Vous n'avez pas la permission de supprimer les enregistrements de ces groupes : {groups}.",
     onSelectedCount: "Sélection ({count})",
-    onAllMatched: "Tous les résultats ({total})",
+    onAllMatched: "Résultats de la recherche ({total})",
+    searchResultsNote:
+      "S’applique à tous les enregistrements correspondant à votre recherche actuelle, sur toutes les pages. Les cases cochées sont ignorées.",
+    exportAllObjectsButtonText: "Exporter tous les objets correspondants",
     noPermissionForGroups: "Aucune permission pour le groupe : {groups}",
     noSelectionHint:
       "Cochez les cases du tableau pour choisir des enregistrements. Ces actions s'appliquent aux enregistrements choisis.",
     actionsOnSelected: "Actions sur {count} sélectionné(s)",
-    exportSelectedButtonText: "Exporter la sélection",
-    exportAllMatching: "Exporter tous les résultats",
+    exportSelectedButtonText: "Exporter la sélection (données)",
+    exportSelectedObjectsButtonText: "Exporter les objets sélectionnés",
+    exportAllMatching: "Exporter tous les résultats (données)",
+    molecularAnalysisExportButtonText:
+      "Exporter la sélection (analyse moléculaire)",
+    molecularAnalysisExportAllButtonText:
+      "Exporter tous les résultats (analyse moléculaire)",
     tableSelectedSuffix: " · {count} sélectionné(s)",
     add: "Ajouter",
     addNew: "Ajouter nouveau",
@@ -113,7 +121,7 @@ export const COMMON_UI_MESSAGES_FR: Partial<typeof COMMON_UI_MESSAGES_ENGLISH> =
       "Écrivez une valeur par ligne. Appuyez sur Entrer lorsque vous dactylographiez dans le champ pour ajouter une nouvelle ligne.",
     overrideAll: "Remplacer tout",
     overrideAllConfirmation:
-      "Ceci ÉLIMINERA TOUS LES {fieldName}s pour TOUS les échantillons de matériaux",
+      "Ceci ÉLIMINERA TOUS LES {fieldName}s pour TOUS les échantillons de matériel",
     overrideAllConfirmationTitle: "Remplacer tous les {fieldName}s?",
     page: "Page",
     previous: "Précédente",
@@ -132,7 +140,7 @@ export const COMMON_UI_MESSAGES_FR: Partial<typeof COMMON_UI_MESSAGES_ENGLISH> =
     resetSort: "Réinitialiser l’ordre de tri",
     results: "Résultats",
     rows: "rangées",
-    rowsPerPage: "Colonnes par page",
+    rowsPerPage: "Lignes par page",
     search: "Rechercher",
     searchDinaPlaceholder: "Rechercher dans DINA...",
     globalSearchResults: "Résultats de recherche globale",
@@ -154,14 +162,15 @@ export const COMMON_UI_MESSAGES_FR: Partial<typeof COMMON_UI_MESSAGES_ENGLISH> =
     somethingWentWrong: "Un problème est survenu",
     sourceField: "Champ source",
     sourceText: "Texte de départ",
-    splitSelectedButtonText: "Fractionnement choisi",
+    splitSelectedButtonText: "Fractionner la sélection",
     startLabel: "Démarrer",
     stepLabel: "Étape",
     subjectTermsForPage:
       "information gouvernemental, information scientifique, recherche scientifique",
     submitBtnText: "Enregistrer",
     tableFilteredFromCount: "filtrés parmi {totalCount} au total",
-    tableSelectedCount: "Nombre de documents sélectionnés : {totalCount}",
+    tableSelectedCount:
+      "Nombre total d'enregistrements sélectionnés : {totalCount}",
     tableTotalCount: "Nombre d'enregistrements correspondants : {totalCount}",
     targetField: "Champ cible",
     text: "Texte",
@@ -170,7 +179,7 @@ export const COMMON_UI_MESSAGES_FR: Partial<typeof COMMON_UI_MESSAGES_ENGLISH> =
     true: "Vrai",
     tryAgain: "Réessayer",
     selectedOptionAdded: "Ajouté",
-    typeHereToSearch: "Tapez ici pour effectuer une recherche.",
+    typeHereToSearch: "Tapez ici pour rechercher",
     typeToSearchOrChooseFromNewest:
       "Saisir la recherche ou choisir parmi les plus récents",
     uiAppVersion: "Version de l’application IU : {version}",

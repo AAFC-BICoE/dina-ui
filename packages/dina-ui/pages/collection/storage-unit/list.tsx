@@ -14,7 +14,7 @@ const columns: TableColumn<any>[] = [
       }
     }) => (
       <Link href={`/collection/storage-unit/view?id=${id}`} passHref={true}>
-        {data?.attributes?.name}
+        {data?.attributes?.name ?? id}
       </Link>
     ),
     header: () => <FieldHeader name="name" />,
@@ -107,6 +107,18 @@ export default function storageUnitListPage() {
           enableMultiSort: true
         }}
         enableRelationshipPresence={true}
+        dynamicFieldMapping={{
+          fields: [
+            {
+              type: "managedAttribute",
+              label: "managedAttributes",
+              component: "STORAGE_UNIT",
+              path: "data.attributes.managedAttributes",
+              apiEndpoint: "collection-api/controlled-vocabulary-item"
+            }
+          ],
+          relationshipFields: []
+        }}
         columns={columns}
         mandatoryDisplayedColumns={["name"]}
         bulkDeleteButtonProps={{

@@ -19,7 +19,7 @@ export default function EditPage() {
   const { formatMessage } = useDinaIntl();
   const router = useRouter();
   const { id } = router.query;
-  const title = id ? formatMessage("editSite") : formatMessage("addSite");
+  const titleId = id ? "editSite" : "addSite";
 
   const siteQuery = useSiteQuery(id?.toString());
 
@@ -27,8 +27,8 @@ export default function EditPage() {
     return <div>{formatMessage("loadingSpinner")}</div>;
   }
   return (
-    <PageLayout titleId={title}>
-      <Head title={title} />
+    <PageLayout titleId={titleId}>
+      <Head title={formatMessage(titleId)} />
       {id ? (
         <div>
           {withResponse(siteQuery, ({ data }) => (

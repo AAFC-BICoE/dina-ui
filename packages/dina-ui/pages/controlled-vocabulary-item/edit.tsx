@@ -2,8 +2,6 @@ import {
   DateField,
   DeleteButton,
   DinaForm,
-  MultilingualDescription,
-  MultilingualTitle,
   ResourceSelectField,
   SelectField,
   SimpleSearchFilterBuilder,
@@ -14,7 +12,8 @@ import {
   useDinaFormContext,
   useQuery,
   useSubmitHandler,
-  withResponse
+  withResponse,
+  MultilingualTextFields
 } from "common-ui";
 import { InputResource, PersistedResource } from "kitsu";
 import { WithRouterProps } from "next/dist/client/with-router";
@@ -36,9 +35,9 @@ import {
   getControlledVocabularyApi,
   getInitialVocabularyElementType,
   getNewItemPosition,
-  multilingualFieldsForSave,
   transformControlledVocabularyItemForForm
 } from "../../components/controlled-vocabulary/controlledVocabularyItemUtils";
+import { multilingualFieldsForSave } from "../../utils/multilingualFieldsUtils";
 import PageLayout from "../../components/page/PageLayout";
 import { DinaMessage, useDinaIntl } from "../../intl/dina-ui-intl";
 import {
@@ -146,7 +145,6 @@ function ControlledVocabularyItemEditPageContent({
   apiBaseUrl,
   listRoute
 }: ControlledVocabularyItemEditPageContentProps) {
-  const { formatMessage } = useDinaIntl();
   const formRef =
     useRef<FormikProps<InputResource<ControlledVocabularyItem>>>(null);
 
@@ -194,7 +192,10 @@ function ControlledVocabularyItemEditPageContent({
           delete submittedValues.unit;
         }
 
-        multilingualFieldsForSave(submittedValues);
+        Object.assign(
+          submittedValues,
+          multilingualFieldsForSave(submittedValues)
+        );
 
         // Uri template should be null if empty string, and should include $1 if not empty.
         if (
@@ -268,10 +269,7 @@ function ControlledVocabularyItemEditPageContent({
 
   return (
     <FormSubmissionContext.Provider value={{ submitForm, formRef }}>
-      <PageLayout
-        titleId={formatMessage(title as any)}
-        buttonBarContent={buttonBarContent}
-      >
+      <PageLayout titleId={title} buttonBarContent={buttonBarContent}>
         <DinaForm
           initialValues={initialValues}
           onSubmit={onSubmit}
@@ -456,8 +454,15 @@ export function ControlledVocabularyItemFormLayout({
           }}
         />
       </div>
-      <MultilingualTitle />
-      <MultilingualDescription />
+      <MultilingualTextFields
+        name="multilingualTitle"
+        labelPrefix="field_title"
+      />
+      <MultilingualTextFields
+        name="multilingualDescription"
+        labelPrefix="field_description"
+        multiLines={true}
+      />
       <div className="row">
         {readOnly && <ToggleField className="col-md-6" name="systemDefined" />}
         {/* Only items of ordered vocabularies have one. */}

@@ -10,7 +10,6 @@ import {
   FieldSetIconContext,
   generateDirectMaterialSampleChildrenTree,
   materialSampleCultureStrainChildrenQuery,
-  useApiClient,
   useElasticSearchQuery,
   withResponse
 } from "common-ui";
@@ -81,7 +80,7 @@ import {
 import { Row } from "@tanstack/react-table";
 import { CSSProperties, useMemo, useState } from "react";
 import { dynamicFieldMappingForMaterialSample } from "./list";
-import { StorageUnitUsage } from "../../../types/collection-api/resources/StorageUnitUsage";
+import { MATERIAL_SAMPLE_CASCADE_DELETE } from "../../../types/collection-api";
 import { FaRegClock } from "react-icons/fa";
 import { useLocalStorage } from "@rehooks/local-storage";
 
@@ -108,7 +107,6 @@ export function MaterialSampleViewPage({ router }: WithRouterProps) {
     [locale]
   );
   const id = router.query.id?.toString();
-  const { save } = useApiClient();
 
   const materialSampleQuery = useMaterialSampleQuery(id);
 
@@ -218,20 +216,19 @@ export function MaterialSampleViewPage({ router }: WithRouterProps) {
         }
         const buttonBar = id && (
           <ButtonBar>
-            <div className="col-xl-2 col-lg-2 col-md-12 col-sm-12 mt-2">
+            <div className="col-lg-auto col-md-12 mt-2">
               <BackButton
                 entityId={id}
                 entityLink="/collection/material-sample"
                 byPassView={true}
               />
             </div>
-            <div className="col-xl-4 col-lg-5 col-md-12 col-sm-12">
+            <div className="col-lg col-md-12 d-flex flex-wrap gap-1 justify-content-end align-items-center">
               <MaterialSampleFormTemplateSelect
+                className="me-3"
                 value={sampleFormTemplate}
                 onChange={setSampleFormTemplateUUID}
               />
-            </div>
-            <div className="col-xl-6 col-lg-12 col-md-12 col-sm-12 flex d-flex  gap-1 justify-content-end align-items-center">
               {canEdit && (
                 <EditButton
                   entityId={id}
@@ -258,25 +255,7 @@ export function MaterialSampleViewPage({ router }: WithRouterProps) {
                   options={{ apiBaseUrl: "/collection-api" }}
                   postDeleteRedirect="/collection/material-sample/list"
                   type="material-sample"
-                  onDeleted={async () => {
-                    // Delete storageUnitUsage if there is one linked
-                    if (materialSampleData.storageUnitUsage?.id) {
-                      await save<StorageUnitUsage>(
-                        [
-                          {
-                            delete: {
-                              id:
-                                materialSampleData.storageUnitUsage?.id ?? null,
-                              type: "storage-unit-usage"
-                            }
-                          }
-                        ],
-                        {
-                          apiBaseUrl: "/collection-api"
-                        }
-                      );
-                    }
-                  }}
+                  cascadeDelete={MATERIAL_SAMPLE_CASCADE_DELETE}
                 />
               )}
             </div>

@@ -1,7 +1,10 @@
 import { InputResource } from "kitsu";
-import _ from "lodash";
 import { Protocol } from "packages/dina-ui/types/collection-api";
 import { ProtocolFormValue } from "./ProtocolForm";
+import {
+  multilingualFieldsForForm,
+  multilingualFieldsForSave
+} from "../../../utils/multilingualFieldsUtils";
 
 export function useProtocolFormConverter() {
   function convertProtocolToFormData(protocol?: Protocol): ProtocolFormValue {
@@ -23,13 +26,7 @@ export function useProtocolFormConverter() {
     }
     const protocolFormValue: ProtocolFormValue = protocol
       ? {
-          ...protocol,
-          // Convert multilingualDescription to editable Dictionary format:
-          multilingualDescription: _.fromPairs<string | undefined>(
-            protocol.multilingualDescription?.descriptions?.map(
-              ({ desc, lang }) => [lang ?? "", desc ?? ""]
-            )
-          ),
+          ...multilingualFieldsForForm(protocol),
           protocolFormData
         }
       : { name: "", type: "protocol", protocolData: [] };
@@ -67,15 +64,8 @@ export function useProtocolFormConverter() {
       });
     }
     delete protocolFormValue.protocolFormData;
-    const protocolResource: InputResource<Protocol> = {
-      ...protocolFormValue,
-      // Convert the editable format to the stored format:
-      multilingualDescription: {
-        descriptions: _.toPairs(protocolFormValue.multilingualDescription).map(
-          ([lang, desc]) => ({ lang, desc })
-        )
-      }
-    };
+    const protocolResource: InputResource<Protocol> =
+      multilingualFieldsForSave(protocolFormValue);
 
     // Add attachments if they were selected:
     (protocolResource as any).relationships = {

@@ -2252,7 +2252,7 @@ exports[`Use Index Mapping Hook Retrieve index and transform the structure. 1`] 
           "containsSupport": false,
           "distinctTerm": false,
           "dynamicField": {
-            "apiEndpoint": "collection-api/vocabulary2/taxonomicRank",
+            "apiEndpoint": "collection-api/controlled-vocabulary-item?filter[controlledVocabulary.uuid][EQ]=7758af6b-3c8f-4bf1-9bba-a60dc3d07ced&sort=position",
             "component": "MATERIAL_SAMPLE",
             "label": "targetIdentifiableEntitySummary.primaryDetermination.classification",
             "path": "data.attributes.targetIdentifiableEntitySummary.primaryDetermination.classification",

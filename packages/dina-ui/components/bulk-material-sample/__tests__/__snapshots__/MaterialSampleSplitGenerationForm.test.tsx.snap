@@ -38,10 +38,11 @@ exports[`MaterialSampleSplitGenerationForm Layout snapshot with matching materia
           class="centered container-fluid"
         >
           <div
-            class="header-container row d-flex  row row-cols-md-2 row-cols-1"
+            class="header-container row d-flex  row"
           >
             <div
-              class="col"
+              class="col-md col-12"
+              style="min-width: min(20rem, 100%);"
             >
               <img
                 alt=""
@@ -62,7 +63,7 @@ exports[`MaterialSampleSplitGenerationForm Layout snapshot with matching materia
               </span>
             </div>
             <div
-              class="text-end  col"
+              class="text-end  col-md-auto col-12"
             >
               <ul
                 class="list-inline mt-1 mb-1"
@@ -743,10 +744,11 @@ exports[`MaterialSampleSplitGenerationForm Layout snapshot without matching mate
           class="centered container-fluid"
         >
           <div
-            class="header-container row d-flex  row row-cols-md-2 row-cols-1"
+            class="header-container row d-flex  row"
           >
             <div
-              class="col"
+              class="col-md col-12"
+              style="min-width: min(20rem, 100%);"
             >
               <img
                 alt=""
@@ -767,7 +769,7 @@ exports[`MaterialSampleSplitGenerationForm Layout snapshot without matching mate
               </span>
             </div>
             <div
-              class="text-end  col"
+              class="text-end  col-md-auto col-12"
             >
               <ul
                 class="list-inline mt-1 mb-1"

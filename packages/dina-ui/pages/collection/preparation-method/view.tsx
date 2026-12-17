@@ -1,8 +1,8 @@
 import { DinaForm } from "common-ui";
-import _ from "lodash";
 import { PreparationMethod } from "../../../types/collection-api/resources/PreparationMethod";
 import { ViewPageLayout } from "../../../components";
 import { PreparationMethodFormLayout } from "./edit";
+import { multilingualFieldsForForm } from "../../../utils/multilingualFieldsUtils";
 
 export default function PreparationMethodDetailsPage() {
   return (
@@ -10,15 +10,7 @@ export default function PreparationMethodDetailsPage() {
       form={(props) => (
         <DinaForm<PreparationMethod>
           {...props}
-          initialValues={{
-            ...props.initialValues,
-            // Convert multilingualDescription to editable Dictionary format:
-            multilingualDescription: _.fromPairs<string | undefined>(
-              props.initialValues.multilingualDescription?.descriptions?.map(
-                ({ desc, lang }) => [lang ?? "", desc ?? ""]
-              )
-            )
-          }}
+          initialValues={multilingualFieldsForForm(props.initialValues)}
         >
           <PreparationMethodFormLayout />
         </DinaForm>

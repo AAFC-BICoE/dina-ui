@@ -1,11 +1,11 @@
 import { DinaForm } from "common-ui";
-import _ from "lodash";
 import Link from "next/link";
 import { ViewPageLayout } from "../../../components";
 import { Collection } from "../../../types/collection-api";
 import { CollectionFormFields } from "./edit";
 import { DinaMessage } from "../../../intl/dina-ui-intl";
 import CollectionMostRecentSample from "../../../components/collection/collection/CollectionMostRecentSample";
+import { multilingualFieldsForForm } from "../../../utils/multilingualFieldsUtils";
 
 export default function CollectionDetailsPage() {
   const buildQueryTree = (name: string) => {
@@ -29,13 +29,7 @@ export default function CollectionDetailsPage() {
           {...props}
           initialValues={
             {
-              ...props.initialValues,
-              // Convert multilingualDescription to editable Dictionary format:
-              multilingualDescription: _.fromPairs<string | undefined>(
-                props.initialValues.multilingualDescription?.descriptions?.map(
-                  ({ desc, lang }) => [lang ?? "", desc ?? ""]
-                )
-              ),
+              ...multilingualFieldsForForm(props.initialValues),
               // Convert identifiers from map {key: uri} to array [{type, uri}]:
               identifiers: props.initialValues.identifiers
                 ? Object.entries(props.initialValues.identifiers).map(

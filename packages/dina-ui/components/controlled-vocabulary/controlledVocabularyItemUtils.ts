@@ -1,5 +1,4 @@
 import { InputResource, PersistedResource } from "kitsu";
-import { fromPairs, toPairs } from "lodash";
 import {
   COLLECTION_MODULE_TYPE_LABELS,
   COLLECTION_MODULE_TYPES
@@ -18,7 +17,7 @@ import {
   AGENT_MODULE_TYPES
 } from "../../types/agent-api/resources/AgentModuleType";
 import { ControlledVocabularyItem } from "../../types/collection-api/resources/ControlledVocabularyItem";
-import { MultilingualDescription, MultilingualTitle } from "../../types/common";
+import { multilingualFieldsForForm } from "../../utils/multilingualFieldsUtils";
 
 export const COLLECTION_OTHER_IDENTIFIERS_ID =
   "019c961e-4c0d-7398-b4ae-73687826b3b5";
@@ -35,7 +34,16 @@ export const SEQDB_MANAGED_ATTRIBUTE_ID =
 export const SEQDB_MOLECULAR_ANALYSIS_TYPE_ID =
   "f964c7f8-526e-4b4a-88d4-264f77e6c324";
 
+export const SEQDB_TABULAR_RESULT_VOCABULARY_ID =
+  "1b7e3a0d-9b2b-4447-a1d5-556ed74948b3";
+
 export const AGENT_IDENTIFIERS_ID = "bff566b9-4044-4e0c-a9cd-0ab22c6f0e5b";
+
+export const COLLECTION_TAXONOMIC_RANK_ID =
+  "7758af6b-3c8f-4bf1-9bba-a60dc3d07ced";
+
+/** Taxonomic rank items, sorted so the rank order (kingdom first) is kept. */
+export const TAXONOMIC_RANK_VOCABULARY_PATH = `collection-api/controlled-vocabulary-item?filter[controlledVocabulary.uuid][EQ]=${COLLECTION_TAXONOMIC_RANK_ID}&sort=position`;
 
 export type ControlledVocabularyApi =
   | "collection"
@@ -119,72 +127,6 @@ export function controlledVocabularyPageUrl(
 }
 
 /**
- * Converts multilingualTitle and multilingualDescription from the stored format to the
- * editable { lang: text } format used by the MultilingualTitle and MultilingualDescription fields.
- */
-export function multilingualFieldsForForm(resource: {
-  multilingualTitle?: MultilingualTitle;
-  multilingualDescription?: MultilingualDescription;
-}) {
-  return {
-    multilingualDescription: fromPairs<string | undefined>(
-      resource.multilingualDescription?.descriptions?.map(({ desc, lang }) => [
-        lang ?? "",
-        desc ?? ""
-      ])
-    ),
-    multilingualTitle: fromPairs<string | undefined>(
-      resource.multilingualTitle?.titles?.map(({ title, lang }) => [
-        lang ?? "",
-        title ?? ""
-      ])
-    )
-  };
-}
-
-/**
- * Converts the editable multilingualTitle and multilingualDescription back to the stored format.
- * Only the non-empty values are kept, and a field is set to null when all of them are empty.
- */
-export function multilingualFieldsForSave<T extends Record<string, any>>(
-  submittedValues: T
-): T {
-  const values: Record<string, any> = submittedValues;
-  if (values.multilingualDescription) {
-    try {
-      const descriptions = toPairs(values.multilingualDescription)
-        .map(([lang, desc]) => ({ lang, desc }))
-        .filter(
-          ({ desc }) =>
-            desc !== null && desc !== undefined && String(desc).trim() !== ""
-        );
-
-      values.multilingualDescription =
-        descriptions.length > 0 ? { descriptions } : null;
-    } catch (_) {
-      // If the value is in an unexpected format, don't save anything.
-      values.multilingualDescription = null;
-    }
-  }
-  if (values.multilingualTitle) {
-    try {
-      const titles = toPairs(values.multilingualTitle)
-        .map(([lang, title]) => ({ lang, title }))
-        .filter(
-          ({ title }) =>
-            title !== null && title !== undefined && String(title).trim() !== ""
-        );
-
-      values.multilingualTitle = titles.length > 0 ? { titles } : null;
-    } catch (_) {
-      // If the value is in an unexpected format, don't save anything.
-      values.multilingualTitle = null;
-    }
-  }
-  return submittedValues;
-}
-
-/**
  * Transforms a ControlledVocabularyItem from the API format to a format suitable for form editing.
  * - Converts multilingualDescription from array format to dictionary format
  * - Converts multilingualTitle from array format to dictionary format
@@ -194,7 +136,6 @@ export function transformControlledVocabularyItemForForm(
   item: PersistedResource<ControlledVocabularyItem>
 ): InputResource<ControlledVocabularyItem> {
   return {
-    ...item,
     ...multilingualFieldsForForm(item),
     // Set vocabularyElementType to PICKLIST if acceptedValues has items
     vocabularyElementType: item.acceptedValues?.length

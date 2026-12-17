@@ -1,8 +1,8 @@
 import {
   DateField,
-  MultilingualDescription,
   TextField,
-  useDinaFormContext
+  useDinaFormContext,
+  MultilingualTextFields
 } from "common-ui";
 import { GroupSelectField, PersonSelectField } from "../..";
 import { useDinaIntl } from "../../../intl/dina-ui-intl";
@@ -41,7 +41,11 @@ export function ExpeditionFormLayout() {
           label={formatMessage("field_endDate")}
         />
       </div>
-      <MultilingualDescription />
+      <MultilingualTextFields
+        name="multilingualDescription"
+        labelPrefix="field_description"
+        multiLines={true}
+      />
       <div className="row">
         <TextField
           className="col-md-6 status"

@@ -9,6 +9,10 @@ import {
 } from "common-ui";
 import { Site } from "packages/dina-ui/types/collection-api";
 import { AllowAttachmentsConfig } from "packages/dina-ui/components/object-store";
+import {
+  multilingualFieldsForForm,
+  multilingualFieldsForSave
+} from "../../../utils/multilingualFieldsUtils";
 
 export function useSiteQuery(id?: string | null) {
   const siteQuery = useQuery<Site>(
@@ -38,17 +42,7 @@ export function useSiteSave({
 }) {
   const { save } = useApiClient();
   const siteInitialValues: Partial<Site> = fetchedSite
-    ? {
-        ...fetchedSite,
-        multilingualDescription: fetchedSite.multilingualDescription
-          ?.descriptions
-          ? _.fromPairs(
-              fetchedSite.multilingualDescription.descriptions.map(
-                ({ lang, desc }) => [lang, desc]
-              )
-            )
-          : {}
-      }
+    ? multilingualFieldsForForm(fetchedSite)
     : {};
 
   async function saveSite(
@@ -84,17 +78,8 @@ export function useSiteSave({
     // Existing attachment toggles - it is not a real API field:
     delete (siteDiff as any).attachmentsConfig;
 
-    // If multilingualDescription is provided, transform it to the correct edit format:
-    if (siteDiff?.multilingualDescription) {
-      const transformedDescription = {
-        descriptions: _.toPairs(siteDiff.multilingualDescription).map(
-          ([lang, desc]) => ({ lang, desc })
-        )
-      };
-
-      // Use the transformed description.
-      siteDiff.multilingualDescription = transformedDescription;
-    }
+    // Convert a changed multilingualDescription back to the stored format:
+    Object.assign(siteDiff, multilingualFieldsForSave(siteDiff));
 
     // If the relationship section is empty, remove it from the query.
     if (Object.keys((siteDiff as any).relationships).length === 0) {

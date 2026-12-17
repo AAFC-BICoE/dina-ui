@@ -21,6 +21,8 @@ import { FaArrowRotateLeft } from "react-icons/fa6";
 export interface QueryBuilderContextI {
   performSubmit: () => void;
   groups: string[];
+  /** Type of the included resource holding the group, if the documents do not have one. */
+  groupRelationshipType?: string;
 }
 
 export const QueryBuilderContext = createContext<QueryBuilderContextI | null>(
@@ -93,6 +95,9 @@ interface QueryBuilderProps {
    */
   groups: string[];
 
+  /** Type of the included resource holding the group, if the documents do not have one. */
+  groupRelationshipType?: string;
+
   /**
    * Set the groups to be loaded, used for the saved search.
    */
@@ -149,6 +154,7 @@ function QueryBuilder({
   setSubmittedQueryBuilderTree,
   setPageOffset,
   groups,
+  groupRelationshipType,
   setGroups,
   uniqueName,
   validationErrors,
@@ -182,7 +188,11 @@ function QueryBuilder({
   return (
     <>
       <QueryBuilderContextProvider
-        value={{ performSubmit: onSubmit, groups: groups ?? [] }}
+        value={{
+          performSubmit: onSubmit,
+          groups: groups ?? [],
+          groupRelationshipType
+        }}
       >
         <label
           style={{

@@ -6,13 +6,13 @@ import {
   useElasticSearchQuery,
   useModal
 } from "common-ui";
-import _ from "lodash";
 import { useRouter } from "next/router";
 import { FaTrash } from "react-icons/fa";
 import { ResourceFormProps, ViewPageLayout } from "../../../components";
 import { DinaMessage } from "../../../intl/dina-ui-intl";
 import { Assemblage } from "../../../types/collection-api/resources/Assemblage";
 import { AssemblageFormLayout } from "./edit";
+import { multilingualFieldsForForm } from "../../../utils/multilingualFieldsUtils";
 
 export default function AssemblageDetailsPage() {
   return (
@@ -20,20 +20,7 @@ export default function AssemblageDetailsPage() {
       form={(props) => (
         <DinaForm<Assemblage>
           {...props}
-          initialValues={{
-            ...props.initialValues,
-            // Convert multilingualDescription to editable Dictionary format:
-            multilingualDescription: _.fromPairs<string | undefined>(
-              props.initialValues.multilingualDescription?.descriptions?.map(
-                ({ desc, lang }) => [lang ?? "", desc ?? ""]
-              )
-            ),
-            multilingualTitle: _.fromPairs<string | undefined>(
-              props.initialValues.multilingualTitle?.titles?.map(
-                ({ title, lang }) => [lang ?? "", title ?? ""]
-              )
-            )
-          }}
+          initialValues={multilingualFieldsForForm(props.initialValues)}
         >
           <AssemblageFormLayout />
         </DinaForm>

@@ -23,6 +23,7 @@ export function StorageUnitBreadCrumb({
   // Add parents to hierarchy array
   const hierarchy = parentPath.map((node, index) => (
     <ExternalLink
+      wrap
       href={`/collection/storage-unit/view?id=${node.uuid}`}
       style={{ color: "#fff" }}
       key={index}
@@ -34,6 +35,7 @@ export function StorageUnitBreadCrumb({
   // Add selected storage unit to array
   hierarchy.push(
     <ExternalLink
+      wrap
       href={`/collection/storage-unit/view?id=${storageUnit.id}`}
       style={{ color: "#fff" }}
     >
@@ -48,6 +50,7 @@ export function StorageUnitBreadCrumb({
           <strong>
             {storageUnit.id && !disableLastLink ? (
               <ExternalLink
+                wrap
                 href={`/collection/storage-unit/view?id=${storageUnit.id}`}
               >
                 {unitDisplayName}

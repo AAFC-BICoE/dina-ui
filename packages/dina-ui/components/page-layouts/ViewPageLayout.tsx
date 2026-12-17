@@ -208,7 +208,7 @@ function ViewPageLayoutInner<T extends KitsuResource>({
           <>
             <Head title={title} />
             <ButtonBar>
-              <div className="col-md-2 mt-2">
+              <div className="col-md-auto col-12 mt-2">
                 {showBackButton &&
                   (backButton ? (
                     backButton
@@ -228,7 +228,7 @@ function ViewPageLayoutInner<T extends KitsuResource>({
                     />
                   ))}
               </div>
-              <div className="col-md-10 flex d-flex col-sm-12 gap-1">
+              <div className="col-md col-12 d-flex flex-wrap align-items-center gap-1">
                 <span className="ms-auto" />
                 {showGenerateLabelButton && (
                   <GenerateLabelDropdownButton resource={resource} />

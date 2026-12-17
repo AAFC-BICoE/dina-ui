@@ -1,8 +1,3 @@
-export interface MultilingualTitle {
-  titles?: MultilingualTitlePair[] | null;
-}
+import { MultilingualList } from "./MultilingualField";
 
-export interface MultilingualTitlePair {
-  lang?: string | null;
-  title?: string | null;
-}
+export type MultilingualTitle = MultilingualList<"titles", "title"> | null;

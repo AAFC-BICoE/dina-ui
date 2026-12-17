@@ -144,8 +144,11 @@ export function CustomQueryPageView<TData extends KitsuResource>({
         <div className="row">
           {customQueryOptions ? (
             <>
-              <div className="col-sm-8">{innerLegend}</div>
-              <div className="col-sm-4">
+              <div className="col-sm-auto">{innerLegend}</div>
+              <div
+                className="col-sm ms-auto"
+                style={{ minWidth: "18rem", maxWidth: "28rem" }}
+              >
                 <label style={{ width: "100%" }}>
                   <Select<CustomQueryOption>
                     styles={{

@@ -78,6 +78,8 @@ Always look for an existing component or helper before writing a new one, and do
 
 - `withResponse(query, renderFn)` — render loading/error/success states for a `useQuery` result.
 - `getPreferredMultilingualPair(pairs, valueKey, locale)` (`packages/common-ui/lib/table/multilingual-cells.tsx`) — picks the best translation from a multilingual _data_ field (e.g. `MultilingualTitle.titles`, `MultilingualDescription.descriptions` — arrays of `{ lang, <value> }` pairs on a resource, distinct from intl UI-text messages). It prefers the pair matching the current locale, falling back to the first non-blank one. `titleCell`/`descriptionCell` (table cell renderers) and dina-ui's `getDatasetTitle` (a plain-string getter for use outside a table, e.g. a page heading) are thin wrappers around it — don't reimplement the lookup.
+- `MultilingualTextFields` — one text field per supported language for a multilingual data field (e.g. `<MultilingualTextFields name="multilingualDescription" labelPrefix="field_description" multiLines />`). Don't hard-code a field per language.
+- `multilingualFieldsForForm(resource)` / `multilingualFieldsForSave(values)` (dina-ui `utils/multilingualFieldsUtils.ts`) — convert multilingual fields between the stored format and the form's `{ lang: text }` format; empty fields save as `null`. Type form values with `MultilingualFormValues<T>`. Don't convert by hand (see `docs/multilingual_fields.adoc`).
 - `mountWithAppContext(<Component />, { apiContext })` (`packages/common-ui/lib/test-util/mock-app-context.tsx`) — mount a component in tests with a mocked API context.
 - `clearAndType()` — clear and type into a field in tests.
 

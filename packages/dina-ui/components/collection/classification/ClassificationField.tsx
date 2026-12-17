@@ -1,5 +1,7 @@
+import { TAXONOMIC_RANK_VOCABULARY_PATH } from "@dina-ui/components/controlled-vocabulary/controlledVocabularyItemUtils";
 import { LoadingSpinner } from "common-ui";
-import { useState } from "react";
+import _ from "lodash";
+import { useEffect, useState } from "react";
 import { FaPlus } from "react-icons/fa";
 import {
   ClassificationItem,
@@ -43,8 +45,20 @@ export function ClassificationField({
     useState<ClassificationItemWithId[]>(initClassifications);
 
   const { loading, vocabOptions: taxonomicRankOptions } = useVocabularyOptions({
-    path: "collection-api/vocabulary2/taxonomicRank"
+    path: TAXONOMIC_RANK_VOCABULARY_PATH
   });
+
+  // Once the ranks load, put saved ranks in position order so editing doesn't clear out-of-order ones.
+  useEffect(() => {
+    if (!loading) {
+      setManualClassificationItems((items) =>
+        sortClassificationItems(
+          items,
+          taxonomicRankOptions.map((option) => option.value)
+        )
+      );
+    }
+  }, [loading]);
 
   function splitClassificationItems(items: ClassificationItem[]) {
     const strRanks = items
@@ -178,4 +192,21 @@ export function ClassificationField({
       </div>
     </div>
   );
+}
+
+/**
+ * Sorts the rows with a known rank into the given rank order (e.g. a workbook import saved in column order).
+ * Rows with an empty or unknown rank keep their place.
+ */
+export function sortClassificationItems<T extends ClassificationItem>(
+  items: T[],
+  rankKeys: string[]
+): T[] {
+  const rankIndex = (item: T) =>
+    rankKeys.indexOf(item.classificationRanks ?? "");
+  const ranked = _.sortBy(
+    items.filter((item) => rankIndex(item) >= 0),
+    rankIndex
+  );
+  return items.map((item) => (rankIndex(item) >= 0 ? ranked.shift()! : item));
 }

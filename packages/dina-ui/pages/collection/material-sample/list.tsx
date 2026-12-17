@@ -1,3 +1,4 @@
+import { TAXONOMIC_RANK_VOCABULARY_PATH } from "@dina-ui/components/controlled-vocabulary/controlledVocabularyItemUtils";
 import { Row } from "@tanstack/react-table";
 import {
   ButtonBar,
@@ -11,7 +12,7 @@ import {
   QueryPage,
   SimpleSearchFilterBuilder,
   stringArrayCell,
-  useApiClient,
+  useModal,
   ListViewTab,
   TaxonomyTreeTab,
   QueryPageTabConfig,
@@ -30,8 +31,13 @@ import {
 import { useState, CSSProperties } from "react";
 import { Footer, GroupSelectField, Head, Nav } from "../../../components";
 import { DinaMessage, useDinaIntl } from "../../../intl/dina-ui-intl";
-import { MaterialSample } from "../../../types/collection-api";
+import {
+  MaterialSample,
+  MATERIAL_SAMPLE_CASCADE_DELETE
+} from "../../../types/collection-api";
 import { MdOutlineLibraryAdd } from "react-icons/md";
+import { FaTag } from "react-icons/fa6";
+import { GenerateLabelBulkModal } from "../../../components/collection/material-sample/GenerateLabelBulkModal";
 export const MATERIAL_SAMPLE_NON_EXPORTABLE_COLUMNS: string[] = [
   "selectColumn",
   "assemblages.",
@@ -180,6 +186,7 @@ export function SampleListLayout({
                   type="material-sample"
                   id={sample.id}
                   options={{ apiBaseUrl: "/collection-api" }}
+                  cascadeDelete={MATERIAL_SAMPLE_CASCADE_DELETE}
                   onDeleted={() => setQueryKey(String(Math.random()))}
                 />
               </div>
@@ -224,7 +231,8 @@ export function SampleListLayout({
         showBulkActions
           ? {
               typeName: "material-sample",
-              apiBaseUrl: "/collection-api"
+              apiBaseUrl: "/collection-api",
+              cascadeDelete: MATERIAL_SAMPLE_CASCADE_DELETE
             }
           : undefined
       }
@@ -309,7 +317,7 @@ export const dynamicFieldMappingForMaterialSample: DynamicFieldsMappingConfig =
           "targetIdentifiableEntitySummary.primaryDetermination.classification",
         component: "MATERIAL_SAMPLE",
         path: "data.attributes.targetIdentifiableEntitySummary.primaryDetermination.classification",
-        apiEndpoint: "collection-api/vocabulary2/taxonomicRank"
+        apiEndpoint: TAXONOMIC_RANK_VOCABULARY_PATH
       }
     ],
     relationshipFields: [
@@ -444,7 +452,7 @@ export const dynamicFieldMappingForMaterialSample: DynamicFieldsMappingConfig =
         path: "included.attributes.targetIdentifiableEntitySummary.primaryDetermination.classification",
         referencedBy: "parentMaterialSample",
         referencedType: "material-sample",
-        apiEndpoint: "collection-api/vocabulary2/taxonomicRank"
+        apiEndpoint: TAXONOMIC_RANK_VOCABULARY_PATH
       },
 
       // Collecting Event - Collectors (Relationship Autocomplete)
@@ -479,38 +487,7 @@ export const dynamicFieldMappingForMaterialSample: DynamicFieldsMappingConfig =
 
 export default function MaterialSampleListPage() {
   const { formatMessage } = useDinaIntl();
-  const { bulkGet, bulkDeleteResources } = useApiClient();
-
-  const handleBeforeMaterialSampleDelete = async (resourceIds: string[]) => {
-    // Fetch the resources with their relationships BEFORE deletion
-    const materialSamples = await bulkGet<MaterialSample>(
-      resourceIds.map(
-        (id) => `/material-sample/${id}?include=storageUnitUsage`
-      ),
-      { apiBaseUrl: "/collection-api" }
-    );
-
-    return materialSamples;
-  };
-
-  const handleAfterMaterialSampleDelete = async (
-    _resourceIds: string[],
-    materialSamples: PersistedResource<MaterialSample>[]
-  ) => {
-    // Delete resources linked to the deleted material samples
-    if (materialSamples && materialSamples.length > 0) {
-      const storageUnitUsageIds = materialSamples
-        .filter((materialSample) => !!materialSample?.storageUnitUsage?.id)
-        .map((materialSample) => materialSample.storageUnitUsage!.id as string);
-
-      if (storageUnitUsageIds.length > 0) {
-        await bulkDeleteResources(storageUnitUsageIds, {
-          apiBaseUrl: "/collection-api",
-          resourceType: "storage-unit-usage"
-        });
-      }
-    }
-  };
+  const { openModal } = useModal();
 
   // Columns for the elastic search list page.
   const columns: TableColumn<any>[] = [
@@ -675,14 +652,26 @@ export default function MaterialSampleListPage() {
           bulkDeleteButtonProps={{
             typeName: "material-sample",
             apiBaseUrl: "/collection-api",
-            beforeDelete: handleBeforeMaterialSampleDelete,
-            afterDelete: handleAfterMaterialSampleDelete
+            cascadeDelete: MATERIAL_SAMPLE_CASCADE_DELETE
           }}
           bulkEditPath="/collection/material-sample/bulk-edit"
           dataExportProps={{
             dataExportPath: "/export/data-export/export",
             entityLink: "/collection/material-sample"
           }}
+          selectedActions={[
+            {
+              label: (
+                <>
+                  <FaTag className="me-2" />
+                  <DinaMessage id="generateLabelsForSelected" />
+                </>
+              ),
+              onClick: (resourceIds) =>
+                openModal(<GenerateLabelBulkModal resourceIds={resourceIds} />)
+            }
+          ]}
+          molecularExportPath="/export/molecular-analysis-export/export"
           bulkSplitPath="/collection/material-sample/bulk-split"
           tabs={MATERIAL_SAMPLE_TABS}
           defaultTab="list"

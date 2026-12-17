@@ -52,6 +52,20 @@ function SummarySection({ title, children }: SummarySectionProps) {
   );
 }
 
+function formatDateRange(
+  start?: string | null,
+  end?: string | null
+): string | undefined {
+  const startDate = start?.split("T")[0] || undefined;
+  const endDate = end?.split("T")[0] || undefined;
+
+  if (startDate && endDate && startDate !== endDate) {
+    return `${startDate} – ${endDate}`;
+  }
+
+  return startDate ?? endDate;
+}
+
 function formatTimeRange(
   start?: string | null,
   end?: string | null
@@ -143,11 +157,20 @@ export function CollectingEventSummary() {
 
       <SummarySection title="Collecting">
         <SummaryRow
-          label="Date"
-          value={
-            collectingEvent.verbatimEventDateTime ??
-            collectingEvent.startEventDateTime?.split("T")[0]
+          label={
+            !collectingEvent.startEventDateTime &&
+            collectingEvent.endEventDateTime
+              ? "End Date"
+              : "Date"
           }
+          value={formatDateRange(
+            collectingEvent.startEventDateTime,
+            collectingEvent.endEventDateTime
+          )}
+        />
+        <SummaryRow
+          label="Verbatim Date"
+          value={collectingEvent.verbatimEventDateTime}
         />
         <SummaryRow label="Time" value={time} />
         <SummaryRow

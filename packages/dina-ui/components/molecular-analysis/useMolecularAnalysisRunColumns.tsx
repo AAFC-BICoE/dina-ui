@@ -8,7 +8,11 @@ import {
   useApiClient,
   useStringComparator
 } from "common-ui";
-import { DinaMessage } from "../../intl/dina-ui-intl";
+import { DinaMessage, useDinaIntl } from "../../intl/dina-ui-intl";
+import {
+  AttachmentSelectCheckBox,
+  SelectableAttachment
+} from "./AttachmentSelection";
 import { ColumnDef } from "@tanstack/react-table";
 import Link from "next/link";
 import { MolecularAnalysisRunItem } from "packages/dina-ui/types/seqdb-api/resources/molecular-analysis/MolecularAnalysisRunItem";
@@ -57,6 +61,7 @@ export function useMolecularAnalysisRunColumns({
   deps = []
 }: UseMolecularAnalysisRunColumnsProps) {
   const { compareByStringAndNumber } = useStringComparator();
+  const { formatMessage } = useDinaIntl();
   const { save } = useApiClient();
   const { groupNames, username } = useAccount();
 
@@ -407,18 +412,36 @@ export function useMolecularAnalysisRunColumns({
             }
 
             return (
-              <React.Fragment key={attachment.id}>
+              <SelectableAttachment
+                key={attachment.id}
+                id={attachment.id as string}
+                label={formatMessage("selectAttachment", {
+                  filename: attachment.originalFilename
+                })}
+                comma={index < attachments.length - 1}
+              >
                 <Link href={`/object-store/object/view?id=${attachment.id}`}>
                   {attachment.originalFilename}
                 </Link>
-                {index < attachments.length - 1 && ", "}
-              </React.Fragment>
+              </SelectableAttachment>
             );
           });
 
           return <>{attachmentElements}</>;
         },
-        header: () => <FieldHeader name={"attachments"} />,
+        header: ({ table }) => (
+          <div className="d-flex align-items-center gap-2">
+            <AttachmentSelectCheckBox
+              label={formatMessage("selectAllAttachments")}
+              ids={(table.options.data as SequencingRunItem[]).flatMap((item) =>
+                (item.molecularAnalysisRunItem?.result?.attachments ?? [])
+                  .filter((a) => a?.id && !(a as any).issue)
+                  .map((a) => a.id as string)
+              )}
+            />
+            <FieldHeader name={"attachments"} />
+          </div>
+        ),
         accessorKey: "resultAttachment",
         sortingFn: (a: any, b: any): number =>
           compareByStringAndNumber(
@@ -795,18 +818,37 @@ export function useMolecularAnalysisRunColumns({
           }
 
           return (
-            <React.Fragment key={attachment.id}>
+            <SelectableAttachment
+              key={attachment.id}
+              id={attachment.id as string}
+              label={formatMessage("selectAttachment", {
+                filename: (attachment as any)?.originalFilename
+              })}
+              comma={index < attachments.length - 1}
+            >
               <Link href={`/object-store/object/view?id=${attachment.id}`}>
                 {(attachment as any)?.originalFilename}
               </Link>
-              {index < attachments.length - 1 && ", "}
-            </React.Fragment>
+            </SelectableAttachment>
           );
         });
 
         return <>{attachmentElements}</>;
       },
-      header: () => <FieldHeader name={"attachments"} />,
+      header: ({ table }) => (
+        <div className="d-flex align-items-center gap-2">
+          <AttachmentSelectCheckBox
+            label={formatMessage("selectAllAttachments")}
+            ids={(table.options.data as QualityControlWithAttachment[]).flatMap(
+              (qc) =>
+                (qc.attachments ?? [])
+                  .filter((a) => a?.id && !(a as any).issue)
+                  .map((a) => a.id as string)
+            )}
+          />
+          <FieldHeader name={"attachments"} />
+        </div>
+      ),
       accessorKey: "resultAttachment",
       sortingFn: (a: any, b: any): number =>
         compareByStringAndNumber(

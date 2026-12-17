@@ -19,9 +19,9 @@ import {
   CONTROLLED_VOCABULARY_APIS,
   ControlledVocabularyApi,
   controlledVocabularyPageUrl,
-  getControlledVocabularyApi,
-  multilingualFieldsForForm
+  getControlledVocabularyApi
 } from "../../components/controlled-vocabulary/controlledVocabularyItemUtils";
+import { multilingualFieldsForForm } from "../../utils/multilingualFieldsUtils";
 import { DinaMessage, useDinaIntl } from "../../intl/dina-ui-intl";
 import { ControlledVocabulary } from "../../types/collection-api/resources/ControlledVocabulary";
 import { ControlledVocabularyItem } from "../../types/collection-api/resources/ControlledVocabularyItem";
@@ -46,10 +46,7 @@ export default function ControlledVocabularyViewPage() {
           <DinaForm<ControlledVocabulary>
             {...props}
             initialValues={
-              {
-                ...props.initialValues,
-                ...multilingualFieldsForForm(props.initialValues)
-              } as any
+              multilingualFieldsForForm(props.initialValues) as any
             }
           >
             <ControlledVocabularyFormLayout />

@@ -332,7 +332,7 @@ export function SaveWorkbookProgress({
           original: { id, materialSampleName, dwcOtherCatalogNumbers }
         }
       }) => (
-        <ExternalLink href={`/collection/material-sample/view?id=${id}`}>
+        <ExternalLink wrap href={`/collection/material-sample/view?id=${id}`}>
           {materialSampleName || dwcOtherCatalogNumbers?.join?.(", ") || id}
         </ExternalLink>
       ),

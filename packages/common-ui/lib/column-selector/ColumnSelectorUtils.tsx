@@ -1,7 +1,7 @@
 import Kitsu, { GetParams, KitsuResource } from "kitsu";
 import _ from "lodash";
 import { FaCheckSquare, FaRegSquare } from "react-icons/fa";
-import { FieldHeader, SimpleSearchFilterBuilder, dateCell } from "..";
+import { DateView, FieldHeader, SimpleSearchFilterBuilder, dateCell } from "..";
 import { VocabularyFieldHeader } from "../../../../packages/dina-ui/components";
 import { useDinaIntl } from "@dina-ui/intl/dina-ui-intl";
 import { FieldExtensionSearchStates } from "../list-page/query-builder/query-builder-value-types/QueryBuilderFieldExtensionSearch";
@@ -295,6 +295,18 @@ export interface GenerateColumnDefinitionProps<TData extends KitsuResource> {
   apiClient: Kitsu;
 }
 
+/**
+ * Checks if the path refers to this mapping, ignoring the labels of relationship fields.
+ */
+export function isExactMapping(
+  mapping: ESIndexMapping,
+  path?: string
+): boolean {
+  return (
+    mapping.value === path || (!mapping.parentPath && mapping.label === path)
+  );
+}
+
 export async function generateColumnDefinition<TData extends KitsuResource>({
   indexMappings,
   dynamicFieldsMappingConfig,
@@ -304,10 +316,11 @@ export async function generateColumnDefinition<TData extends KitsuResource>({
 }: GenerateColumnDefinitionProps<TData>): Promise<
   TableColumn<TData> | undefined
 > {
-  // Link the path to a index mapping.
-  const indexMapping = indexMappings.find(
-    (mapping) => mapping.label === path || mapping.value === path
-  );
+  // Link the path to a index mapping. An exact match is preferred since relationship fields can
+  // have the same label as a field of the document (e.g. "name").
+  const indexMapping =
+    indexMappings.find((mapping) => isExactMapping(mapping, path)) ??
+    indexMappings.find((mapping) => mapping.label === path);
 
   // Query builder only fields cannot be columns (e.g. previously saved columns).
   if (indexMapping && !isColumnSelectable(indexMapping)) {
@@ -315,7 +328,12 @@ export async function generateColumnDefinition<TData extends KitsuResource>({
   }
 
   // Check if it's a dynamic field if it could not be found directly in the index mapping.
-  if (!indexMapping || indexMapping?.dynamicField) {
+  // Vocabulary fields only use a dropdown for searching, their column is a normal one.
+  if (
+    !indexMapping ||
+    (indexMapping.dynamicField &&
+      indexMapping.dynamicField.type !== "vocabulary")
+  ) {
     return await getDynamicFieldColumn(
       path,
       apiClient,
@@ -394,6 +412,19 @@ export function getNestedColumn<TData extends KitsuResource>(
         indexColumn.parentType,
         true,
         indexColumn
+      ),
+      // The results expose included resources by relationship name, which can differ from the type.
+      cell: ({ row: { original } }) => (
+        <span style={{ whiteSpace: "nowrap" }}>
+          {_.castArray(_.get(original, accessorKeyRelationship)).map(
+            (resource: any, index) => (
+              <DateView
+                key={index}
+                date={_.get(resource, accessorKeyRelationshipAttribute)}
+              />
+            )
+          )}
+        </span>
       ),
       columnSelectorString: path
     };
@@ -1059,9 +1090,9 @@ async function getVocabularyColumn<TData extends KitsuResource>(
   apiClient: Kitsu,
   dynamicFieldsMappingConfig: DynamicFieldsMappingConfig
 ): Promise<TableColumn<TData> | undefined> {
-  // API request params:
+  // API request params: the vocabulary items are a list, so load them all to find the key.
   const params = {
-    page: { limit: 1 }
+    page: { limit: 1000 }
   };
 
   // Figure out API endpoint using the dynamicFieldsMappingConfig.
@@ -1120,7 +1151,7 @@ async function getVocabularyColumn<TData extends KitsuResource>(
         ? vocabularyElements
         : (vocabularyElements as any)?.vocabularyElements;
       const vocabularyElement = elementsArray.find(
-        (vocab) => (vocab?.id || vocab.key) === vocabularyKey
+        (vocab) => (vocab?.key || vocab?.id) === vocabularyKey
       );
 
       if (vocabularyElement) {
@@ -1147,7 +1178,7 @@ async function getVocabularyColumn<TData extends KitsuResource>(
         ? vocabularyElements
         : (vocabularyElements as any)?.vocabularyElements;
       const vocabularyElement = elementsArray.find(
-        (vocab) => (vocab?.id || vocab.key) === vocabularyKey
+        (vocab) => (vocab?.key || vocab?.id) === vocabularyKey
       );
 
       if (vocabularyElement) {

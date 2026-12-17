@@ -1,9 +1,9 @@
 import { DinaForm, processExtensionValuesLoading } from "common-ui";
-import _ from "lodash";
 import { AgentRole } from "packages/dina-ui/types/collection-api";
 import { ViewPageLayout } from "../../../components";
 import { ProjectFormLayout } from "../../../components/project/ProjectFormLayout";
 import { Project } from "../../../types/collection-api/resources/Project";
+import { multilingualFieldsForForm } from "../../../utils/multilingualFieldsUtils";
 
 export default function ProjectDetailsPage() {
   return (
@@ -12,13 +12,7 @@ export default function ProjectDetailsPage() {
         <DinaForm<Project>
           {...props}
           initialValues={{
-            ...props.initialValues,
-            // Convert multilingualDescription to editable Dictionary format:
-            multilingualDescription: _.fromPairs<string | undefined>(
-              props.initialValues.multilingualDescription?.descriptions?.map(
-                ({ desc, lang }) => [lang ?? "", desc ?? ""]
-              )
-            ),
+            ...multilingualFieldsForForm(props.initialValues),
             extensionValues: props.initialValues.extensionValues
               ? processExtensionValuesLoading(
                   props.initialValues.extensionValues

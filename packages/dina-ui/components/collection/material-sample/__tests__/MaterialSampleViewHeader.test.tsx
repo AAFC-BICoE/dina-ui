@@ -1,5 +1,6 @@
 import { DinaForm, mountWithAppContext } from "common-ui";
 import "@testing-library/jest-dom";
+import { fireEvent } from "@testing-library/react";
 import { MaterialSampleViewHeader } from "../MaterialSampleViewHeader";
 import { MaterialSampleSummaryList } from "../MaterialSampleSummaryList";
 import { MaterialSampleRestrictionsAlert } from "../MaterialSampleRestrictionsAlert";
@@ -53,6 +54,43 @@ describe("MaterialSampleViewHeader", () => {
     );
     expect(getByText("Not Publicly Releasable")).toBeInTheDocument();
     expect(getByText("Pending permit review")).toBeInTheDocument();
+  });
+
+  it("Shows and hides the ancestor chain, oldest first, ending at this sample", () => {
+    const { container, getByText, queryByText } = mountWithAppContext(
+      <MaterialSampleViewHeader materialSample={sample} />,
+      testCtx
+    );
+
+    fireEvent.click(getByText("Show ancestors"));
+    const rows = [...container.querySelectorAll("ol li")].map(
+      (li) => li.textContent
+    );
+    expect(rows).toEqual([
+      "Level 2TEST-GRANDPARENT",
+      "Level 1TEST-PARENT",
+      "CurrentTEST-SAMPLE"
+    ]);
+    // The current sample is marked, not linked.
+    expect(
+      container.querySelector("ol li[aria-current='page'] a")
+    ).not.toBeInTheDocument();
+    expect(getByText("TEST-GRANDPARENT").getAttribute("href")).toEqual(
+      "/collection/material-sample/view?id=G"
+    );
+
+    fireEvent.click(getByText("Hide ancestors"));
+    expect(queryByText("TEST-GRANDPARENT")).not.toBeInTheDocument();
+  });
+
+  it("Has no ancestor toggle when the parent is the only ancestor", () => {
+    const { queryByText } = mountWithAppContext(
+      <MaterialSampleViewHeader
+        materialSample={{ ...sample, hierarchy: sample.hierarchy.slice(0, 2) }}
+      />,
+      testCtx
+    );
+    expect(queryByText("Show ancestors")).not.toBeInTheDocument();
   });
 
   it("Hides the parent and release warning when not applicable", () => {

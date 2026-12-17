@@ -13,6 +13,7 @@ import {
   useApiClient,
   useModal
 } from "..";
+import { useCascadeDelete } from "../button-bar/useCascadeDelete";
 import { uuidQuery } from "../list-page/query-builder/query-builder-elastic-search/QueryBuilderElasticSearchExport";
 import { DynamicFieldsMappingConfig, TableColumn } from "../list-page/types";
 import { KitsuResource } from "kitsu";
@@ -21,12 +22,14 @@ import { useIntl } from "react-intl";
 import {
   FaCheck,
   FaCodeBranch,
-  FaDownload,
+  FaDna,
+  FaFileArchive,
   FaExclamationTriangle,
   FaInfoCircle,
   FaPen,
   FaTimes,
-  FaTrash
+  FaTrash,
+  FaTable
 } from "react-icons/fa";
 import { ReactNode, useEffect, useState } from "react";
 import { Dropdown } from "react-bootstrap";
@@ -152,7 +155,16 @@ export interface BulkActionsDropdownProps<TData extends KitsuResource> {
   edit?: BulkEditButtonProps;
   split?: BulkSplitButtonProps;
   dataExport?: DataExportButtonProps<TData>;
+  objectExport?: DataExportButtonProps<TData>;
+  molecularExport?: DataExportButtonProps<TData>;
   del?: BulkDeleteButtonProps;
+  selectedActions?: BulkSelectedAction[];
+}
+
+/** Custom menu item that is enabled only when records are selected. */
+export interface BulkSelectedAction {
+  label: ReactNode;
+  onClick: (selectedIds: string[]) => void;
 }
 
 /** Single menu holding the bulk edit/split/export/delete buttons. */
@@ -161,6 +173,9 @@ export function BulkActionsDropdown<TData extends KitsuResource>({
   edit,
   split,
   dataExport,
+  selectedActions,
+  objectExport,
+  molecularExport,
   del
 }: BulkActionsDropdownProps<TData>) {
   const { values } = useFormikContext<BulkSelectableFormValues>();
@@ -246,6 +261,27 @@ export function BulkActionsDropdown<TData extends KitsuResource>({
             {dataExport && (
               <DataExportButton {...dataExport} className={itemClass} />
             )}
+            {selectedActions?.map((action, index) => (
+              <button
+                key={index}
+                type="button"
+                className={itemClass}
+                disabled={!count}
+                aria-disabled={!count}
+                onClick={() => action.onClick(ids)}
+              >
+                {action.label}
+              </button>
+            ))}
+            {objectExport && (
+              <ObjectExportButton {...objectExport} className={itemClass} />
+            )}
+            {molecularExport && (
+              <MolecularExportButton
+                {...molecularExport}
+                className={itemClass}
+              />
+            )}
             {del &&
               withWarning(
                 <BulkDeleteButton
@@ -284,6 +320,26 @@ export function BulkActionsDropdown<TData extends KitsuResource>({
                 exportAll
                 className={itemClass}
               />
+              {objectExport && (
+                <ObjectExportButton
+                  {...objectExport}
+                  exportAll
+                  className={itemClass}
+                />
+              )}
+              {molecularExport && (
+                <MolecularExportButton
+                  {...molecularExport}
+                  exportAll
+                  className={itemClass}
+                />
+              )}
+              <div className="bulk-actions-note">
+                <FaInfoCircle />
+                <span>
+                  <CommonMessage id="searchResultsNote" />
+                </span>
+              </div>
             </div>
           )}
         </div>
@@ -336,6 +392,8 @@ export interface BulkDeleteButtonProps {
   apiBaseUrl: string;
   /** Attribute the API's permission-check reads the group from ("group" unless the API says otherwise). */
   groupAttribute?: string;
+  /** Relationships whose records are deleted along with each resource. */
+  cascadeDelete?: string[];
   beforeDelete?: (resourceIds: string[]) => Promise<any>;
   afterDelete?: (
     resourceIds: string[],
@@ -348,6 +406,7 @@ export function BulkDeleteButton({
   disabled,
   apiBaseUrl,
   typeName,
+  cascadeDelete,
   beforeDelete,
   afterDelete
 }: BulkDeleteButtonProps) {
@@ -367,6 +426,7 @@ export function BulkDeleteButton({
             resourceIds={resourceIds}
             apiBaseUrl={apiBaseUrl}
             typeName={typeName}
+            cascadeDelete={cascadeDelete}
             beforeDelete={beforeDelete}
             afterDelete={afterDelete}
           />
@@ -382,12 +442,14 @@ function BulkDeletePopup({
   resourceIds,
   apiBaseUrl,
   typeName,
+  cascadeDelete: relationships,
   beforeDelete,
   afterDelete
 }: { resourceIds: string[] } & BulkDeleteButtonProps) {
   const router = useRouter();
   const { closeModal } = useModal();
   const { apiClient } = useApiClient();
+  const cascadeDelete = useCascadeDelete();
 
   const [permissionError, setPermissionError] = useState(false);
   const [generalError, setGeneralError] = useState(false);
@@ -416,7 +478,11 @@ function BulkDeletePopup({
       setCurrentIndex(i);
 
       try {
-        await apiClient.axios.delete(`${apiBaseUrl}/${typeName}/${resourceId}`);
+        await cascadeDelete(
+          { apiBaseUrl, type: typeName, id: resourceId, relationships },
+          () =>
+            apiClient.axios.delete(`${apiBaseUrl}/${typeName}/${resourceId}`)
+        );
       } catch (e: any) {
         setIsDeleting(false);
         const status = e?.cause?.status ?? e?.response?.status;
@@ -630,6 +696,10 @@ export interface DataExportButtonProps<TData extends KitsuResource> {
   className?: string;
   /** Export every matching record, ignoring the current selection. */
   exportAll?: boolean;
+  label?: ReactNode;
+  icon?: ReactNode;
+  /** Export type the data export page starts on, e.g. OBJECT_ARCHIVE. */
+  exportType?: string;
 }
 
 /**
@@ -653,7 +723,10 @@ export function DataExportButton<TData extends KitsuResource>({
   indexName,
   entityLink,
   className = "btn btn-primary",
-  exportAll
+  exportAll,
+  label,
+  icon = <FaTable className="me-2" />,
+  exportType
 }: DataExportButtonProps<TData>) {
   const router = useRouter();
   const [_exportObjectIds, setExportObjectIds] = useSessionStorage<string[]>(
@@ -701,16 +774,62 @@ export function DataExportButton<TData extends KitsuResource>({
           query: {
             uniqueName,
             indexName,
-            entityLink
+            entityLink,
+            ...(exportType ? { exportType } : {})
           }
         });
       }}
     >
-      <FaDownload className="me-2" />
-      <CommonMessage
-        id={exportAll ? "exportAllMatching" : "exportSelectedButtonText"}
-      />
+      {icon}
+      {label ?? (
+        <CommonMessage
+          id={exportAll ? "exportAllMatching" : "exportSelectedButtonText"}
+        />
+      )}
     </FormikButton>
+  );
+}
+
+/** Selected rows as an archive of the object files, the data export page opens on that type. */
+export function ObjectExportButton<TData extends KitsuResource>(
+  props: DataExportButtonProps<TData>
+) {
+  return (
+    <DataExportButton
+      {...props}
+      exportType="OBJECT_ARCHIVE"
+      icon={<FaFileArchive className="me-2" />}
+      label={
+        <CommonMessage
+          id={
+            props.exportAll
+              ? "exportAllObjectsButtonText"
+              : "exportSelectedObjectsButtonText"
+          }
+        />
+      }
+    />
+  );
+}
+
+/** Same as the selected-rows data export, but skips the data export page. */
+export function MolecularExportButton<TData extends KitsuResource>(
+  props: DataExportButtonProps<TData>
+) {
+  return (
+    <DataExportButton
+      {...props}
+      icon={<FaDna className="me-2" />}
+      label={
+        <CommonMessage
+          id={
+            props.exportAll
+              ? "molecularAnalysisExportAllButtonText"
+              : "molecularAnalysisExportButtonText"
+          }
+        />
+      }
+    />
   );
 }
 

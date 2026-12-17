@@ -31,7 +31,8 @@
   position: absolute;
   top: calc(100% + 0.5rem);
   right: 0;
-  width: 400px;
+  width: 475px;
+  max-width: calc(100vw - 2rem);
   max-height: 500px;
   z-index: var(--dina-z-dropdown);
   overflow: hidden;

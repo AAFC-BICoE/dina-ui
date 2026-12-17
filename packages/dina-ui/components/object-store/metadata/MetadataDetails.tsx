@@ -61,7 +61,10 @@ export function MetadataDetails({ metadata }: MetadataDetailsProps) {
                 {
                   name: "resourceExternalURL",
                   value: (
-                    <ExternalLink href={metadata.resourceExternalURL ?? ""}>
+                    <ExternalLink
+                      wrap
+                      href={metadata.resourceExternalURL ?? ""}
+                    >
                       {metadata.resourceExternalURL}
                     </ExternalLink>
                   )

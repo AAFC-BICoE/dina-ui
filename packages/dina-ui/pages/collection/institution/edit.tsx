@@ -4,22 +4,26 @@ import {
   DateField,
   DinaForm,
   DinaFormSubmitParams,
-  MultilingualDescription,
   SelectOption,
   SubmitButton,
   TextField,
   useDinaFormContext,
   useQuery,
-  withResponse
+  withResponse,
+  MultilingualTextFields
 } from "common-ui";
 import { InputResource, PersistedResource } from "kitsu";
-import _ from "lodash";
 import { useRouter } from "next/router";
 import { Head, Nav, IdentifierFields, Footer } from "../../../components";
 import { DinaMessage, useDinaIntl } from "../../../intl/dina-ui-intl";
 import { Institution } from "../../../types/collection-api";
 import { Field } from "formik";
 import { InstitutionIdentifierType } from "../../../types/collection-api/resources/InstitutionIdentifier";
+import {
+  multilingualFieldsForForm,
+  multilingualFieldsForSave,
+  MultilingualFormValues
+} from "../../../utils/multilingualFieldsUtils";
 
 export default function InstitutionEditPage() {
   const router = useRouter();
@@ -71,30 +75,15 @@ export function InstitutionForm({
   institution
 }: InstitutionFormProps) {
   const initialValues = institution
-    ? {
-        ...institution,
-        // Convert multilingualDescription to editable Dictionary format:
-        multilingualDescription: _.fromPairs<string | undefined>(
-          institution.multilingualDescription?.descriptions?.map(
-            ({ desc, lang }) => [lang ?? "", desc ?? ""]
-          )
-        )
-      }
+    ? multilingualFieldsForForm(institution)
     : { type: "institution" };
 
   async function onSubmit({
     submittedValues,
     api: { save }
-  }: DinaFormSubmitParams<Institution>) {
-    const input: InputResource<Institution> = {
-      ...submittedValues,
-      // Convert the editable format to the stored format:
-      multilingualDescription: {
-        descriptions: _.toPairs(submittedValues.multilingualDescription).map(
-          ([lang, desc]) => ({ lang, desc: desc as any })
-        )
-      }
-    };
+  }: DinaFormSubmitParams<MultilingualFormValues<InputResource<Institution>>>) {
+    const input: InputResource<Institution> =
+      multilingualFieldsForSave(submittedValues);
 
     const [savedResource] = await save<Institution>(
       [
@@ -144,7 +133,11 @@ export function InstitutionFormLayout() {
       <div className="row">
         <TextField className="col-md-6" name="name" requiredField={true} />
       </div>
-      <MultilingualDescription />
+      <MultilingualTextFields
+        name="multilingualDescription"
+        labelPrefix="field_description"
+        multiLines={true}
+      />
       <div className="row">
         <TextField className="col-md-6" name="webpage" />
         <TextField className="col-md-6" name="address" multiLines={true} />

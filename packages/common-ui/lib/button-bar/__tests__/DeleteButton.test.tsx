@@ -5,7 +5,22 @@ import "@testing-library/jest-dom";
 
 const mockDoOperations = jest.fn();
 
-const apiContext = { doOperations: mockDoOperations };
+const mockGet = jest.fn(async () => ({
+  data: {
+    organism: [
+      { id: "org-1", type: "organism" },
+      { id: "org-2", type: "organism" }
+    ],
+    storageUnitUsage: { id: "usage-1", type: "storage-unit-usage" }
+  }
+}));
+const mockBulkDeleteResources = jest.fn();
+
+const apiContext = {
+  doOperations: mockDoOperations,
+  apiClient: { get: mockGet },
+  bulkDeleteResources: mockBulkDeleteResources
+} as any;
 
 const mockPush = jest.fn();
 
@@ -51,6 +66,33 @@ describe("DeleteButton", () => {
       undefined
     );
     expect(mockPush).lastCalledWith("/metadata/list");
+  });
+
+  it("Deletes the linked records named in cascadeDelete.", async () => {
+    const wrapper = mountWithAppContext(
+      <DeleteButton
+        id="100"
+        type="material-sample"
+        options={{ apiBaseUrl: "/collection-api" }}
+        cascadeDelete={["organism", "storageUnitUsage"]}
+      />,
+      { apiContext }
+    );
+
+    await userEvent.click(wrapper.getByRole("button", { name: /delete/i }));
+    await userEvent.click(wrapper.getByRole("button", { name: /yes/i }));
+    await waitForLoadingToDisappear();
+
+    expect(mockBulkDeleteResources.mock.calls).toEqual([
+      [
+        ["org-1", "org-2"],
+        { apiBaseUrl: "/collection-api", resourceType: "organism" }
+      ],
+      [
+        ["usage-1"],
+        { apiBaseUrl: "/collection-api", resourceType: "storage-unit-usage" }
+      ]
+    ]);
   });
 
   it("Renders blank if the passed ID is undefined.", () => {

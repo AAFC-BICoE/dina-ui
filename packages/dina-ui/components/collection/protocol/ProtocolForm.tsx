@@ -5,10 +5,10 @@ import {
   ButtonBar,
   DinaForm,
   DinaFormOnSubmit,
-  MultilingualDescription,
   SubmitButton,
   TextField,
-  useDinaFormContext
+  useDinaFormContext,
+  MultilingualTextFields
 } from "../../../../common-ui/lib";
 import { DinaMessage, useDinaIntl } from "../../../intl/dina-ui-intl";
 import { Protocol } from "../../../types/collection-api";
@@ -18,9 +18,10 @@ import { AttachmentsField } from "../../object-store/attachment-list/Attachments
 import { ProtocolsField } from "./ProtocolDataField";
 import { useProtocolFormConverter } from "./useProtocolFormConverter";
 import { VocabularySelectField } from "../VocabularySelectField";
+import { MultilingualFormValues } from "../../../utils/multilingualFieldsUtils";
 
-export interface ProtocolFormValue extends InputResource<Protocol> {
-  multilingualDescription?: Record<string, string | undefined>;
+export interface ProtocolFormValue
+  extends MultilingualFormValues<InputResource<Protocol>> {
   protocolFormData?:
     | {
         select?: string;
@@ -119,7 +120,11 @@ export function ProtocolFormLayout() {
           path="collection-api/vocabulary2/protocolType"
         />
       </div>
-      <MultilingualDescription />
+      <MultilingualTextFields
+        name="multilingualDescription"
+        labelPrefix="field_description"
+        multiLines={true}
+      />
       <AttachmentsField
         name="attachments"
         title={<DinaMessage id="protocolAttachments" />}

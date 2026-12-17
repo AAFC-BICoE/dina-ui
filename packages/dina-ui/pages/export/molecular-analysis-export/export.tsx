@@ -1,6 +1,5 @@
 import {
   BackButton,
-  checkboxProps,
   DinaForm,
   LoadingSpinner,
   MAX_OBJECT_EXPORT_TOTAL,
@@ -16,6 +15,10 @@ import useMolecularAnalysisExportAPI from "../../../components/export/useMolecul
 import React, { useRef } from "react";
 import { FaCheckSquare, FaHistory, FaRegSquare } from "react-icons/fa";
 import { ExportPopup } from "@dina-ui/components/export/ExportPopup";
+import {
+  MolecularAnalysisExportSelection,
+  visibleItems
+} from "../../../components/export/MolecularAnalysisExportSelection";
 
 export default function ExportMolecularAnalysisPage() {
   const router = useRouter();
@@ -27,6 +30,7 @@ export default function ExportMolecularAnalysisPage() {
 
   // Hook responsible for performing all the network calls required for retriving the run and run items.
   const {
+    hasSelection,
     runSummaries,
     setRunSummaries,
     totalAttachments,
@@ -39,6 +43,33 @@ export default function ExportMolecularAnalysisPage() {
     exportRequestSubmitted,
     setExportRequestSubmitted
   } = useMolecularAnalysisExportAPI();
+
+  // Every file that is shown, quality controls only when they are included.
+  const availableAttachments = runSummaries.reduce(
+    (count, runSummary) =>
+      count +
+      (runSummary.attachments?.length ?? 0) +
+      visibleItems(runSummary, loadQualityControls).reduce(
+        (itemCount, item) => itemCount + (item.attachments?.length ?? 0),
+        0
+      ),
+    0
+  );
+
+  // Checks or clears every file that is shown.
+  function setAllFiles(checked: boolean) {
+    runSummaries.forEach((runSummary) => {
+      [
+        ...(runSummary.attachments ?? []),
+        ...visibleItems(runSummary, loadQualityControls).flatMap(
+          (item) => item.attachments ?? []
+        )
+      ].forEach((file) => {
+        file.enabled = checked;
+      });
+    });
+    setRunSummaries([...runSummaries]);
+  }
 
   const disableObjectExportButton =
     exportLoading ||
@@ -83,6 +114,15 @@ export default function ExportMolecularAnalysisPage() {
           </Alert>
         )}
 
+        {hasSelection && !networkLoading && (
+          <Alert variant="info" className="mb-2">
+            <DinaMessage
+              id="molecularAnalysisExportSelectedBanner"
+              values={{ count: totalAttachments }}
+            />
+          </Alert>
+        )}
+
         <div className="col-md-12">
           <h4 className="mt-3">
             <DinaMessage id="runItemSelection" />
@@ -94,109 +134,27 @@ export default function ExportMolecularAnalysisPage() {
                   <LoadingSpinner loading={true} additionalClassNames="ms-3" />
                 ) : (
                   <>
-                    {runSummaries.map((runSummary, index) => {
-                      return (
-                        <>
-                          <div
-                            key={index}
-                            className="d-flex align-items-center mt-3"
-                          >
-                            <input
-                              type="checkbox"
-                              name={`runSelected[${index}]`}
-                              data-testid={`runSelected[${index}]`}
-                              checked={runSummary?.enabled}
-                              style={checkboxProps.style}
-                              onChange={() => {
-                                runSummary.enabled = !runSummary.enabled;
-                                setRunSummaries([...runSummaries]);
-                              }}
-                            />
-                            <h5 className="ms-2 mb-0">
-                              {/* Run Name */}
-                              {runSummary?.attributes?.name}
-
-                              {/* Total Attachments */}
-                              {runSummary?.attachments?.length !== 0 && (
-                                <span className="badge bg-secondary ms-2">
-                                  <DinaMessage
-                                    id="numberOfAttachments"
-                                    values={{
-                                      totalAttachments:
-                                        runSummary?.attachments?.length
-                                    }}
-                                  />
-                                </span>
-                              )}
-                            </h5>
-                          </div>
-                          {runSummary?.attributes?.items?.map(
-                            (item, itemIndex) => {
-                              if (
-                                item.isQualityControl &&
-                                !loadQualityControls
-                              ) {
-                                return (
-                                  <React.Fragment
-                                    key={itemIndex}
-                                  ></React.Fragment>
-                                );
-                              }
-
-                              return (
-                                <div
-                                  key={itemIndex}
-                                  style={{ marginLeft: "30px" }}
-                                  className="d-flex align-items-center"
-                                >
-                                  <input
-                                    type="checkbox"
-                                    name={`runItemSelected[${itemIndex}]`}
-                                    data-testid={`runItemSelected[${itemIndex}]`}
-                                    checked={
-                                      runSummary.enabled ? item?.enabled : false
-                                    }
-                                    disabled={!runSummary.enabled}
-                                    style={checkboxProps.style}
-                                    onChange={() => {
-                                      item.enabled = !item.enabled;
-                                      setRunSummaries([...runSummaries]);
-                                    }}
-                                  />
-                                  <span className="ms-2 mb-0">
-                                    {/* Run Item Name */}
-                                    {item?.genericMolecularAnalysisItemSummary
-                                      ?.name ?? (
-                                      <i style={{ color: "gray" }}>
-                                        Empty Name
-                                      </i>
-                                    )}
-
-                                    {/* Total Attachments */}
-                                    {item?.attachments?.length !== 0 && (
-                                      <span className="badge bg-secondary ms-2">
-                                        <DinaMessage
-                                          id="numberOfAttachments"
-                                          values={{
-                                            totalAttachments:
-                                              item?.attachments?.length
-                                          }}
-                                        />
-                                      </span>
-                                    )}
-                                  </span>
-                                </div>
-                              );
-                            }
-                          )}
-                        </>
-                      );
-                    })}
+                    {runSummaries.length === 0 && (
+                      <Alert variant="info" className="mb-0">
+                        <DinaMessage id="molecularAnalysisExportNoRuns" />
+                      </Alert>
+                    )}
+                    <MolecularAnalysisExportSelection
+                      runSummaries={runSummaries}
+                      setRunSummaries={setRunSummaries}
+                      loadQualityControls={loadQualityControls}
+                      disabled={exportLoading}
+                      openSelected={hasSelection}
+                    />
                     <p className="mt-4 mb-0">
                       <strong>
                         <DinaMessage id="totalAttachments" />
                       </strong>
-                      {" " + totalAttachments}
+                      {" " + totalAttachments}{" "}
+                      <DinaMessage
+                        id="totalAttachmentsAvailable"
+                        values={{ available: availableAttachments }}
+                      />
                     </p>
                   </>
                 )}
@@ -207,13 +165,7 @@ export default function ExportMolecularAnalysisPage() {
                 <button
                   className="btn btn-primary"
                   onClick={() => {
-                    runSummaries.forEach((runSummary) => {
-                      runSummary.enabled = true;
-                      runSummary.attributes.items.forEach((item) => {
-                        item.enabled = true;
-                      });
-                    });
-                    setRunSummaries([...runSummaries]);
+                    setAllFiles(true);
                   }}
                   disabled={exportLoading}
                 >
@@ -223,13 +175,7 @@ export default function ExportMolecularAnalysisPage() {
                 <button
                   className="btn btn-primary ms-2"
                   onClick={() => {
-                    runSummaries.forEach((runSummary) => {
-                      runSummary.enabled = false;
-                      runSummary.attributes.items.forEach((item) => {
-                        item.enabled = false;
-                      });
-                    });
-                    setRunSummaries([...runSummaries]);
+                    setAllFiles(false);
                   }}
                   disabled={exportLoading}
                 >

@@ -9,9 +9,9 @@ import {
   useQuery,
   withResponse,
   ResourceSelectField,
-  MultilingualDescription,
   ButtonBar,
-  SimpleSearchFilterBuilder
+  SimpleSearchFilterBuilder,
+  MultilingualTextFields
 } from "common-ui";
 import { PersistedResource } from "kitsu";
 import { NextRouter, useRouter } from "next/router";
@@ -28,6 +28,10 @@ import RelatedObjectTypeChart from "../../../components/collection/charts/Relate
 import RecordsAddedChart from "../../../components/collection/charts/RecordsAddedChart";
 import TaxonomicDetChart from "../../../components/collection/charts/taxonomy/TaxonomicDetChart";
 import TaxonomicDrilldown from "../../../components/collection/charts/TaxonomicDrilldown";
+import {
+  multilingualFieldsForForm,
+  multilingualFieldsForSave
+} from "../../../utils/multilingualFieldsUtils";
 
 export default function CollectionEditPage() {
   const router = useRouter();
@@ -67,13 +71,7 @@ export interface CollectionFormProps {
 export function CollectionForm({ collection, router }: CollectionFormProps) {
   const initialValues = collection
     ? ({
-        ...collection,
-        // Convert multilingualDescription to editable Dictionary format:
-        multilingualDescription: _.fromPairs<string | undefined>(
-          collection.multilingualDescription?.descriptions?.map(
-            ({ desc, lang }) => [lang ?? "", desc ?? ""]
-          )
-        ),
+        ...multilingualFieldsForForm(collection),
         // Convert identifiers from map {key: uri} to array [{type, uri}]:
         identifiers: collection.identifiers
           ? Object.entries(collection.identifiers).map(([type, uri]) => ({
@@ -89,13 +87,7 @@ export function CollectionForm({ collection, router }: CollectionFormProps) {
     api: { save }
   }: DinaFormSubmitParams<Collection>) {
     const input: Collection = {
-      ...submittedValues,
-      // Convert the editable format to the stored format:
-      multilingualDescription: {
-        descriptions: _.toPairs(submittedValues.multilingualDescription).map(
-          ([lang, desc]) => ({ lang, desc: desc as any })
-        )
-      },
+      ...multilingualFieldsForSave(submittedValues),
       // Convert identifiers from array [{type, uri}] back to map {type: uri}:
       identifiers: Array.isArray(submittedValues.identifiers)
         ? _.fromPairs(
@@ -183,7 +175,11 @@ export function CollectionFormFields() {
           />
         )}
       </div>
-      <MultilingualDescription />
+      <MultilingualTextFields
+        name="multilingualDescription"
+        labelPrefix="field_description"
+        multiLines={true}
+      />
       <div className="row">
         <TextField className="col-md-6" name="webpage" />
         <TextField className="col-md-6" name="contact" />

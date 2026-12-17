@@ -479,6 +479,59 @@ describe("collecting-event edit page", () => {
     ).toHaveAttribute("aria-pressed", "true");
   });
 
+  it("Removing the second GeoReferenceAssertion keeps the first one.", async () => {
+    mockQuery = {};
+    const wrapper = mountWithAppContext(<CollectingEventEditPage />, {
+      apiContext
+    });
+
+    // Fill in the first assertion:
+    await clearAndType(
+      wrapper.getByRole("textbox", { name: /decimal latitude/i }),
+      "45.394728"
+    );
+
+    // Add a second assertion, which becomes the active one:
+    await userEvent.click(
+      wrapper.getByRole("button", { name: /add assertion/i })
+    );
+    await waitFor(() => {
+      expect(
+        wrapper.getAllByRole("button", { name: /^assertion \d/i })
+      ).toHaveLength(2);
+    });
+
+    // Remove the second assertion:
+    await userEvent.click(
+      wrapper.getByRole("button", { name: /remove assertion/i })
+    );
+
+    // The first assertion is still shown:
+    await waitFor(() => {
+      expect(
+        wrapper.getByRole("textbox", { name: /decimal latitude/i })
+      ).toHaveDisplayValue("45.394728");
+    });
+
+    // And only the first assertion is saved:
+    fireEvent.submit(wrapper.container.querySelector("form")!);
+    await waitFor(() => {
+      expect(mockPost).lastCalledWith(
+        "/collection-api/collecting-event",
+        expect.objectContaining({
+          data: expect.objectContaining({
+            attributes: expect.objectContaining({
+              geoReferenceAssertions: [
+                { isPrimary: true, dwcDecimalLatitude: "45.394728" }
+              ]
+            })
+          })
+        }),
+        expect.anything()
+      );
+    });
+  });
+
   it("Disables the coordinate fields when georeferencing is not possible.", async () => {
     mockQuery = {};
     const wrapper = mountWithAppContext(<CollectingEventEditPage />, {
@@ -502,9 +555,10 @@ describe("collecting-event edit page", () => {
     expect(
       wrapper.container.querySelector(".literalGeoreferencedBy input")
     ).toBeEnabled();
+    // With only one assertion, the assertion list sidebar is not shown:
     expect(
-      wrapper.getByRole("button", { name: /^assertion 1/i })
-    ).toHaveTextContent(/not possible/i);
+      wrapper.queryByRole("button", { name: /^assertion 1/i })
+    ).not.toBeInTheDocument();
   });
 
   it("Removes the coordinate system if there are no coordinates set.", async () => {
