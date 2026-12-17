@@ -3,6 +3,7 @@ import {
   ButtonBar,
   DinaForm,
   FieldView,
+  MultilingualTextFields,
   SubmitButton,
   TextField,
   useDinaFormContext,
@@ -12,7 +13,10 @@ import { Organization } from "../../types/agent-api";
 import { NextRouter } from "next/router";
 import { useDinaIntl } from "../../intl/dina-ui-intl";
 import { useMemo } from "react";
-import { MultiligualName } from "packages/dina-ui/types/common/resources/MultilingualName";
+import {
+  multilingualFieldsForForm,
+  multilingualFieldsForSave
+} from "../../utils/multilingualFieldsUtils";
 
 interface OrganizationFormProps {
   organization?: Organization;
@@ -26,22 +30,16 @@ export function OrganizationForm({
   const { id } = router.query;
   const { formatMessage } = useDinaIntl();
 
-  const initialValues = useMemo(() => {
-    if (!organization) return { type: "organization" };
-
-    const initialNames: any = {};
-    organization.names?.forEach((n) => {
-      initialNames[n.languageCode] = n.name;
-    });
-
-    return {
-      ...organization,
-      name: initialNames
-    };
-  }, [organization]);
+  const initialValues = useMemo(
+    () =>
+      organization
+        ? multilingualFieldsForForm(organization)
+        : { type: "organization", names: {} },
+    [organization]
+  );
 
   const organizationSubmitHandler = useSubmitHandler<Organization>({
-    original: initialValues as Organization,
+    original: organization,
     resourceType: "organization",
     saveOptions: {
       apiBaseUrl: "/agent-api"
@@ -49,7 +47,9 @@ export function OrganizationForm({
 
     transforms: [
       (values) => {
-        const transformed = { ...values };
+        const transformed = multilingualFieldsForSave(
+          values
+        ) as unknown as Organization;
 
         // Handle Aliases Logic
         const aliases = transformed.aliases;
@@ -62,25 +62,12 @@ export function OrganizationForm({
           transformed.aliases = trimAliases(aliases, false);
         }
 
-        // Handle Multilingual Names Logic
-        const multilingualNames: MultiligualName[] = Object.entries(
-          (transformed.name ?? {}) as Record<string, string>
-        )
-          .filter(([, name]) => typeof name === "string" && name.trim().length > 0)
-          .map(([languageCode, name]) => ({
-            languageCode,
-            name
-          }));
-
-        // Validation
-        if (multilingualNames.length === 0) {
+        // Validation: require at least one populated language.
+        if (!transformed.names?.length) {
           throw new Error(
             formatMessage("field_organizationMandatoryFieldsError")
           );
         }
-
-        transformed.names = multilingualNames;
-        delete transformed.name;
 
         return transformed;
       }
@@ -124,27 +111,11 @@ export function OrganizationFields() {
 
   return (
     <div>
-      <div className="row">
-        <TextField
-          className="col-md-4 nameEN"
-          name="name.EN"
-          label={formatMessage("organizationEnglishNameLabel")}
-        />
-      </div>
-      <div className="row">
-        <TextField
-          className="col-md-4 nameFR"
-          name="name.FR"
-          label={formatMessage("organizationFrenchNameLabel")}
-        />
-      </div>
-      <div className="row">
-        <TextField
-          className="col-md-4 nameDE"
-          name="name.DE"
-          label={formatMessage("organizationGermanNameLabel")}
-        />
-      </div>
+      <MultilingualTextFields
+        name="names"
+        labelPrefix="organizationName"
+        className="col-md-4"
+      />
       <div className="row">
         <TextField
           className="col-md-4"

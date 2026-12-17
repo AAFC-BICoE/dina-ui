@@ -88,8 +88,13 @@ describe("organization edit page", () => {
 
   it("Creates an organization with only a German name.", async () => {
     const wrapper = mountWithAppContext(<OrganizationEditPage />, {
-      apiContext
+      apiContext,
+      instanceContext: { supportedLanguages: "en,de" }
     });
+
+    expect(
+      wrapper.queryByRole("textbox", { name: /french name/i })
+    ).not.toBeInTheDocument();
 
     await userEvent.type(
       wrapper.getByRole("textbox", { name: /german name/i }),
@@ -175,6 +180,9 @@ describe("organization edit page", () => {
       expect(
         wrapper.getByRole("textbox", { name: /german name/i })
       ).toHaveDisplayValue("Deutsche Organisation");
+      expect(
+        wrapper.getByRole("textbox", { name: /french name/i })
+      ).toHaveDisplayValue("Organisation française");
     });
 
     await clearAndType(

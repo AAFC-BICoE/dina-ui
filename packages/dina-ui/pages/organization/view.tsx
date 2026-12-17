@@ -2,27 +2,23 @@ import { DinaForm } from "common-ui";
 import { ViewPageLayout } from "../../components";
 import { Organization } from "../../types/agent-api/resources/Organization";
 import { OrganizationFields } from "../../components/organization/OrganizationForm";
+import { multilingualFieldsForForm } from "../../utils/multilingualFieldsUtils";
 
 export default function OrganizationDetailsPage() {
   return (
     <ViewPageLayout<Organization>
       form={(props) => {
-        const organization = props.initialValues;
+        const organization = { ...props.initialValues };
 
-        if (organization && organization.createdOn) {
-          const inUserTimeZone = new Date(organization.createdOn).toString();
-          organization.createdOn = inUserTimeZone;
-        }
-
-        if (organization) {
-          organization.name = new Map();
-          organization.names?.forEach(({ languageCode, name }) => {
-            organization.name![languageCode] = name;
-          });
+        if (organization.createdOn) {
+          organization.createdOn = new Date(organization.createdOn).toString();
         }
 
         return (
-          <DinaForm<Organization> {...props} initialValues={organization}>
+          <DinaForm<Organization>
+            {...props}
+            initialValues={multilingualFieldsForForm(organization) as any}
+          >
             <OrganizationFields />
           </DinaForm>
         );
