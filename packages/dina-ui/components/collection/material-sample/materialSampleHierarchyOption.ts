@@ -1,5 +1,6 @@
 import { PRIORITY, format, registerLayout } from "echarts";
 import _ from "lodash";
+import { getDeterminations } from "./organismUtils";
 
 /**
  * ECharts' tidy tree lets a subtree spread up beside childless siblings, so its edges
@@ -48,6 +49,7 @@ export interface HierarchyNode {
   preparationType?: string;
   storageUnit?: string;
   attachmentCount?: number;
+  scientificNames?: string;
 }
 
 export interface HierarchyData {
@@ -80,6 +82,7 @@ export const HIERARCHY_FONT =
   '"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif';
 
 const CARD_ROW_HEIGHT = 66;
+const TAXON_CARD_ROW_HEIGHT = 84;
 const CARD_TEXT_WIDTH = 196;
 const CARD_WIDTH = CARD_TEXT_WIDTH + 26;
 const MARGIN_Y = 30;
@@ -130,6 +133,12 @@ const RICH = {
     fontFamily: HIERARCHY_FONT,
     lineHeight: 20
   },
+  taxon: {
+    color: "#333",
+    fontSize: 12,
+    fontFamily: HIERARCHY_FONT,
+    lineHeight: 18
+  },
   t: { color: MUTED, fontSize: 12, fontFamily: HIERARCHY_FONT, lineHeight: 18 },
   ..._.mapValues(
     _.mapKeys(TYPE_COLOR, (_c, k) => `d_${k}`),
@@ -172,6 +181,7 @@ export function buildHierarchyOption(
   const typesPresent = new Set<string>();
   let hasDestroyed = false;
   let hasAttachment = false;
+  let hasScientificNames = false;
 
   const card = (node: HierarchyNode) => {
     const isCurrent = node.id === data.current.id;
@@ -180,6 +190,16 @@ export function buildHierarchyOption(
     typesPresent.add(type);
     hasDestroyed = hasDestroyed || destroyed;
     hasAttachment = hasAttachment || !!node.attachmentCount;
+
+    hasScientificNames = hasScientificNames || !!node.scientificNames;
+
+    const taxonText = node.scientificNames
+      ? format.truncateText(
+          richSafe(node.scientificNames),
+          CARD_TEXT_WIDTH,
+          `12px ${HIERARCHY_FONT}`
+        )
+      : "";
 
     const sub =
       (node.storageUnit ?? formatMessage("noStorageUnit")) +
@@ -216,6 +236,7 @@ export function buildHierarchyOption(
         borderType: destroyed ? "dashed" : "solid",
         formatter:
           `{${destroyed ? "idMuted" : "id"}|${richSafe(node.name)}}\n` +
+          (taxonText ? `{taxon|${taxonText}}\n` : "") +
           `{d_${type}|}{t|  ${richSafe(subText)}}` +
           (pill ? "{pill|}" : "")
       }
@@ -263,7 +284,23 @@ export function buildHierarchyOption(
     children: descendants(data.current.id)
   };
   for (const ancestor of data.ancestors) {
-    root = { ...card(ancestor), children: [root] };
+    const branch = root;
+    const siblings =
+      ancestor.id === data.ancestors[0]?.id
+        ? data.children[ancestor.id] ?? []
+        : [];
+
+    const branches = siblings.map((sibling) =>
+      sibling.id === data.current.id
+        ? branch
+        : { ...card(sibling), children: [] }
+    );
+
+    if (!siblings.some((sibling) => sibling.id === data.current.id)) {
+      branches.unshift(branch);
+    }
+
+    root = { ...card(ancestor), children: branches };
   }
   const hiddenUp = data.ancestorTotal - data.ancestors.length;
   if (hiddenUp > 0) {
@@ -283,6 +320,7 @@ export function buildHierarchyOption(
   const tooltip = (node: HierarchyNode) => {
     const rule = `border-top:1px solid ${BORDER};margin-top:8px;padding-top:8px;`;
     const fields = [
+      ["field_determination.scientificName", node.scientificNames],
       ["field_materialSampleType", node.materialSampleType],
       ["field_preparationType", node.preparationType],
       ["field_materialSampleState", node.materialSampleState],
@@ -375,12 +413,35 @@ export function buildHierarchyOption(
 
   return {
     option,
-    height: Math.max(240, leafCount * CARD_ROW_HEIGHT + 2 * MARGIN_Y),
+    height: Math.max(
+      240,
+      leafCount *
+        (hasScientificNames ? TAXON_CARD_ROW_HEIGHT : CARD_ROW_HEIGHT) +
+        2 * MARGIN_Y
+    ),
     width: depth * COLUMN_WIDTH + MARGIN_LEFT + MARGIN_RIGHT,
     typesPresent: [...typesPresent],
     hasDestroyed,
     hasAttachment
   };
+}
+
+/** Primary scientific determinations of all directly associated organisms. */
+export function hierarchyScientificNames(
+  organisms: ReadonlyArray<any> = []
+): string | undefined {
+  const names = organisms
+    .flatMap((organism) => {
+      const determinations =
+        organism?.determination ?? organism?.attributes?.determination ?? [];
+
+      return determinations.map((determination) =>
+        getDeterminations([determination])
+      );
+    })
+    .filter(Boolean);
+
+  return [...new Set(names)].join(", ") || undefined;
 }
 
 /** Converts a dina_material_sample_index hit _source into a node and its parent id. */
@@ -399,7 +460,10 @@ export function hierarchyNodeFromSource(source: any): {
       materialSampleState: attributes.materialSampleState ?? undefined,
       preparationType: included("preparation-type")?.name,
       storageUnit: included("storage-unit-usage")?.storageUnitName,
-      attachmentCount: source.data.relationships?.attachment?.data?.length
+      attachmentCount: source.data.relationships?.attachment?.data?.length,
+      scientificNames: hierarchyScientificNames(
+        source?.included?.filter((item) => item?.type === "organism")
+      )
     },
     parentId: attributes.hierarchy?.find((item) => item.rank === 2)?.uuid
   };

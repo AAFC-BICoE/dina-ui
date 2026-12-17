@@ -22,7 +22,8 @@ import {
   HierarchyNode,
   TYPE_COLOR,
   buildHierarchyOption,
-  hierarchyNodeFromSource
+  hierarchyNodeFromSource,
+  hierarchyScientificNames
 } from "./materialSampleHierarchyOption";
 
 // shortcut: one search returns at most this many samples per (+) expansion.
@@ -40,7 +41,8 @@ const SOURCE_FIELDS = [
   "data.relationships.attachment",
   "included.type",
   "included.attributes.name",
-  "included.attributes.storageUnitName"
+  "included.attributes.storageUnitName",
+  "included.attributes.determination"
 ];
 
 /** Matches samples that have `ancestorId` at the given rank(s) of their hierarchy (1 = self, 2 = parent). */
@@ -198,6 +200,23 @@ function MaterialSampleHierarchyChart({
     return { children, childCount };
   }
 
+  /** Loads the other direct children of the current sample's parent. */
+  async function fetchSiblings(
+    parentId: string,
+    currentId: string
+  ): Promise<HierarchyNode[]> {
+    const result = await search({
+      size: MAX_SAMPLES,
+      _source: { includes: SOURCE_FIELDS },
+      query: ancestorRankQuery(parentId, { gte: 2, lte: 2 })
+    });
+
+    return result.hits.hits
+      .map((hit) => hierarchyNodeFromSource(hit._source).node)
+      .filter((node) => node.id !== currentId)
+      .sort(byName);
+  }
+
   // Initial load: HIERARCHY_LEVELS up and down.
   useEffect(() => {
     let stale = false;
@@ -208,13 +227,22 @@ function MaterialSampleHierarchyChart({
       materialSampleState: materialSample.materialSampleState ?? undefined,
       preparationType: materialSample.preparationType?.name,
       storageUnit: materialSample.storageUnit?.name,
-      attachmentCount: materialSample.attachment?.length
+      attachmentCount: materialSample.attachment?.length,
+      scientificNames: hierarchyScientificNames(materialSample.organism ?? [])
     };
     setData(undefined);
     setError(undefined);
-    Promise.all([fetchAncestors(0), fetchDescendants(current.id)])
-      .then(([ancestors, { children, childCount }]) => {
+    const parentId = lineage[0]?.uuid;
+    Promise.all([
+      fetchAncestors(0),
+      fetchDescendants(current.id),
+      parentId ? fetchSiblings(parentId, current.id) : Promise.resolve([])
+    ])
+      .then(([ancestors, { children, childCount }, siblings]) => {
         if (stale) return;
+        if (parentId) {
+          children[parentId] = [current, ...siblings].sort(byName);
+        }
         setData({
           current,
           ancestors,
