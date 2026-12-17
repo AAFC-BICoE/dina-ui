@@ -40,7 +40,7 @@ const indexMap: ESIndexMapping[] = [
   }
 ];
 
-function textQuery(field: string) {
+function textQuery(field: string, operator = "exactMatch") {
   const config = generateBuilderConfig(
     indexMap,
     "dina_collecting_event_index",
@@ -50,11 +50,15 @@ function textQuery(field: string) {
   return (config.widgets.text as any).elasticSearchFormatValue(
     undefined,
     "TS-OTT",
-    "exactMatch",
+    operator,
     field,
     config
   );
 }
+
+const NO_RELATIONSHIP_QUERY = {
+  bool: { must_not: { exists: { field: LOOKUP.relationshipIdPath } } }
+};
 
 describe("Relationship lookup in the query builder config", () => {
   test("A field of a relationship with a lookup is searched in the related index", () => {
@@ -67,6 +71,24 @@ describe("Relationship lookup in the query builder config", () => {
     const relatedQuery = JSON.stringify(query[RELATIONSHIP_LOOKUP_KEY].query);
     expect(relatedQuery).toContain("data.attributes.code");
     expect(relatedQuery).not.toContain("included");
+  });
+
+  test.each(["empty", "notEquals"])(
+    "The %s operator also matches records without the relationship",
+    (operator) => {
+      const query = textQuery("site.code", operator);
+
+      expect(query.bool.minimum_should_match).toEqual(1);
+      expect(query.bool.should).toHaveLength(2);
+      expect(query.bool.should[0][RELATIONSHIP_LOOKUP_KEY].query).toBeDefined();
+      expect(query.bool.should[1]).toEqual(NO_RELATIONSHIP_QUERY);
+    }
+  );
+
+  test("The notIn operator only matches records with the relationship", () => {
+    const query = textQuery("site.code", "notIn");
+
+    expect(Object.keys(query)).toEqual([RELATIONSHIP_LOOKUP_KEY]);
   });
 
   test("A field of a relationship without a lookup is still a nested query", () => {

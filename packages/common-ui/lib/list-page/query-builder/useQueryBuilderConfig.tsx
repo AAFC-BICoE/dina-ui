@@ -18,6 +18,7 @@ import { FaTrash } from "react-icons/fa";
 import { useIntl } from "react-intl";
 import { DynamicFieldsMappingConfig, ESIndexMapping } from "../types";
 import { relationshipLookupQuery } from "./query-builder-elastic-search/QueryBuilderRelationshipLookup";
+import { existsQuery } from "./query-builder-elastic-search/QueryBuilderElasticSearchExport";
 import { useIndexMapping } from "../useIndexMapping";
 import { QueryConjunctionSwitch } from "./query-builder-core-components/QueryConjunctionSwitch";
 import { QueryFieldSelector } from "./query-builder-core-components/QueryFieldSelector";
@@ -157,6 +158,8 @@ export const GLOBAL_SEARCH_FIELDNAME = "_globalSearch";
 
 // Unique fieldname identifier for relationship presence.
 export const RELATIONSHIP_PRESENCE_FIELDNAME = "_relationshipPresence";
+
+const OPERATORS_MATCHING_MISSING_RELATIONSHIP = ["empty", "notEquals"];
 
 export interface CustomViewField {
   /**
@@ -759,9 +762,24 @@ export function generateBuilderConfig(
     widget.elasticSearchFormatValue = (...args: any[]) => {
       const query = formatValue(...args);
       const lookup = fieldValueToIndexSettings(args[3], indexMap)?.lookup;
-      return lookup && !_.isEmpty(query)
-        ? relationshipLookupQuery(lookup, query)
-        : query;
+      if (!lookup || _.isEmpty(query)) {
+        return query;
+      }
+
+      const lookupQuery = relationshipLookupQuery(lookup, query);
+
+      // Records without the relationship also match, like the nested queries do.
+      return OPERATORS_MATCHING_MISSING_RELATIONSHIP.includes(args[2])
+        ? {
+            bool: {
+              should: [
+                lookupQuery,
+                { bool: { must_not: existsQuery(lookup.relationshipIdPath) } }
+              ],
+              minimum_should_match: 1
+            }
+          }
+        : lookupQuery;
     };
   });
 
