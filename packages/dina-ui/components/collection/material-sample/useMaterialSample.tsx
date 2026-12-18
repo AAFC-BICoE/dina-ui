@@ -1076,12 +1076,21 @@ export function useMaterialSampleSave({
         formValues?.id !== colEventId &&
         externalValues?.id !== colEventId;
 
+      // withoutBlankFields drops an emptied extensionValues, which would hide removing the last extension.
+      const extensionValuesCleared =
+        !!formValues?.extensionValues &&
+        _.isEmpty(formValues.extensionValues) &&
+        !_.isEmpty(colEventFormRef?.current?.initialValues?.extensionValues);
+
       const collectingEventValues = {
         // Prevent injecting the local colEventId if we are using the external form
         ...(colEventId && !isCreatingNewColEvent && !isUsingExternalColEventForm
           ? { id: colEventId, type: "collecting-event" }
           : {}),
         ...(isStaleForm ? {} : withoutBlankFields(formValues)),
+        ...(!isStaleForm && extensionValuesCleared
+          ? { extensionValues: {} }
+          : {}),
         ...(isStaleForm ? {} : withoutBlankFields(externalValues))
       };
 

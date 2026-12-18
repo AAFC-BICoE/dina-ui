@@ -9,7 +9,7 @@ import { Person } from "../../../../types/agent-api/resources/Person";
 import { CollectingEvent } from "../../../../types/collection-api/resources/CollectingEvent";
 import { CoordinateSystem } from "../../../../types/collection-api/resources/CoordinateSystem";
 import { SRS } from "../../../../types/collection-api/resources/SRS";
-import { fireEvent, waitFor } from "@testing-library/react";
+import { fireEvent, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 
@@ -774,7 +774,115 @@ describe("collecting-event edit page", () => {
       );
     });
   });
+
+  describe("Removing field extensions", () => {
+    async function mountWithExtensions() {
+      mockPatch.mockReturnValueOnce({
+        data: [
+          { data: testCollectingEventWithExtensionValues(), status: 201 }
+        ] as OperationsResponse
+      });
+      mockQuery = { id: 2 };
+
+      const extensionGet = jest.fn(async (model) =>
+        model ===
+        "collection-api/collecting-event/2?include=collectors,attachment,collectionMethod,protocol,expedition,site"
+          ? { data: testCollectingEventWithExtensionValues() }
+          : { data: [] }
+      );
+      const wrapper = mountWithAppContext(<CollectingEventEditPage />, {
+        apiContext: {
+          ...apiContext,
+          apiClient: { ...apiContext.apiClient, get: extensionGet }
+        }
+      });
+      await waitFor(() =>
+        expect(
+          wrapper.container.querySelectorAll(
+            "#collectingEventFieldExtensions .data-entry-block"
+          )
+        ).toHaveLength(2)
+      );
+      const extensionSection = within(
+        wrapper.container.querySelector<HTMLElement>(
+          "#collectingEventFieldExtensions"
+        )!
+      );
+      return { wrapper, extensionSection };
+    }
+
+    async function expectExtensionValuesSaved(extensionValues: any) {
+      await waitFor(() => {
+        expect(mockPatch).toBeCalledTimes(1);
+        expect(mockPatch).lastCalledWith(
+          "/collection-api/collecting-event/2",
+          {
+            data: {
+              attributes: { extensionValues },
+              id: "2",
+              type: "collecting-event"
+            }
+          },
+          expect.anything()
+        );
+      });
+    }
+
+    it("Saves the remaining fields when one field is removed.", async () => {
+      const { wrapper, extensionSection } = await mountWithExtensions();
+
+      await userEvent.click(
+        extensionSection.getAllByRole("button", { name: /^remove$/i })[0]
+      );
+      await userEvent.click(wrapper.getByRole("button", { name: /save/i }));
+
+      await expectExtensionValuesSaved({
+        mixs_water_v4: { ammonium: "A2" },
+        mixs_plant_associated_v4: { air_temp_regm: "B1" }
+      });
+    });
+
+    it("Saves the remaining extensions when one extension is removed.", async () => {
+      const { wrapper, extensionSection } = await mountWithExtensions();
+
+      await userEvent.click(
+        extensionSection.getAllByRole("button", {
+          name: /remove extension/i
+        })[1]
+      );
+      await userEvent.click(wrapper.getByRole("button", { name: /save/i }));
+
+      await expectExtensionValuesSaved({
+        mixs_water_v4: { alkalinity: "A1", ammonium: "A2" }
+      });
+    });
+
+    it("Saves an empty value when every extension is removed.", async () => {
+      const { wrapper, extensionSection } = await mountWithExtensions();
+
+      for (const button of extensionSection.getAllByRole("button", {
+        name: /remove extension/i
+      })) {
+        await userEvent.click(button);
+      }
+      await userEvent.click(wrapper.getByRole("button", { name: /save/i }));
+
+      await expectExtensionValuesSaved({});
+    });
+  });
 });
+
+function testCollectingEventWithExtensionValues(): CollectingEvent {
+  return {
+    id: "2",
+    type: "collecting-event",
+    group: "test group",
+    extensionValues: {
+      mixs_water_v4: { alkalinity: "A1", ammonium: "A2" },
+      mixs_plant_associated_v4: { air_temp_regm: "B1" }
+    }
+  };
+}
 
 /** Test collecting-event with all fields defined. */
 function testCollectingEvent(): CollectingEvent {
