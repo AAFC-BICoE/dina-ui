@@ -1,3 +1,4 @@
+import moment from "moment";
 import { Tooltip } from "common-ui";
 import { useEffect, useState } from "react";
 import { InputGroup } from "react-bootstrap";
@@ -162,13 +163,16 @@ export function useQueryBetweenSupport({
           autoComplete="off"
           name="low"
           value={betweenStates.low}
-          onChange={(dateValue: Date, event) => {
+          onChange={(dateValue: Date | null, event) => {
             if (
               !event ||
               event?.type === "click" ||
               event?.type === "keydown"
             ) {
-              handleBetweenChange(dateValue.toISOString().slice(0, 10), "low");
+              handleBetweenChange(
+                dateValue ? moment(dateValue).format("YYYY-MM-DD") : "",
+                "low"
+              );
             }
           }}
           onChangeRaw={(event) => {
@@ -222,13 +226,16 @@ export function useQueryBetweenSupport({
           autoComplete="off"
           name="high"
           value={betweenStates.high}
-          onChange={(dateValue: Date, event) => {
+          onChange={(dateValue: Date | null, event) => {
             if (
               !event ||
               event?.type === "click" ||
               event?.type === "keydown"
             ) {
-              handleBetweenChange(dateValue.toISOString().slice(0, 10), "high");
+              handleBetweenChange(
+                dateValue ? moment(dateValue).format("YYYY-MM-DD") : "",
+                "high"
+              );
             }
           }}
           onChangeRaw={(event) => {
