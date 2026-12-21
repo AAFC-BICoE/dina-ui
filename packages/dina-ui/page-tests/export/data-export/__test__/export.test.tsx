@@ -269,6 +269,141 @@ describe("ExportPage Component", () => {
         ]);
       });
 
+      it("Removes all export columns only after confirmation and allows adding them again", async () => {
+        const confirmMock = jest
+          .spyOn(window, "confirm")
+          .mockReturnValueOnce(false)
+          .mockReturnValueOnce(true);
+
+        try {
+          const wrapper = mountWithAppContext(<ExportPage />, testCtx);
+          await waitForLoadingToDisappear();
+
+          await selectDropdownOption(
+            wrapper,
+            /select export template/i,
+            "Material Sample Demo"
+          );
+
+          await waitFor(() => {
+            expect(wrapper.getByDisplayValue("alias1")).toBeInTheDocument();
+          });
+
+          await userEvent.click(
+            wrapper.getByRole("button", {
+              name: /add all standard columns/i
+            })
+          );
+
+          const removeButton = wrapper.getByRole("button", {
+            name: /remove all columns/i
+          });
+
+          await waitFor(() => {
+            expect(removeButton).toBeEnabled();
+          });
+
+          // Cancelling preserves the configured columns and aliases.
+          await userEvent.click(removeButton);
+          expect(confirmMock).toHaveBeenCalledTimes(1);
+          expect(wrapper.getByDisplayValue("alias1")).toBeInTheDocument();
+
+          // Confirming clears the export column selection.
+          await userEvent.click(removeButton);
+          expect(confirmMock).toHaveBeenCalledTimes(2);
+
+          await waitFor(() => {
+            expect(
+              wrapper.queryByDisplayValue("alias1")
+            ).not.toBeInTheDocument();
+            expect(
+              wrapper.queryByPlaceholderText("materialSampleName")
+            ).not.toBeInTheDocument();
+            expect(removeButton).toBeDisabled();
+          });
+
+          // Adding columns again remains possible.
+          await userEvent.click(
+            wrapper.getByRole("button", {
+              name: /add all standard columns/i
+            })
+          );
+
+          await waitFor(() => {
+            expect(
+              wrapper.getByPlaceholderText("materialSampleName")
+            ).toBeInTheDocument();
+            expect(removeButton).toBeEnabled();
+          });
+        } finally {
+          confirmMock.mockRestore();
+        }
+      });
+
+      it("Adds standard export columns while preserving existing selections and aliases", async () => {
+        const wrapper = mountWithAppContext(<ExportPage />, testCtx);
+        await waitForLoadingToDisappear();
+
+        await selectDropdownOption(
+          wrapper,
+          /select export template/i,
+          "Material Sample Demo"
+        );
+
+        await waitForLoadingToDisappear();
+
+        await waitFor(() => {
+          expect(wrapper.getByDisplayValue("alias1")).toBeInTheDocument();
+        });
+
+        const addAllButton = wrapper.getByRole("button", {
+          name: /add all standard columns/i
+        });
+
+        await userEvent.click(addAllButton);
+
+        // A repeated action must not add duplicates.
+        if (!addAllButton.hasAttribute("disabled")) {
+          await userEvent.click(addAllButton);
+        }
+
+        await userEvent.click(
+          wrapper.getByRole("button", { name: "Export 5 Records" })
+        );
+
+        await waitFor(() => {
+          expect(mockSave).toHaveBeenCalled();
+        });
+
+        const schema =
+          mockSave.mock.calls[0][0][0].resource.schema["material-sample"];
+
+        expect(schema.columns.slice(0, 3)).toEqual([
+          "materialSampleName",
+          "collection.name",
+          "createdBy"
+        ]);
+
+        expect(schema.aliases.slice(0, 3)).toEqual([
+          "alias1",
+          "alias2",
+          "alias3"
+        ]);
+
+        expect(schema.columns.length).toBeGreaterThan(3);
+        expect(schema.columns).toContain("createdOn");
+
+        expect(new Set(schema.columns).size).toBe(schema.columns.length);
+
+        expect(
+          schema.columns.some((column: string) =>
+            /^(managedAttribute|fieldExtension|classification|columnFunction)([~/]|$)/.test(
+              column
+            )
+          )
+        ).toBe(false);
+      });
+
       it("Create a new export using the template", async () => {
         mockAxiosPost.mockResolvedValue({
           data: {

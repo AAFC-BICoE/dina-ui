@@ -1,3 +1,4 @@
+import { useIntl } from "react-intl";
 import useLocalStorage from "@rehooks/local-storage";
 import { KitsuResource } from "kitsu";
 import { useEffect, useMemo, useState } from "react";
@@ -60,6 +61,7 @@ export function ColumnSelectorList<TData extends KitsuResource>({
   disabled
 }: ColumnSelectorListProps<TData>) {
   const { apiClient } = useApiClient();
+  const { formatMessage } = useIntl();
 
   // The selected field from the query field selector.
   const [selectedField, setSelectedField] = useState<ESIndexMapping>();
@@ -78,6 +80,8 @@ export function ColumnSelectorList<TData extends KitsuResource>({
     );
 
   const [functionId, setFunctionId] = useState("function1");
+  const [isAddingAllColumns, setIsAddingAllColumns] = useState(false);
+  const [addAllColumnsError, setAddAllColumnsError] = useState(false);
 
   // Handle what happens when the user selects an option from the Query Field Selector. If a dynamic
   // field is selected, verify we are at a point where it can be added.
@@ -393,6 +397,79 @@ export function ColumnSelectorList<TData extends KitsuResource>({
     return undefined;
   }, [indexMapping, exportMode, displayedColumns]);
 
+  const standardColumnsToAdd = (indexMappingFiltered ?? []).filter(
+    (mapping) =>
+      mapping.hideField === false &&
+      !(mapping.parentPath && mapping.dynamicField?.nestedRows) &&
+      (!mapping.dynamicField || mapping.dynamicField.type === "vocabulary")
+  );
+
+  const onRemoveAllColumns = () => {
+    if (
+      !exportMode ||
+      disabled ||
+      isAddingAllColumns ||
+      displayedColumnsFiltered.length === 0
+    ) {
+      return;
+    }
+
+    if (
+      window.confirm(
+        formatMessage({ id: "columnSelector_removeAllColumnsConfirm" })
+      )
+    ) {
+      setDisplayedColumns([]);
+      setSelectedField(undefined);
+      setAddAllColumnsError(false);
+    }
+  };
+
+  const onAddAllStandardColumns = async () => {
+    if (!exportMode || !indexMapping || disabled || isAddingAllColumns) {
+      return;
+    }
+
+    setIsAddingAllColumns(true);
+    setAddAllColumnsError(false);
+
+    try {
+      const newDisplayedColumns = [...displayedColumns];
+
+      for (const mapping of standardColumnsToAdd) {
+        const path = generateColumnPath({ indexMapping: mapping });
+
+        const definition = await generateColumnDefinition({
+          indexMappings: indexMapping,
+          dynamicFieldsMappingConfig,
+          path,
+          defaultColumns,
+          apiClient
+        });
+
+        if (
+          definition &&
+          !newDisplayedColumns.some(
+            (column) =>
+              (definition.columnSelectorString &&
+                column.columnSelectorString ===
+                  definition.columnSelectorString) ||
+              (definition.id && column.id === definition.id)
+          )
+        ) {
+          newDisplayedColumns.push(definition);
+        }
+      }
+
+      setDisplayedColumns(newDisplayedColumns);
+      setSelectedField(undefined);
+    } catch {
+      setAddAllColumnsError(true);
+    } finally {
+      setIsAddingAllColumns(false);
+    }
+  };
+
   return (
     <>
       {loading || !indexMappingFiltered || !indexMapping ? (
@@ -477,12 +554,54 @@ export function ColumnSelectorList<TData extends KitsuResource>({
           <div className="mt-2 d-grid">
             <Button
               className="btn btn-primary"
-              disabled={!isValidField}
+              disabled={!isValidField || disabled || isAddingAllColumns}
               onClick={onColumnItemInsert}
             >
               <FaPlus className="me-2" />
               <DinaMessage id="columnSelector_addColumnButton" />
             </Button>
+
+            {exportMode && (
+              <>
+                <div className="d-flex flex-wrap gap-2 mt-2">
+                  <Button
+                    type="button"
+                    variant="outline-primary"
+                    className="flex-grow-1"
+                    disabled={
+                      disabled ||
+                      isAddingAllColumns ||
+                      standardColumnsToAdd.length === 0
+                    }
+                    onClick={onAddAllStandardColumns}
+                  >
+                    <DinaMessage id="columnSelector_addAllStandardColumns" />
+                  </Button>
+
+                  <Button
+                    type="button"
+                    variant="outline-danger"
+                    className="flex-grow-1"
+                    disabled={
+                      disabled ||
+                      isAddingAllColumns ||
+                      displayedColumnsFiltered.length === 0
+                    }
+                    onClick={onRemoveAllColumns}
+                  >
+                    <DinaMessage id="columnSelector_removeAllColumns" />
+                  </Button>
+                </div>
+                <div className="form-text">
+                  <DinaMessage id="columnSelector_addAllStandardColumnsHelp" />
+                </div>
+                {addAllColumnsError && (
+                  <div className="text-danger" role="alert">
+                    <DinaMessage id="columnSelector_addAllColumnsError" />
+                  </div>
+                )}
+              </>
+            )}
           </div>
           <br />
 
@@ -512,7 +631,7 @@ export function ColumnSelectorList<TData extends KitsuResource>({
                           )
                     }
                     isExportMode={exportMode ?? false}
-                    isDisabled={disabled ?? false}
+                    isDisabled={!!disabled || isAddingAllColumns}
                     onColumnItemDelete={onColumnItemDelete}
                     onColumnItemChangeOrder={onColumnItemChangeOrder}
                     onColumnItemChangeHeader={onColumnItemChangeHeader}
