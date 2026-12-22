@@ -43,7 +43,7 @@ export function MaterialSampleInfoSection({
 }) {
   const { locale, formatMessage } = useDinaIntl();
 
-  const { readOnly, isTemplate } = useDinaFormContext();
+  const { readOnly } = useDinaFormContext();
 
   const onMaterialSampleStateChanged = (form, _name, value) => {
     if (value === "") {
@@ -93,7 +93,6 @@ export function MaterialSampleInfoSection({
       ) : (
         <MaterialSampleStateReadOnlyRender removeLabel={false} />
       )}
-      {!isTemplate && <SplitNamesStartFromField />}
       <TextField name="materialSampleRemarks" multiLines={true} />
       {!readOnly && (
         <FieldSpy fieldName="materialSampleState">
@@ -233,7 +232,7 @@ const SPLIT_EXAMPLES: Record<"parent" | "thisSample", SplitExampleRow[]> = {
 };
 
 /** Where split names start from: this sample (isBaseForSplitByType) or a parent of another type. */
-function SplitNamesStartFromField() {
+export function SplitNamesStartFromField() {
   const { formatMessage } = useDinaIntl();
   const { readOnly } = useDinaFormContext();
   const options = [

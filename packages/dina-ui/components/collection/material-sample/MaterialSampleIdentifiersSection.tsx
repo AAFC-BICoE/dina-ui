@@ -14,6 +14,7 @@ import {
   MaterialSample
 } from "../../../types/collection-api";
 import { OtherIdentifiersSection } from "../OtherIdentifiersSection";
+import { SplitNamesStartFromField } from "./MaterialSampleInfoSection";
 import { COLLECTION_OTHER_IDENTIFIERS_ID } from "../../controlled-vocabulary/controlledVocabularyItemUtils";
 
 export interface MaterialSampleIdentifiersSectionProps {
@@ -133,6 +134,7 @@ export function MaterialSampleIdentifiersSection({
       {isTemplate && !hideUseSequence && (
         <CheckBoxField name="useNextSequence" />
       )}
+      {!isTemplate && <SplitNamesStartFromField />}
       <TextField name={`${namePrefix}barcode`} customName="barcode" />
       <OtherIdentifiersSection
         controlledVocabularyUuid={COLLECTION_OTHER_IDENTIFIERS_ID}
