@@ -67,13 +67,15 @@ export default function QueryBuilderDateSearch({
                   autoComplete="off"
                   className="form-control w-100"
                   value={value}
-                  onChange={(newDate: Date, event) => {
+                  onChange={(newDate: Date | null, event) => {
                     if (
                       !event ||
                       event?.type === "click" ||
                       event?.type === "keydown"
                     ) {
-                      setValue?.(newDate && newDate.toISOString().slice(0, 10));
+                      setValue?.(
+                        newDate ? moment(newDate).format("YYYY-MM-DD") : ""
+                      );
                     }
                   }}
                   onChangeRaw={(event) => {
