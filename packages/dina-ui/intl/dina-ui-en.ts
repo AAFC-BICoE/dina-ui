@@ -530,6 +530,9 @@ export const DINAUI_MESSAGES_ENGLISH = {
   field_determinationRemarks: "Determination Remarks",
   field_dinaComponent: "Data Component",
   field_displayName: "Display Name",
+  field_disposition: "Disposition",
+  field_disposition_tooltip:
+    "The current availability or use status of the material sample. It is distinct from Material Sample State, which describes the condition of the material sample.",
   field_dwcCoordinateUncertaintyInMeters: "Coordinate Uncertainty In Meters",
   field_dwcCoordinateUncertaintyInMeters_tooltip:
     "The horizontal distance in meters from the given decimalLatitude and decimalLongitude describing the smallest circle containing the whole of the Location",

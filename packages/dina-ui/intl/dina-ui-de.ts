@@ -429,6 +429,9 @@ export const DINAUI_MESSAGES_GERMAN: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
     "Wörtlicher wissenschaftlicher Name",
   field_determinationRemarks: "Anmerkungen zur Bestimmung",
   field_displayName: "Anzeigename",
+  field_disposition: "Disposition",
+  field_disposition_tooltip:
+    "Die aktuelle Verfügbarkeit oder der Nutzungsstatus der Materialprobe. Sie unterscheidet sich vom Zustand der Materialprobe, der deren Beschaffenheit beschreibt.",
   field_downloadExport: "Export herunterladen",
   field_dueDate: "Fälligkeitsdatum",
   field_dwcCoordinateUncertaintyInMeters: "Coordinatenabweichung in Metern",

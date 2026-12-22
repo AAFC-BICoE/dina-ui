@@ -20,6 +20,8 @@ import {
 } from "../../..//types/collection-api";
 import { Vocabulary } from "../../../types/collection-api";
 import { MaterialSampleStateReadOnlyRender } from "../MaterialSampleStateWarning";
+import { VocabularySelectField } from "../VocabularySelectField";
+import { DISPOSITION_VOCABULARY_PATH } from "../../controlled-vocabulary/controlledVocabularyItemUtils";
 import _ from "lodash";
 import classNames from "classnames";
 import { useContext, useState } from "react";
@@ -93,6 +95,11 @@ export function MaterialSampleInfoSection({
       ) : (
         <MaterialSampleStateReadOnlyRender removeLabel={false} />
       )}
+      <VocabularySelectField
+        name="disposition"
+        canAdd={false}
+        path={DISPOSITION_VOCABULARY_PATH}
+      />
       {!isTemplate && <SplitNamesStartFromField />}
       <TextField name="materialSampleRemarks" multiLines={true} />
       {!readOnly && (

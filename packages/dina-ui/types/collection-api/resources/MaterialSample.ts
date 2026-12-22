@@ -48,6 +48,7 @@ export interface MaterialSampleAttributes {
   barcode?: string;
 
   materialSampleState?: string;
+  disposition?: string | null;
   materialSampleRemarks?: string;
   materialSampleType?: MaterialSampleType;
   organism?: (Organism | null | undefined)[] | null;

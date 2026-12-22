@@ -129,6 +129,9 @@ export const MATERIAL_SAMPLE_FORM_LEGEND: FormLegendComponentInformation[] = [
             id: "materialSampleState"
           },
           {
+            id: "disposition"
+          },
+          {
             id: "stateChangeRemarks"
           },
           {

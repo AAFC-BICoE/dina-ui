@@ -41,9 +41,9 @@ export function VocabularySelectField({
     <FieldWrapper
       // Re-initialize the component if the labels change:
       key={vocabOptions.map((option) => option.label).join()}
-      readOnlyRender={(value) => (
-        <VocabularyReadOnlyView path={path} value={value} />
-      )}
+      readOnlyRender={(value) =>
+        value && <VocabularyReadOnlyView path={path} value={value} />
+      }
       {...labelWrapperProps}
     >
       {({ setValue, value, invalid, placeholder }) => {
@@ -56,7 +56,7 @@ export function VocabularySelectField({
         ) {
           const newValue = Array.isArray(selected)
             ? selected.map((option) => option.value)
-            : selected?.value;
+            : selected?.value ?? null;
 
           setValue(newValue);
         }
@@ -97,9 +97,10 @@ export function VocabularySelectField({
                 onChange={setFormValue}
                 value={selectValue}
                 formatCreateLabel={(inputValue) => `Add "${inputValue}"`}
-                placeholder={placeholder ?? formatMessage("selectOrType")}
+                placeholder={placeholder ?? formatMessage("typeHereToSearch")}
                 styles={{
                   menu: (base) => ({ ...base, zIndex: Z_INDEX.dropdown }),
+                  placeholder: (base) => ({ ...base, color: "#5c5c5c" }),
                   control: (base) => ({
                     ...base,
                     ...(invalid && {

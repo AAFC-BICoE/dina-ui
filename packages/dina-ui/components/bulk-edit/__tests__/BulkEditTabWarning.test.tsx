@@ -10,6 +10,7 @@ import { waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 import { useSearchWsCustomQuery } from "../../../../common-ui/lib/search/useSearchWsCustomQuery";
+import { DISPOSITION_VOCABULARY_PATH } from "@dina-ui/components/controlled-vocabulary/controlledVocabularyItemUtils";
 
 /**
  * Reusable mock block for tests that render components using `useSearchWsCustomQuery`.
@@ -47,6 +48,7 @@ const mockGet = jest.fn<any, any>(async (path) => {
       };
     case "collection-api/collection":
     case "collection-api/vocabulary2/materialSampleState":
+    case DISPOSITION_VOCABULARY_PATH:
     case "collection-api/material-sample-type":
     case "collection-api/project":
     case "collection-api/material-sample":

@@ -396,6 +396,9 @@ export const DINAUI_MESSAGES_FRENCH: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
   field_determinationRemarks: "Détermination - remarques",
   field_dinaComponent: "Composante de données",
   field_displayName: "Nom d’affichage",
+  field_disposition: "Disposition",
+  field_disposition_tooltip:
+    "La disponibilité ou le statut d'utilisation actuel de l'échantillon de matériel. Elle se distingue de l'état de l'échantillon de matériel, qui décrit sa condition.",
   field_dwcCoordinateUncertaintyInMeters:
     "Coordonner les incertitudes dans les mesures en mètres",
   field_dwcCoordinateUncertaintyInMeters_tooltip:
