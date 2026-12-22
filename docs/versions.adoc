@@ -1,5 +1,5 @@
 // Central place for all version numbers referenced across the dina-ui docs.
-:var_node_version: 22
+:var_node_version: 24
 :var_yarn_version: 1.22.21
 :var_typescript_version: 6.0.3
 :var_react_version: 19.2.7
