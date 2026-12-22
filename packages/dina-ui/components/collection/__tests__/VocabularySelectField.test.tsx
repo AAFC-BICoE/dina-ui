@@ -202,7 +202,7 @@ describe("VocabularySelectField component", () => {
 
     // Verify that mockOnSubmit was called with the correct value
     await waitFor(() => {
-      expect(mockOnSubmit).toHaveBeenCalledWith({});
+      expect(mockOnSubmit).toHaveBeenLastCalledWith({ fieldName: null });
     });
   });
 });

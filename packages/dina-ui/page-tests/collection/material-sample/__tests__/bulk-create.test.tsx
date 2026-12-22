@@ -6,6 +6,7 @@ import { waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import { useSearchWsCustomQuery } from "../../../../../common-ui/lib/search/useSearchWsCustomQuery";
+import { DISPOSITION_VOCABULARY_PATH } from "@dina-ui/components/controlled-vocabulary/controlledVocabularyItemUtils";
 
 // Mock out the dynamic component, which should only be rendered in the browser
 jest.mock("next/dynamic", () => () => {
@@ -59,6 +60,7 @@ const mockGet = jest.fn<any, any>(async (path) => {
     case "collection-api/material-sample-type":
     case "collection-api/project":
     case "collection-api/vocabulary2/materialSampleState":
+    case DISPOSITION_VOCABULARY_PATH:
     case "user-api/group":
       return { data: [] };
   }

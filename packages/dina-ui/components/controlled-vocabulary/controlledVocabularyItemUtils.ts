@@ -45,6 +45,10 @@ export const COLLECTION_TAXONOMIC_RANK_ID =
 /** Taxonomic rank items, sorted so the rank order (kingdom first) is kept. */
 export const TAXONOMIC_RANK_VOCABULARY_PATH = `collection-api/controlled-vocabulary-item?filter[controlledVocabulary.uuid][EQ]=${COLLECTION_TAXONOMIC_RANK_ID}&sort=position`;
 
+export const COLLECTION_DISPOSITION_ID = "7956b8c6-8c25-4d35-913d-9225298d4905";
+
+export const DISPOSITION_VOCABULARY_PATH = `collection-api/controlled-vocabulary-item?filter[controlledVocabulary.uuid][EQ]=${COLLECTION_DISPOSITION_ID}`;
+
 export type ControlledVocabularyApi =
   | "collection"
   | "objectstore"
