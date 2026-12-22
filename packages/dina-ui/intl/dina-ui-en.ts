@@ -1320,6 +1320,13 @@ export const DINAUI_MESSAGES_ENGLISH = {
   columnSelector_selectClassification: "Select classification:",
   columnSelector_selectIdentifier: "Select identifier:",
   columnSelector_addColumnButton: "Add Column",
+  columnSelector_removeAllColumns: "Remove All Columns",
+  columnSelector_removeAllColumnsConfirm:
+    "Remove all selected export columns and their custom headers?",
+  columnSelector_addAllStandardColumns: "Add All Standard Columns",
+  columnSelector_addAllStandardColumnsHelp:
+    "Managed attributes, field extensions and other configurable columns must be added individually.",
+  columnSelector_addAllColumnsError: "Unable to add all standard columns.",
   columnSelector_resetButton: "Reset Columns",
   field_columnFunction: "Functions",
   CONCAT: "Concatenate",

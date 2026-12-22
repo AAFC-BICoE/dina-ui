@@ -196,6 +196,14 @@ export const DINAUI_MESSAGES_GERMAN: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
   collectorGroupNameLabel: "Name der Sammlergruppe",
   columnNumber: "Spalte {columnNumber}",
   columnSelector_addColumnButton: "Spalte hinzufügen",
+  columnSelector_removeAllColumns: "Alle Spalten entfernen",
+  columnSelector_removeAllColumnsConfirm:
+    "Alle ausgewählten Exportspalten und ihre benutzerdefinierten Spaltenüberschriften entfernen?",
+  columnSelector_addAllStandardColumns: "Alle Standardspalten hinzufügen",
+  columnSelector_addAllStandardColumnsHelp:
+    "Regelattribute, Felderweiterungen und andere konfigurierbare Spalten müssen einzeln hinzugefügt werden.",
+  columnSelector_addAllColumnsError:
+    "Die Standardspalten konnten nicht hinzugefügt werden.",
   columnSelector_addNewColumn: "Neue Spalte hinzufügen:",
   columnSelector_columnsToBeExported: "Ausgewählte Spalten:",
   columnSelector_currentlyDisplayed: "Derzeit angezeigte Spalten:",
