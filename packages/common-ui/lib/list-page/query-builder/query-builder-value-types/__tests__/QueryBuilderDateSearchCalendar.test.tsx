@@ -1,3 +1,7 @@
+/**
+ * UTC+ timezone: converting a picked date to UTC would give the previous day.
+ * @jest-environment ./jest-environment-berlin.js
+ */
 import { mountWithAppContext } from "common-ui/lib/test-util/mock-app-context";
 import QueryBuilderDateSearch from "../QueryBuilderDateSearch";
 import { DinaForm } from "common-ui/lib/formik-connected/DinaForm";
