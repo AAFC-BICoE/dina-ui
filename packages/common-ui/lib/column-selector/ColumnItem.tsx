@@ -36,77 +36,84 @@ export function ColumnItem<TData extends KitsuResource>({
   isExportMode,
   isDisabled
 }: ColumnItemProps<TData>) {
-  return (
+  const actions = (
     <>
-      <Card className="mt-2">
-        <Card.Body style={{ padding: "0.5rem 0.5rem" }}>
-          <Card.Text>
-            <Stack direction="horizontal" gap={1}>
-              {/* Name of the Column */}
-              <p
-                className="mt-0 mb-0"
-                style={{
-                  textOverflow: "ellipsis",
-                  overflow: "hidden",
-                  whiteSpace: "nowrap"
-                }}
-              >
-                {(column as any)?.header()}
-              </p>
+      <Button
+        variant="light"
+        disabled={isTop || isDisabled}
+        className={isExportMode ? "" : "ms-auto"}
+        onClick={() => column.id && onColumnItemChangeOrder("up", column.id)}
+      >
+        <FaArrowUp />
+      </Button>
 
-              {/* Header */}
-              {isExportMode && (
-                <input
-                  type="text"
-                  className="ms-auto form-control me-2"
-                  style={{ width: "500px" }}
-                  value={column?.exportHeader}
-                  placeholder={column.id}
-                  disabled={isDisabled}
-                  onChange={(e) =>
-                    column.id &&
-                    onColumnItemChangeHeader((e.target as HTMLTextAreaElement | HTMLInputElement).value, column.id)
-                  }
-                />
-              )}
+      <Button
+        className={isExportMode ? "" : "ms-1"}
+        variant="light"
+        disabled={isBottom || isDisabled}
+        onClick={() => column.id && onColumnItemChangeOrder("down", column.id)}
+      >
+        <FaArrowDown />
+      </Button>
 
-              {/* Order Up Button */}
-              <Button
-                variant="light"
-                disabled={isTop || isDisabled}
-                className={isExportMode ? "" : "ms-auto"}
-                onClick={() =>
-                  column.id && onColumnItemChangeOrder("up", column.id)
-                }
-              >
-                <FaArrowUp />
-              </Button>
-
-              {/* Order Down Button */}
-              <Button
-                className="ms-1"
-                variant="light"
-                disabled={isBottom || isDisabled}
-                onClick={() =>
-                  column.id && onColumnItemChangeOrder("down", column.id)
-                }
-              >
-                <FaArrowDown />
-              </Button>
-
-              {/* Delete Column */}
-              <Button
-                className="ms-1"
-                variant="danger"
-                disabled={isMandatoryField || isDisabled}
-                onClick={() => column.id && onColumnItemDelete(column.id)}
-              >
-                <FaTrash />
-              </Button>
-            </Stack>
-          </Card.Text>
-        </Card.Body>
-      </Card>
+      <Button
+        className={isExportMode ? "" : "ms-1"}
+        variant="danger"
+        disabled={isMandatoryField || isDisabled}
+        onClick={() => column.id && onColumnItemDelete(column.id)}
+      >
+        <FaTrash />
+      </Button>
     </>
+  );
+
+  if (isExportMode) {
+    return (
+      <div className="row g-2 align-items-center mx-0 py-2 border-bottom">
+        <div
+          className="col-12 col-md-4"
+          style={{ minWidth: 0, overflowWrap: "anywhere" }}
+        >
+          {(column as any)?.header()}
+        </div>
+
+        <div className="col" style={{ minWidth: 0 }}>
+          <input
+            type="text"
+            className="form-control"
+            value={column?.exportHeader ?? ""}
+            placeholder={column.id}
+            disabled={isDisabled}
+            onChange={(e) =>
+              column.id && onColumnItemChangeHeader(e.target.value, column.id)
+            }
+          />
+        </div>
+
+        <div className="col-auto d-flex gap-2">{actions}</div>
+      </div>
+    );
+  }
+
+  return (
+    <Card className="mt-2">
+      <Card.Body style={{ padding: "0.5rem 0.5rem" }}>
+        <Card.Text>
+          <Stack direction="horizontal" gap={1}>
+            <p
+              className="mt-0 mb-0"
+              style={{
+                textOverflow: "ellipsis",
+                overflow: "hidden",
+                whiteSpace: "nowrap"
+              }}
+            >
+              {(column as any)?.header()}
+            </p>
+            {actions}
+          </Stack>
+        </Card.Text>
+      </Card.Body>
+    </Card>
   );
 }
