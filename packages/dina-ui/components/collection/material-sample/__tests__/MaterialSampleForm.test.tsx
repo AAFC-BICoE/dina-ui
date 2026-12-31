@@ -158,6 +158,29 @@ function testCollectingEventWithManualGeographicPlace(): Partial<CollectingEvent
   };
 }
 
+function testCollectingEventWithExtensionValues(): Partial<CollectingEvent> {
+  return {
+    id: "6",
+    type: "collecting-event",
+    group: "test group",
+    extensionValues: {
+      mixs_water_v4: { alkalinity: "A1" }
+    }
+  };
+}
+
+function testCollectingEventWithMultipleExtensions(): Partial<CollectingEvent> {
+  return {
+    id: "7",
+    type: "collecting-event",
+    group: "test group",
+    extensionValues: {
+      mixs_water_v4: { alkalinity: "A1", ammonium: "A2" },
+      mixs_plant_associated_v4: { air_temp_regm: "B1" }
+    }
+  };
+}
+
 function testMaterialSample(): InputResource<MaterialSample> {
   return {
     id: "1",
@@ -410,6 +433,10 @@ const mockGet = jest.fn<any, any>(async (path, params) => {
       return {
         data: testCollectingEventWithManualGeographicPlace()
       };
+    case "collection-api/collecting-event/6?include=collectors,attachment,collectionMethod,protocol,expedition,site":
+      return { data: testCollectingEventWithExtensionValues() };
+    case "collection-api/collecting-event/7?include=collectors,attachment,collectionMethod,protocol,expedition,site":
+      return { data: testCollectingEventWithMultipleExtensions() };
     case "collection-api/material-sample/1":
       return { data: testMaterialSample() };
     case "collection-api/material-sample/2":
@@ -1292,6 +1319,135 @@ describe("Material Sample Edit Page", () => {
         {
           apiBaseUrl: "/collection-api"
         }
+      ]
+    ]);
+  });
+
+  it("Saves the attached Collecting Event's remaining field extensions when one field is removed.", async () => {
+    const wrapper = mountWithAppContext(
+      <MaterialSampleForm
+        materialSample={{
+          ...testMaterialSample(),
+          collectingEvent: { id: "7", type: "collecting-event" }
+        }}
+        onSaved={mockOnSaved}
+      />,
+      testCtx
+    );
+    await waitForLoadingToDisappear();
+
+    await wrapper.findAllByRole("button", { name: /remove extension/i });
+    const extensionSection = within(
+      wrapper.container.querySelector<HTMLElement>(
+        "#collectingEventFieldExtensions"
+      )!
+    );
+    await userEvent.click(
+      extensionSection.getAllByRole("button", { name: /^remove$/i })[0]
+    );
+
+    await userEvent.click(wrapper.getByRole("button", { name: /save/i }));
+    await waitFor(() => expect(mockOnSaved).toHaveBeenCalledTimes(1));
+
+    expect(mockSave.mock.calls).toEqual([
+      [
+        [
+          {
+            resource: {
+              id: "7",
+              type: "collecting-event",
+              extensionValues: {
+                mixs_water_v4: { ammonium: "A2" },
+                mixs_plant_associated_v4: { air_temp_regm: "B1" }
+              }
+            },
+            type: "collecting-event"
+          }
+        ],
+        { apiBaseUrl: "/collection-api" }
+      ]
+    ]);
+  });
+
+  it("Saves the attached Collecting Event's remaining field extensions when one extension is removed.", async () => {
+    const wrapper = mountWithAppContext(
+      <MaterialSampleForm
+        materialSample={{
+          ...testMaterialSample(),
+          collectingEvent: { id: "7", type: "collecting-event" }
+        }}
+        onSaved={mockOnSaved}
+      />,
+      testCtx
+    );
+    await waitForLoadingToDisappear();
+
+    await userEvent.click(
+      (
+        await wrapper.findAllByRole("button", { name: /remove extension/i })
+      )[1]
+    );
+
+    await userEvent.click(wrapper.getByRole("button", { name: /save/i }));
+    await waitFor(() => expect(mockOnSaved).toHaveBeenCalledTimes(1));
+
+    expect(mockSave.mock.calls).toEqual([
+      [
+        [
+          {
+            resource: {
+              id: "7",
+              type: "collecting-event",
+              extensionValues: {
+                mixs_water_v4: { alkalinity: "A1", ammonium: "A2" }
+              }
+            },
+            type: "collecting-event"
+          }
+        ],
+        { apiBaseUrl: "/collection-api" }
+      ]
+    ]);
+  });
+
+  it("Saves the attached Collecting Event when its last field extension is removed.", async () => {
+    const wrapper = mountWithAppContext(
+      <MaterialSampleForm
+        materialSample={{
+          ...testMaterialSample(),
+          collectingEvent: { id: "6", type: "collecting-event" }
+        }}
+        onSaved={mockOnSaved}
+      />,
+      testCtx
+    );
+    await waitForLoadingToDisappear();
+
+    await userEvent.click(
+      await wrapper.findByRole("button", { name: /remove extension/i })
+    );
+    await waitFor(() =>
+      expect(
+        wrapper.queryByRole("button", { name: /remove extension/i })
+      ).not.toBeInTheDocument()
+    );
+
+    await userEvent.click(wrapper.getByRole("button", { name: /save/i }));
+    await waitFor(() => expect(mockOnSaved).toHaveBeenCalledTimes(1));
+
+    expect(mockSave.mock.calls).toEqual([
+      [
+        [
+          {
+            resource: {
+              id: "6",
+              type: "collecting-event",
+              extensionValues: {}
+            },
+            type: "collecting-event"
+          }
+        ],
+        { apiBaseUrl: "/collection-api" }
       ]
     ]);
   });
