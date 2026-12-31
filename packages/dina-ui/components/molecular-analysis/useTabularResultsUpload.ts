@@ -1,15 +1,27 @@
 import { Dispatch, SetStateAction, useState } from "react";
-import { IFileWithMeta, SaveArgs, useAccount, useApiClient } from "common-ui";
+import {
+  DoOperationsError,
+  IFileWithMeta,
+  SaveArgs,
+  useAccount,
+  useApiClient
+} from "common-ui";
 import { SequencingRunItem } from "./useMolecularAnalysisRun";
 import { MolecularAnalysisResult } from "../../types/seqdb-api/resources/molecular-analysis/MolecularAnalysisResult";
 import { MolecularAnalysisRunItem } from "../../types/seqdb-api/resources/molecular-analysis/MolecularAnalysisRunItem";
 import { useWorkbookConversion } from "../workbook/utils/useWorkbookConversion";
+import { SEQDB_TABULAR_RESULT_VOCABULARY_ID } from "../controlled-vocabulary/controlledVocabularyItemUtils";
+import { ControlledVocabularyItem } from "../../types/collection-api/resources/ControlledVocabularyItem";
 import { TabularResultsError, toTabularResults } from "./tabularResultsUtils";
 
-export type TabularResultsUploadError =
-  | TabularResultsError
-  | "tabularResults_errorInvalidValue"
-  | "tabularResults_errorSave";
+export interface TabularResultsUploadError {
+  messageKey:
+    | TabularResultsError
+    | "tabularResults_errorInvalidValue"
+    | "tabularResults_errorSave";
+  /** Reason given by the API, e.g. a value that doesn't match the type of its column. */
+  detail?: string;
+}
 
 export interface UseTabularResultsUploadProps {
   sequencingRunItem: SequencingRunItem;
@@ -29,7 +41,7 @@ export function useTabularResultsUpload({
   group,
   setSequencingRunItems
 }: UseTabularResultsUploadProps) {
-  const { save } = useApiClient();
+  const { apiClient, save } = useApiClient();
   const { username } = useAccount();
   const { convertWorkbookFile } = useWorkbookConversion();
 
@@ -121,28 +133,52 @@ export function useTabularResultsUpload({
     } as MolecularAnalysisResult);
   }
 
+  /** Items defining the columns that can be used in the tabular results. */
+  async function fetchVocabularyItems() {
+    const { data } = await apiClient.get<ControlledVocabularyItem[]>(
+      "seqdb-api/controlled-vocabulary-item",
+      {
+        filter: {
+          "controlledVocabulary.uuid": {
+            EQ: SEQDB_TABULAR_RESULT_VOCABULARY_ID
+          }
+        },
+        page: { limit: 1000 }
+      }
+    );
+    return data;
+  }
+
   /** Upload (or replace) with a file. Sets `error` when it can't be parsed or saved. */
   async function submit(file: File) {
     setFileName(file.name);
     setError(undefined);
     setStatus("busy");
     // convertWorkbookFile doesn't throw, it resolves undefined on failure.
-    const tabularResults = toTabularResults(
-      await convertWorkbookFile([{ file } as IFileWithMeta])
-    );
-    if (typeof tabularResults === "string") {
-      setError(tabularResults);
-    } else {
-      try {
+    const workbook = await convertWorkbookFile([{ file } as IFileWithMeta]);
+    try {
+      const tabularResults = toTabularResults(
+        workbook,
+        workbook && (await fetchVocabularyItems())
+      );
+      if (typeof tabularResults === "string") {
+        setError({ messageKey: tabularResults });
+      } else {
         await saveTabularResults(tabularResults);
-      } catch (saveError) {
-        console.error(saveError);
-        // The API rejects values that look like HTML (e.g. "<tab>") with this message.
-        setError(
-          String(saveError).includes("Unaccepted value")
-            ? "tabularResults_errorInvalidValue"
-            : "tabularResults_errorSave"
-        );
+      }
+    } catch (saveError) {
+      console.error(saveError);
+      // The API rejects values that look like HTML (e.g. "<tab>") with this message.
+      if (String(saveError).includes("Unaccepted value")) {
+        setError({ messageKey: "tabularResults_errorInvalidValue" });
+      } else {
+        setError({
+          messageKey: "tabularResults_errorSave",
+          detail:
+            saveError instanceof DoOperationsError
+              ? saveError.message
+              : undefined
+        });
       }
     }
     setStatus("idle");

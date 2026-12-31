@@ -16,6 +16,8 @@ export const DINAUI_MESSAGES_FRENCH: Partial<typeof DINAUI_MESSAGES_ENGLISH> = {
     "Le fichier contient des caractères non valides (caractères nuls).",
   tabularResults_errorColumns:
     "Le fichier doit avoir une ligne d'en-tête d'au moins 2 colonnes.",
+  tabularResults_errorDuplicateColumns:
+    "Deux en-têtes de colonne ou plus sont identiques une fois convertis en clés. Renommez ou supprimez les doublons.",
   tabularResults_errorNoRows: "Le fichier ne contient aucune ligne de données.",
   tabularResults_errorInvalidValue:
     "Le fichier contient une valeur non permise. Retirez tout texte ressemblant à du HTML, comme des mots entre chevrons.",

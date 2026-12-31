@@ -1714,7 +1714,7 @@ describe("Molecular Analysis Workflow - Step 5 - Molecular Analysis Results Step
         expect(mockSave).toHaveBeenCalledTimes(2);
       });
 
-      // 1st: create the result with the parsed table (every row, headers as in the file).
+      // 1st: create the result with the parsed table (every row, headers as vocabulary keys).
       expect(mockSave).toHaveBeenNthCalledWith(
         1,
         [
