@@ -498,11 +498,16 @@ export class ApiClientImpl implements ApiClientI {
 
     // If there is an error message, throw it.
     if (errorMessage || !_.isEmpty(fieldErrors)) {
+      const firstErrorIndex = individualErrors[0]?.index;
       throw new DoOperationsError(
         errorMessage ?? "",
         fieldErrors,
         individualErrors,
-        fieldErrorCodes
+        fieldErrorCodes,
+        firstErrorIndex !== undefined
+          ? parseInt(String(responses[firstErrorIndex]?.status), 10) ||
+            undefined
+          : undefined
       );
     }
     // Return the successful jsonpatch response.
@@ -925,7 +930,9 @@ export class DoOperationsError extends Error {
       { errorMessage: message, fieldErrors, fieldErrorCodes: {}, index: 0 }
     ],
     /** The JSON:API "code" of each field-level error, keyed by field name. */
-    public fieldErrorCodes: Record<string, string | undefined> = {}
+    public fieldErrorCodes: Record<string, string | undefined> = {},
+    /** HTTP status of the first failed operation, e.g. 403 when the user lacks permission. */
+    public status?: number
   ) {
     super(message);
   }

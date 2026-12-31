@@ -24,8 +24,15 @@ const FILTER_ATTRIBUTES: FilterAttribute[] = [
   "createdBy"
 ];
 
+export interface MolecularAnalysisWorkflowListProps {
+  /** Shows the row checkboxes and the delete selected button. */
+  canDelete?: boolean;
+}
+
 /** Lists the molecular analysis workflows, including the ones without a run yet. */
-export function MolecularAnalysisWorkflowList() {
+export function MolecularAnalysisWorkflowList({
+  canDelete = true
+}: MolecularAnalysisWorkflowListProps) {
   const { vocabOptions, loading } = useVocabularyOptions({
     path: `seqdb-api/controlled-vocabulary-item?filter[controlledVocabulary.uuid][EQ]=${SEQDB_MOLECULAR_ANALYSIS_TYPE_ID}`
   });
@@ -81,11 +88,15 @@ export function MolecularAnalysisWorkflowList() {
 
   return (
     <ListPageLayout
-      bulkDeleteButtonProps={{
-        apiBaseUrl: "/seqdb-api",
-        typeName: "molecular-analysis-workflow",
-        beforeDelete: handleDeleteMolecularAnalysisWorkflows
-      }}
+      bulkDeleteButtonProps={
+        canDelete
+          ? {
+              apiBaseUrl: "/seqdb-api",
+              typeName: "generic-molecular-analysis",
+              beforeDelete: handleDeleteMolecularAnalysisWorkflows
+            }
+          : undefined
+      }
       additionalFilters={(filterForm) =>
         SimpleSearchFilterBuilder.create<GenericMolecularAnalysis>()
           .whereProvided("group", "EQ", filterForm.group)

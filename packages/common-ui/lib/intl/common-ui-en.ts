@@ -247,6 +247,7 @@ export const COMMON_UI_MESSAGES_ENGLISH = {
   molecularAnalysisExportAllButtonText:
     "Export All Matching Molecular Analysis",
   deleteSuccess: "Successfully deleted {count} records.",
+  deletedCountOfTotal: "Deleted {count} of {total} records.",
   noData: "No Data",
   listView: "List",
   galleryView: "Gallery",

@@ -60,6 +60,11 @@ function bulkButtonProps(
 
 const NO_DENIED = { update: [] as string[], delete: [] as string[] };
 
+/** HTTP status of an error thrown by axios, makeAxiosErrorMoreReadable or doOperations. */
+function errorStatus(e: any): number | undefined {
+  return e?.cause?.status ?? e?.response?.status ?? e?.status;
+}
+
 /**
  * While the menu is open, finds the distinct groups of the selected records and asks the API which
  * of them the user may not update/delete. Group is the only thing permissions depend on for list
@@ -453,6 +458,8 @@ function BulkDeletePopup({
 
   const [permissionError, setPermissionError] = useState(false);
   const [generalError, setGeneralError] = useState(false);
+  const [errorDetail, setErrorDetail] = useState<string>();
+  const [deletedCount, setDeletedCount] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isFinished, setIsFinished] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -460,6 +467,17 @@ function BulkDeletePopup({
   const total = resourceIds.length;
   const progressPercent = Math.round((currentIndex / total) * 100);
   const isError = permissionError || generalError;
+
+  function failWith(e: any) {
+    setIsDeleting(false);
+    if (errorStatus(e) === 403) {
+      setPermissionError(true);
+    } else {
+      console.error(e);
+      setErrorDetail(e?.message);
+      setGeneralError(true);
+    }
+  }
 
   async function onDelete() {
     if (isError || isFinished) {
@@ -469,10 +487,17 @@ function BulkDeletePopup({
 
     setIsDeleting(true);
     let beforeDeleteResult: any;
-    if (beforeDelete) {
-      beforeDeleteResult = await beforeDelete(resourceIds);
+    try {
+      if (beforeDelete) {
+        beforeDeleteResult = await beforeDelete(resourceIds);
+      }
+    } catch (e: any) {
+      failWith(e);
+      return;
     }
 
+    let deleted = 0;
+    let denied = 0;
     for (let i = 0; i < resourceIds.length; i++) {
       const resourceId = resourceIds[i];
       setCurrentIndex(i);
@@ -483,25 +508,32 @@ function BulkDeletePopup({
           () =>
             apiClient.axios.delete(`${apiBaseUrl}/${typeName}/${resourceId}`)
         );
+        deleted++;
       } catch (e: any) {
-        setIsDeleting(false);
-        const status = e?.cause?.status ?? e?.response?.status;
-
+        const status = errorStatus(e);
         if (status === 404 || status === 410) {
           console.warn(e);
         } else if (status === 403) {
-          setPermissionError(true);
-          return;
+          // Skip the records the user can't delete and report them at the end.
+          console.warn(e);
+          denied++;
         } else {
-          console.error(e);
-          setGeneralError(true);
+          setDeletedCount(deleted);
+          failWith(e);
           return;
         }
       }
     }
 
+    setDeletedCount(deleted);
     setCurrentIndex(total);
     setIsDeleting(false);
+
+    if (denied) {
+      setPermissionError(true);
+      return;
+    }
+
     setIsFinished(true);
 
     if (afterDelete) {
@@ -518,7 +550,9 @@ function BulkDeletePopup({
   return (
     <DinaForm
       initialValues={{}}
-      onSubmit={isFinished ? handleFinish : onDelete}
+      onSubmit={
+        isFinished || (isError && deletedCount) ? handleFinish : onDelete
+      }
     >
       <div className="modal-content are-you-sure-modal">
         {/* Dynamic Header */}
@@ -553,7 +587,19 @@ function BulkDeletePopup({
               {generalError && (
                 <div className="alert alert-danger">
                   <CommonMessage id="somethingWentWrong" />
+                  {errorDetail && (
+                    <p className="mb-0 mt-2 text-break">{errorDetail}</p>
+                  )}
                 </div>
+              )}
+
+              {isError && (
+                <p>
+                  <CommonMessage
+                    id="deletedCountOfTotal"
+                    values={{ count: deletedCount, total }}
+                  />
+                </p>
               )}
 
               {isDeleting && !isError && (

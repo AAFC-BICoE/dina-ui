@@ -16,6 +16,8 @@ import { QualityControl } from "../../types/seqdb-api/resources/QualityControl";
 
 /**
  * Handles deleting molecular analysis workflows and unlinking and deleting any associated relationship resources
+ * The workflows themselves are deleted afterwards by the bulk delete popup, one by one, so
+ * permission errors can be reported per workflow.
  * @param resourceIds Molecular Analysis Workflow uuids to be deleted
  */
 export function useDeleteMolecularAnalysisWorkflows() {
@@ -25,163 +27,162 @@ export function useDeleteMolecularAnalysisWorkflows() {
 
   async function handleDeleteMolecularAnalysisWorkflows(resourceIds: string[]) {
     for (const resourceId of resourceIds) {
-      // Get linked GenericMolecularAnalysisItems
-      const genericMolecularAnalysisItemsResp = await apiClient.get<
-        GenericMolecularAnalysisItem[]
-      >(`/seqdb-api/generic-molecular-analysis-item`, {
-        filter: SimpleSearchFilterBuilder.create()
-          .where("genericMolecularAnalysis.uuid", "EQ", resourceId)
-          .build(),
-        include: "storageUnitUsage,molecularAnalysisRunItem",
-        page: { limit: 1000 }
-      });
-
-      const genericMolecularAnalysisItems =
-        genericMolecularAnalysisItemsResp.data;
-
-      // Fetch run and result for each molecularAnalysisRunItem separately
-      const molecularAnalysisRunItemIds: string[] =
-        genericMolecularAnalysisItems
-          .map((item) => item.molecularAnalysisRunItem?.id)
-          .filter((id): id is string => id !== undefined);
-
-      if (molecularAnalysisRunItemIds.length > 0) {
-        const runItemsResp = await apiClient.get<MolecularAnalysisRunItem[]>(
-          `seqdb-api/molecular-analysis-run-item`,
-          {
-            filter: SimpleSearchFilterBuilder.create()
-              .where("uuid", "IN", molecularAnalysisRunItemIds.join(","))
-              .build(),
-            include: "run,result",
-            page: { limit: 1000 }
-          }
-        );
-
-        // Stitch run and result back onto the genericMolecularAnalysisItems
-        const runItemById = Object.fromEntries(
-          runItemsResp.data.map((runItem) => [runItem.id, runItem])
-        );
-        for (const item of genericMolecularAnalysisItems) {
-          if (item.molecularAnalysisRunItem?.id) {
-            item.molecularAnalysisRunItem =
-              runItemById[item.molecularAnalysisRunItem.id] ??
-              item.molecularAnalysisRunItem;
-          }
+      try {
+        await deleteLinkedRecords(resourceId);
+      } catch (e: any) {
+        const status = e?.status ?? e?.cause?.status ?? e?.response?.status;
+        // Leave this workflow untouched, deleting it will report the permission error.
+        if (status !== 403) {
+          throw e;
         }
+        console.warn(e);
       }
+    }
+    setReloadResource(Date.now());
+  }
 
-      const genericMolecularAnalysisItemIds =
-        genericMolecularAnalysisItemsResp.data.map(
-          (genericMolecularAnalysisItem) => genericMolecularAnalysisItem.id
-        );
-      const storageUnitUsageIds: string[] = genericMolecularAnalysisItems
-        .map(
-          (genericMolecularAnalysisItem) =>
-            genericMolecularAnalysisItem.storageUnitUsage?.id
-        )
-        .filter((id): id is string => id !== undefined);
+  async function deleteLinkedRecords(resourceId: string) {
+    // Get linked GenericMolecularAnalysisItems
+    const genericMolecularAnalysisItemsResp = await apiClient.get<
+      GenericMolecularAnalysisItem[]
+    >(`/seqdb-api/generic-molecular-analysis-item`, {
+      filter: SimpleSearchFilterBuilder.create()
+        .where("genericMolecularAnalysis.uuid", "EQ", resourceId)
+        .build(),
+      include: "storageUnitUsage,molecularAnalysisRunItem",
+      page: { limit: 1000 }
+    });
 
-      // Delete linked GenericMolecularAnalysisItems
-      await handleDeleteGenericMolecularAnalysisItems(
-        save,
-        genericMolecularAnalysisItemIds
+    const genericMolecularAnalysisItems =
+      genericMolecularAnalysisItemsResp.data;
+
+    // Fetch run and result for each molecularAnalysisRunItem separately
+    const molecularAnalysisRunItemIds: string[] = genericMolecularAnalysisItems
+      .map((item) => item.molecularAnalysisRunItem?.id)
+      .filter((id): id is string => id !== undefined);
+
+    if (molecularAnalysisRunItemIds.length > 0) {
+      const runItemsResp = await apiClient.get<MolecularAnalysisRunItem[]>(
+        `seqdb-api/molecular-analysis-run-item`,
+        {
+          filter: SimpleSearchFilterBuilder.create()
+            .where("uuid", "IN", molecularAnalysisRunItemIds.join(","))
+            .build(),
+          include: "run,result",
+          page: { limit: 1000 }
+        }
       );
 
-      // Delete linked StorageUnitUsage
-      await handleDeleteStorageUnitUsage(save, storageUnitUsageIds);
-
-      // Delete MolecularAnalysisRun and MolecularAnalysisRunItems if exist
-      if (genericMolecularAnalysisItems?.[0]?.molecularAnalysisRunItem?.id) {
-        const runItemIdsToDelete: string[] = genericMolecularAnalysisItems
-          .map(
-            (genericMolecularAnalysisItem) =>
-              genericMolecularAnalysisItem.molecularAnalysisRunItem?.id
-          )
-          .filter((id): id is string => id !== undefined);
-
-        // Retrieve MolecularAnalysisRunItems with Quality Control usageType
-        if (
-          genericMolecularAnalysisItems?.[0]?.molecularAnalysisRunItem?.run?.id
-        ) {
-          const qualityControlItemQuery = await apiClient.get<
-            MolecularAnalysisRunItem[]
-          >(`seqdb-api/molecular-analysis-run-item`, {
-            filter: SimpleSearchFilterBuilder.create()
-              .where(
-                "run.uuid",
-                "EQ",
-                genericMolecularAnalysisItems[0].molecularAnalysisRunItem.run.id
-              )
-              .where(
-                "usageType",
-                "EQ",
-                MolecularAnalysisRunItemUsageType.QUALITY_CONTROL
-              )
-              .build(),
-            page: { limit: 1000 }
-          });
-          if (qualityControlItemQuery.data.length > 0) {
-            for (const qualityControlItem of qualityControlItemQuery.data) {
-              // Delete Quality Controls
-              if (
-                qualityControlItem?.usageType ===
-                MolecularAnalysisRunItemUsageType.QUALITY_CONTROL
-              ) {
-                await handleDeleteQualityControl(
-                  save,
-                  qualityControlItem,
-                  apiClient
-                );
-              }
-            }
-          }
-        }
-
-        // Delete molecular analysis results if attachments existed.
-        const resultsToDelete = genericMolecularAnalysisItems.filter(
-          (item) =>
-            item?.molecularAnalysisRunItem?.result?.attachments &&
-            item?.molecularAnalysisRunItem?.result?.attachments.length > 0 &&
-            item?.molecularAnalysisRunItem?.result?.id
-        );
-        const molecularAnalysisResultIds: string[] = resultsToDelete.map(
-          (item) => item.molecularAnalysisRunItem!.result!.id!
-        );
-        if (resultsToDelete.length > 0) {
-          await handleDeleteMolecularAnalysisResult(
-            save,
-            molecularAnalysisResultIds
-          );
-        }
-
-        // Delete MolecularAnalysisRunItems
-        await handeDeleteMolecularAnalysisRunItems(save, runItemIdsToDelete);
-
-        // Delete MolecularAnalysisRun
-        if (
-          genericMolecularAnalysisItems?.[0]?.molecularAnalysisRunItem?.run?.id
-        ) {
-          await handleDeleteMolecularAnalysisRun(
-            save,
-            genericMolecularAnalysisItems[0].molecularAnalysisRunItem.run.id
-          );
+      // Stitch run and result back onto the genericMolecularAnalysisItems
+      const runItemById = Object.fromEntries(
+        runItemsResp.data.map((runItem) => [runItem.id, runItem])
+      );
+      for (const item of genericMolecularAnalysisItems) {
+        if (item.molecularAnalysisRunItem?.id) {
+          item.molecularAnalysisRunItem =
+            runItemById[item.molecularAnalysisRunItem.id] ??
+            item.molecularAnalysisRunItem;
         }
       }
     }
-    const molecularAnalysisDeleteArgs: DeleteArgs[] = resourceIds.map(
-      (resourceId) => ({
-        delete: {
-          id: resourceId,
-          type: "generic-molecular-analysis"
-        }
-      })
+
+    const genericMolecularAnalysisItemIds =
+      genericMolecularAnalysisItemsResp.data.map(
+        (genericMolecularAnalysisItem) => genericMolecularAnalysisItem.id
+      );
+    const storageUnitUsageIds: string[] = genericMolecularAnalysisItems
+      .map(
+        (genericMolecularAnalysisItem) =>
+          genericMolecularAnalysisItem.storageUnitUsage?.id
+      )
+      .filter((id): id is string => id !== undefined);
+
+    // Delete linked GenericMolecularAnalysisItems
+    await handleDeleteGenericMolecularAnalysisItems(
+      save,
+      genericMolecularAnalysisItemIds
     );
 
-    // Can delete workflow with protocol linked
-    await save(molecularAnalysisDeleteArgs, {
-      apiBaseUrl: `/seqdb-api/generic-molecular-analysis`
-    });
-    setReloadResource(Date.now());
+    // Delete linked StorageUnitUsage
+    await handleDeleteStorageUnitUsage(save, storageUnitUsageIds);
+
+    // Delete MolecularAnalysisRun and MolecularAnalysisRunItems if exist
+    if (genericMolecularAnalysisItems?.[0]?.molecularAnalysisRunItem?.id) {
+      const runItemIdsToDelete: string[] = genericMolecularAnalysisItems
+        .map(
+          (genericMolecularAnalysisItem) =>
+            genericMolecularAnalysisItem.molecularAnalysisRunItem?.id
+        )
+        .filter((id): id is string => id !== undefined);
+
+      // Retrieve MolecularAnalysisRunItems with Quality Control usageType
+      if (
+        genericMolecularAnalysisItems?.[0]?.molecularAnalysisRunItem?.run?.id
+      ) {
+        const qualityControlItemQuery = await apiClient.get<
+          MolecularAnalysisRunItem[]
+        >(`seqdb-api/molecular-analysis-run-item`, {
+          filter: SimpleSearchFilterBuilder.create()
+            .where(
+              "run.uuid",
+              "EQ",
+              genericMolecularAnalysisItems[0].molecularAnalysisRunItem.run.id
+            )
+            .where(
+              "usageType",
+              "EQ",
+              MolecularAnalysisRunItemUsageType.QUALITY_CONTROL
+            )
+            .build(),
+          page: { limit: 1000 }
+        });
+        if (qualityControlItemQuery.data.length > 0) {
+          for (const qualityControlItem of qualityControlItemQuery.data) {
+            // Delete Quality Controls
+            if (
+              qualityControlItem?.usageType ===
+              MolecularAnalysisRunItemUsageType.QUALITY_CONTROL
+            ) {
+              await handleDeleteQualityControl(
+                save,
+                qualityControlItem,
+                apiClient
+              );
+            }
+          }
+        }
+      }
+
+      // Delete molecular analysis results if attachments existed.
+      const resultsToDelete = genericMolecularAnalysisItems.filter(
+        (item) =>
+          item?.molecularAnalysisRunItem?.result?.attachments &&
+          item?.molecularAnalysisRunItem?.result?.attachments.length > 0 &&
+          item?.molecularAnalysisRunItem?.result?.id
+      );
+      const molecularAnalysisResultIds: string[] = resultsToDelete.map(
+        (item) => item.molecularAnalysisRunItem!.result!.id!
+      );
+      if (resultsToDelete.length > 0) {
+        await handleDeleteMolecularAnalysisResult(
+          save,
+          molecularAnalysisResultIds
+        );
+      }
+
+      // Delete MolecularAnalysisRunItems
+      await handeDeleteMolecularAnalysisRunItems(save, runItemIdsToDelete);
+
+      // Delete MolecularAnalysisRun
+      if (
+        genericMolecularAnalysisItems?.[0]?.molecularAnalysisRunItem?.run?.id
+      ) {
+        await handleDeleteMolecularAnalysisRun(
+          save,
+          genericMolecularAnalysisItems[0].molecularAnalysisRunItem.run.id
+        );
+      }
+    }
   }
 
   return {
