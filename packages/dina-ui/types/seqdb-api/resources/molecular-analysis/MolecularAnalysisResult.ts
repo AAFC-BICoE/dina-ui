@@ -2,7 +2,7 @@ import { KitsuResource } from "kitsu";
 import { Metadata } from "../../../objectstore-api/resources/Metadata";
 
 export interface TabularResults {
-  records: Record<string, string | number | boolean>[];
+  records: Record<string, string | number | boolean | null>[];
 }
 
 export interface MolecularAnalysisResultAttributes {

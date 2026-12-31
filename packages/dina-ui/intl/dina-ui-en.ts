@@ -1771,6 +1771,8 @@ export const DINAUI_MESSAGES_ENGLISH = {
     "The file contains invalid characters (null characters).",
   tabularResults_errorColumns:
     "The file needs a header row with at least 2 columns.",
+  tabularResults_errorDuplicateColumns:
+    "Two or more column headers are the same once converted to keys. Rename or remove the duplicates.",
   tabularResults_errorNoRows: "The file has no data rows.",
   tabularResults_errorInvalidValue:
     "The file contains a value that isn't allowed. Remove any text that looks like HTML, such as words in angle brackets.",

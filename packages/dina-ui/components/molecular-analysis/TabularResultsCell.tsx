@@ -217,9 +217,9 @@ export function TabularResultsCell({
         style={{ minHeight: 38 }}
       >
         {hiddenInput}
-        <FaExclamationCircle size={18} />
+        <FaExclamationCircle size={18} className="flex-shrink-0" />
         <span>
-          <DinaMessage id={error} />
+          <DinaMessage id={error.messageKey} /> {error.detail}
         </span>
         <button
           type="button"

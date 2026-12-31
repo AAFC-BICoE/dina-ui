@@ -1,9 +1,10 @@
 import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import { waitFor } from "@testing-library/react";
-import { mountWithAppContext } from "common-ui";
+import { DoOperationsError, mountWithAppContext } from "common-ui";
 import { TabularResultsCell } from "../TabularResultsCell";
 import { SequencingRunItem } from "../useMolecularAnalysisRun";
+import { SEQDB_TABULAR_RESULT_VOCABULARY_ID } from "../../controlled-vocabulary/controlledVocabularyItemUtils";
 
 const TSV = new File(["a\tb\n1\t2\n3\t4"], "results.tsv", {
   type: "text/tab-separated-values"
@@ -22,6 +23,7 @@ const mockSave = jest.fn((ops) =>
   ops.map((op) => ({ ...op.resource, id: op?.resource?.id ?? "new-result" }))
 );
 const mockPost = jest.fn();
+const mockGet = jest.fn<any, any>(async () => ({ data: [] }));
 
 function mount(item: SequencingRunItem) {
   const setItems = jest.fn();
@@ -34,7 +36,7 @@ function mount(item: SequencingRunItem) {
     {
       apiContext: {
         save: mockSave,
-        apiClient: { axios: { post: mockPost } }
+        apiClient: { get: mockGet, axios: { post: mockPost } }
       } as any
     }
   );
@@ -123,6 +125,55 @@ describe("TabularResultsCell", () => {
     expect(
       await wrapper.findByText(/the file contains a value that isn't allowed/i)
     ).toBeInTheDocument();
+  });
+
+  it("shows the reason when the API rejects the table", async () => {
+    mockPost.mockResolvedValue({ data: CONVERTED });
+    mockSave.mockImplementationOnce(() => {
+      throw new DoOperationsError(
+        'Unprocessable Entity: Value "1" is invalid for controlled vocabulary key a'
+      );
+    });
+    const { wrapper } = mount(runItem());
+
+    await userEvent.click(wrapper.getByRole("button", { name: /upload tsv/i }));
+    await pickFile(wrapper);
+
+    const alert = await wrapper.findByRole("alert");
+    expect(alert).toHaveTextContent(/the table could not be saved/i);
+    expect(alert).toHaveTextContent(
+      'Value "1" is invalid for controlled vocabulary key a'
+    );
+  });
+
+  it("shows the reason in the full table when the API rejects a replacement", async () => {
+    mockPost.mockResolvedValue({ data: CONVERTED });
+    mockSave.mockImplementationOnce(() => {
+      throw new DoOperationsError(
+        'Unprocessable Entity: "b" unknown controlled vocabulary item key'
+      );
+    });
+    const { wrapper } = mount(
+      runItem({
+        id: "res-1",
+        type: "molecular-analysis-result",
+        tabularResults: { records: [{ a: "old", b: "old" }] }
+      })
+    );
+
+    await userEvent.click(
+      wrapper.getByRole("button", { name: /open full table/i })
+    );
+    await userEvent.click(
+      wrapper.getByRole("button", { name: /replace file/i })
+    );
+    await pickFile(wrapper);
+
+    const alert = await wrapper.findByRole("alert");
+    expect(alert).toHaveTextContent(
+      '"b" unknown controlled vocabulary item key'
+    );
+    expect(alert).toHaveTextContent(/the existing table was kept/i);
   });
 
   it("only updates tabularResults on an existing result", async () => {
@@ -215,6 +266,81 @@ describe("TabularResultsCell", () => {
 
     expect(
       await wrapper.findByText(/the file has no data rows/i)
+    ).toBeInTheDocument();
+    expect(mockSave).not.toHaveBeenCalled();
+  });
+
+  it("shows an error and saves nothing when the vocabulary can't be loaded", async () => {
+    mockPost.mockResolvedValue({ data: CONVERTED });
+    mockGet.mockRejectedValueOnce(new Error("vocabulary failed"));
+    const { wrapper } = mount(runItem());
+
+    await userEvent.click(wrapper.getByRole("button", { name: /upload tsv/i }));
+    await pickFile(wrapper);
+
+    expect(
+      await wrapper.findByText(/the table could not be saved/i)
+    ).toBeInTheDocument();
+    expect(mockSave).not.toHaveBeenCalled();
+  });
+
+  it("saves the headers as the keys of the vocabulary items", async () => {
+    mockGet.mockResolvedValueOnce({
+      data: [
+        { key: "kcb_hit", vocabularyElementType: "STRING" },
+        { key: "e_value_decimal", vocabularyElementType: "DECIMAL" }
+      ]
+    });
+    mockPost.mockResolvedValue({
+      data: {
+        0: {
+          rows: [
+            { rowNumber: 0, content: ["KCB hit", "e.value"] },
+            { rowNumber: 1, content: ["fusarin", "0.1"] }
+          ]
+        }
+      }
+    });
+    const { wrapper } = mount(runItem());
+
+    await userEvent.click(wrapper.getByRole("button", { name: /upload tsv/i }));
+    await pickFile(wrapper);
+
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(2));
+    expect(mockSave.mock.calls[0][0][0].resource.tabularResults).toEqual({
+      records: [{ kcb_hit: "fusarin", e_value_decimal: "0.1" }]
+    });
+    expect(mockGet).toHaveBeenCalledWith(
+      "seqdb-api/controlled-vocabulary-item",
+      expect.objectContaining({
+        filter: {
+          "controlledVocabulary.uuid": {
+            EQ: SEQDB_TABULAR_RESULT_VOCABULARY_ID
+          }
+        },
+        page: { limit: 1000 }
+      })
+    );
+  });
+
+  it("shows an error and saves nothing when two headers convert to the same key", async () => {
+    mockPost.mockResolvedValue({
+      data: {
+        0: {
+          rows: [
+            { rowNumber: 0, content: ["KCB hit", "kcb_hit"] },
+            { rowNumber: 1, content: ["1", "2"] }
+          ]
+        }
+      }
+    });
+    const { wrapper } = mount(runItem());
+
+    await userEvent.click(wrapper.getByRole("button", { name: /upload tsv/i }));
+    await pickFile(wrapper);
+
+    expect(
+      await wrapper.findByText(/two or more column headers are the same/i)
     ).toBeInTheDocument();
     expect(mockSave).not.toHaveBeenCalled();
   });

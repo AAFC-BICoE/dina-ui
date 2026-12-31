@@ -73,8 +73,9 @@ export function TabularResultsModal({
           </p>
           {replaceError && (
             <Alert variant="danger">
-              <DinaMessage id={replaceError} />{" "}
+              <DinaMessage id={replaceError.messageKey} />{" "}
               <DinaMessage id="tabularResults_tableKept" />
+              {replaceError.detail && <div>{replaceError.detail}</div>}
             </Alert>
           )}
           {busy ? (
