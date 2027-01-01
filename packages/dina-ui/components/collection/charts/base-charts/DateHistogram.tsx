@@ -3,6 +3,7 @@ import { useApiClient, Tooltip } from "common-ui";
 import ReactECharts from "echarts-for-react";
 import { Dropdown, DropdownButton, Card } from "react-bootstrap";
 import _ from "lodash";
+import moment from "moment";
 import { Utils } from "@react-awesome-query-builder/ui";
 import { DinaMessage, useDinaIntl } from "../../../../intl/dina-ui-intl";
 import { findAgg } from "../findAgg";
@@ -59,8 +60,8 @@ function createDateHistogramPresets(
         const now = new Date();
         const start = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
         return {
-          start: start.toISOString().split("T")[0],
-          end: now.toISOString().split("T")[0]
+          start: moment(start).format("YYYY-MM-DD"),
+          end: moment(now).format("YYYY-MM-DD")
         };
       }
     },
@@ -73,8 +74,8 @@ function createDateHistogramPresets(
         const now = new Date();
         const start = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
         return {
-          start: start.toISOString().split("T")[0],
-          end: now.toISOString().split("T")[0]
+          start: moment(start).format("YYYY-MM-DD"),
+          end: moment(now).format("YYYY-MM-DD")
         };
       }
     },
@@ -91,8 +92,8 @@ function createDateHistogramPresets(
           now.getDate()
         );
         return {
-          start: start.toISOString().split("T")[0],
-          end: now.toISOString().split("T")[0]
+          start: moment(start).format("YYYY-MM-DD"),
+          end: moment(now).format("YYYY-MM-DD")
         };
       }
     },
@@ -109,8 +110,8 @@ function createDateHistogramPresets(
           now.getDate()
         );
         return {
-          start: start.toISOString().split("T")[0],
-          end: now.toISOString().split("T")[0]
+          start: moment(start).format("YYYY-MM-DD"),
+          end: moment(now).format("YYYY-MM-DD")
         };
       }
     },
@@ -123,8 +124,8 @@ function createDateHistogramPresets(
         const now = new Date();
         const start = new Date(now.getFullYear(), 0, 1);
         return {
-          start: start.toISOString().split("T")[0],
-          end: now.toISOString().split("T")[0]
+          start: moment(start).format("YYYY-MM-DD"),
+          end: moment(now).format("YYYY-MM-DD")
         };
       }
     },
@@ -141,8 +142,8 @@ function createDateHistogramPresets(
           now.getDate()
         );
         return {
-          start: start.toISOString().split("T")[0],
-          end: now.toISOString().split("T")[0]
+          start: moment(start).format("YYYY-MM-DD"),
+          end: moment(now).format("YYYY-MM-DD")
         };
       }
     },
@@ -278,7 +279,7 @@ export default function DateHistogram({
         const year = parseInt(dateArr[0], 10);
         const month = parseInt(dateArr[1], 10) - 1;
         const day = parseInt(dateArr[2], 10);
-        const date = new Date(year, month, day).toISOString().split("T")[0];
+        const date = moment(new Date(year, month, day)).format("YYYY-MM-DD");
 
         return {
           id: Utils.uuid(),
@@ -300,8 +301,8 @@ export default function DateHistogram({
         const dateArr = dateStr.split("-");
         const year = parseInt(dateArr[0], 10);
         const month = parseInt(dateArr[1], 10) - 1;
-        const start = new Date(year, month, 1).toISOString().split("T")[0];
-        const end = new Date(year, month + 1, 0).toISOString().split("T")[0];
+        const start = moment(new Date(year, month, 1)).format("YYYY-MM-DD");
+        const end = moment(new Date(year, month + 1, 0)).format("YYYY-MM-DD");
 
         return {
           id: Utils.uuid(),
@@ -320,8 +321,8 @@ export default function DateHistogram({
       }
 
       const year = parseInt(dateStr, 10);
-      const start = new Date(year, 0, 1).toISOString().split("T")[0];
-      const end = new Date(year, 11, 31).toISOString().split("T")[0];
+      const start = moment(new Date(year, 0, 1)).format("YYYY-MM-DD");
+      const end = moment(new Date(year, 11, 31)).format("YYYY-MM-DD");
 
       return {
         id: Utils.uuid(),
